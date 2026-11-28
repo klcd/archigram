@@ -144,7 +144,7 @@ def _check_glob_list(
 ) -> list[LintDiagnostic]:
     diagnostics: list[LintDiagnostic] = []
     for pat in globs:
-        has_match = any(matches_glob(sym, pat) for sym in ctx.observed_symbols)
+        has_match = any(matches_glob(sym, pat) for sym in sorted(ctx.observed_symbols))
         if not has_match:
             diagnostics.append(
                 LintDiagnostic(

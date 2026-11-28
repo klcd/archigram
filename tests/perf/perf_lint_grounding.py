@@ -192,3 +192,13 @@ def test_gates_1_and_2_500_nodes_20_rules_benchmark(benchmark: Any) -> None:
     report = benchmark(_GATE.check, _IR_500, _SPEC_20)
     assert report.passed
     assert report.error_count == 0
+
+
+def test_gate_1_glob_grounding_500_nodes_benchmark(benchmark: Any) -> None:
+    """Benchmark Gate 1 deterministic glob grounding over a 500-node IR and 20-rule spec."""
+    from archigram.features.lint_grounding import Gate1GroundingGate
+
+    gate1 = Gate1GroundingGate()
+    report = benchmark(gate1.check, _IR_500, _SPEC_20)
+    assert report.passed
+    assert report.error_count == 0

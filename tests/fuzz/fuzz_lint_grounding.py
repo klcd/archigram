@@ -664,3 +664,58 @@ def test_gate_1_require_reachability_accepts_partition_target_endpoint(
     )
     report = Gate1GroundingGate().check(fixture.ir, spec)
     assert report.passed
+
+
+@settings(max_examples=25, deadline=None)
+@given(fixture=layered_graph_strategy(), offset=st.integers(min_value=0, max_value=20))
+def test_gate_1_glob_grounding_order_is_deterministic(
+    fixture: LayeredGraphFixture,
+    offset: int,
+) -> None:
+    """Gate 1 glob matching iterates observed symbols deterministically regardless of node order."""
+    from archigram.features.lint_grounding import gates as gates_mod
+
+    items = list(reversed(list(fixture.ir.nodes.items())))
+    split = offset % len(items)
+    rotated = items[split:] + items[:split]
+    shuffled_ir = StructuralGraphIR(
+        graph_id=fixture.ir.graph_id,
+        nodes=dict(rotated),
+        edges=fixture.ir.edges,
+    )
+    spec = CurationSpecV1(
+        views=(
+            DiagramViewSpec(
+                id="v_glob_order",
+                title="Glob Order View",
+                ir_mode=IRMode.STRUCTURAL_GRAPH,
+                target_renderer=TargetRenderer.MERMAID,
+                rules=(
+                    CollapsePartitionRule(
+                        id="collapse_bridges",
+                        target_node_id="super.bridges",
+                        label="Bridges",
+                        member_globs=("pkg.bridge.**", "pkg.missing.*"),
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    seen_calls: list[list[tuple[str, str]]] = []
+    orig_matches = gates_mod.matches_glob
+    for ir_variant in (fixture.ir, shuffled_ir):
+        calls: list[tuple[str, str]] = []
+
+        def _spy(sym: str, pat: str, _calls: list[tuple[str, str]] = calls) -> bool:
+            _calls.append((sym, pat))
+            return orig_matches(sym, pat)
+
+        gates_mod.matches_glob = _spy
+        try:
+            Gate1GroundingGate().check(ir_variant, spec)
+        finally:
+            gates_mod.matches_glob = orig_matches
+        seen_calls.append(calls)
+
+    assert seen_calls[0] == seen_calls[1]
