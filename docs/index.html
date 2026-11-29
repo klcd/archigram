@@ -1171,7 +1171,56 @@
     .moves-header-tools {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .moves-pager,
+    .moves-phase-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .moves-counter {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      min-width: 3.1em;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .zoom-hint:disabled,
+    .seg-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .zoom-hint[aria-pressed="true"] {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .moves-phasebar {
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .moves-phasebar .seg-group {
+      padding: 0.16rem;
+    }
+
+    .moves-phasebar .seg-btn {
+      font-size: 0.78rem;
+      padding: 0.28rem 0.62rem;
     }
 
     .mv-status {
@@ -1751,13 +1800,31 @@
             </li>
           </ol>
 
-          <div class="diagram-frame">
+          <div class="diagram-frame" id="moves-frame" tabindex="-1">
             <div class="diagram-header">
               <a class="mono-title moves-file" id="moves-file" href="https://github.com/klcd/archigram/tree/main/examples/agent-moves">examples/agent-moves/00-start.yaml</a>
               <span class="moves-header-tools">
                 <span class="mv-status" id="moves-status">the code</span>
-                <button class="zoom-hint" type="button" id="moves-play" aria-pressed="true">Pause</button>
+                <span class="moves-pager" role="group" aria-label="Move navigation">
+                  <button class="zoom-hint" type="button" id="moves-prev" aria-label="Previous move">← Prev</button>
+                  <span class="moves-counter" id="moves-counter">1 / 8</span>
+                  <button class="zoom-hint" type="button" id="moves-next" aria-label="Next move">Next →</button>
+                </span>
+                <button class="zoom-hint" type="button" id="moves-play" aria-pressed="false">Auto-play</button>
               </span>
+            </div>
+            <div class="moves-phasebar">
+              <div class="seg-group" role="tablist" aria-label="Move phase">
+                <button class="seg-btn" type="button" role="tab" data-phase="start" aria-selected="false">1 · Before</button>
+                <button class="seg-btn" type="button" role="tab" data-phase="draft" aria-selected="false">2 · Rule draft</button>
+                <button class="seg-btn" type="button" role="tab" data-phase="checks" aria-selected="false">3 · Checks</button>
+                <button class="seg-btn" type="button" role="tab" data-phase="outcome" aria-selected="true">4 · Result</button>
+              </div>
+              <div class="moves-phase-actions">
+                <button class="zoom-hint" type="button" id="moves-step-back" aria-label="Previous step">‹ Step</button>
+                <button class="zoom-hint" type="button" id="moves-step-fwd" aria-label="Next step">Step ›</button>
+                <button class="zoom-hint" type="button" id="moves-replay" aria-label="Replay move animation">Replay ↻</button>
+              </div>
             </div>
             <div class="moves-body">
               <div class="moves-canvas">
@@ -2585,11 +2652,19 @@
         // Titles sit above the arrows, with a halo, so an arrow that passes a title never
         // runs through its letters.
         const labelsLayer = document.getElementById("moves-labels");
+        const frameEl = document.getElementById("moves-frame");
         const fileEl = document.getElementById("moves-file");
         const statusEl = document.getElementById("moves-status");
+        const counterEl = document.getElementById("moves-counter");
+        const prevBtn = document.getElementById("moves-prev");
+        const nextBtn = document.getElementById("moves-next");
+        const playBtn = document.getElementById("moves-play");
+        const stepBackBtn = document.getElementById("moves-step-back");
+        const stepFwdBtn = document.getElementById("moves-step-fwd");
+        const replayBtn = document.getElementById("moves-replay");
+        const phaseBtns = [...document.querySelectorAll("[data-phase]")];
         const ruleEl = document.getElementById("moves-rule");
         const verdictEl = document.getElementById("moves-verdict");
-        const playBtn = document.getElementById("moves-play");
         const buttons = [...document.querySelectorAll("[data-move]")];
         const gateEls = [...document.querySelectorAll("#moves-gates [data-gate]")];
 
@@ -2598,6 +2673,7 @@
         const startNodes = new Set(start.nodes);
         const startEdges = new Set(start.edges.map(edgeKey));
         const gateNumber = (d) => Number(d.gate.split("_")[1]);
+        const phasesFor = (i) => (i === 0 ? ["start", "checks", "outcome"] : ["start", "draft", "checks", "outcome"]);
 
         function svgEl(name, attrs, parent) {
           const node = document.createElementNS(SVG_NS, name);
@@ -2717,23 +2793,33 @@
           ghostEdge.el.style.opacity = ghostEdge.o.toFixed(3);
         }
 
-        // Where every box and arrow should be for a step. "draft" keeps what the rule removes
-        // faintly visible, so you can see what is about to go before the gates decide. An arrow
-        // whose box moves (into Storage, or api into the skipped layer) is redrawn, not kept.
+        // Where every box and arrow should be for a step. "draft" keeps ungrouped removed boxes
+        // faintly visible in place so you can see what is about to go before the gates decide,
+        // while keeping api at the top and fading grouped members cleanly into Storage.
         function layout(step, phase) {
           const shown = new Set(step.nodes || start.nodes);
           const shownEdges = new Set((step.edges || start.edges).map(edgeKey));
-          const fade = (now, before) => (now ? 1 : phase === "draft" && before ? 0.18 : 0);
+          const grouped = shown.has("shop.storage");
+          const fade = (now, before, id) => {
+            if (now) return 1;
+            if (phase === "draft" && before) {
+              if (grouped && (id === "shop.repository" || id === "shop.models")) return 0;
+              return 0.22;
+            }
+            return 0;
+          };
           const target = { nodes: {}, edges: {}, ghost: 0 };
           for (const id in nodes) {
             const n = nodes[id];
             const pos = { ...n.home };
-            if (id === "shop.api" && !shown.has("shop.service")) Object.assign(pos, nodes["shop.service"].home);
-            if (shown.has("shop.storage") && (id === "shop.repository" || id === "shop.models")) {
+            if (phase === "written" && id === "shop.api" && !shown.has("shop.service")) {
+              Object.assign(pos, nodes["shop.service"].home);
+            }
+            if (grouped && (id === "shop.repository" || id === "shop.models")) {
               const box = nodes["shop.storage"];
               pos.x = id === "shop.repository" ? box.home.x : box.home.x + box.w - n.w;
             }
-            target.nodes[id] = { x: pos.x, y: pos.y, o: fade(shown.has(id), startNodes.has(id)) };
+            target.nodes[id] = { x: pos.x, y: pos.y, o: fade(shown.has(id), startNodes.has(id), id) };
           }
           const stays = (id) => {
             const box = id.split(".").slice(0, 2).join(".");
@@ -2741,7 +2827,7 @@
           };
           for (const key in edges) {
             const e = edges[key];
-            target.edges[key] = fade(shownEdges.has(key), startEdges.has(key) && stays(e.src) && stays(e.tgt));
+            target.edges[key] = fade(shownEdges.has(key), startEdges.has(key) && stays(e.src) && stays(e.tgt), key);
           }
           return target;
         }
@@ -2817,6 +2903,13 @@
           statusEl.textContent = text;
         }
 
+        function renderHint(text) {
+          const p = document.createElement("p");
+          p.style.color = "var(--ink-muted)";
+          p.textContent = text;
+          verdictEl.replaceChildren(p);
+        }
+
         function renderVerdict(step) {
           const diags = step.diagnostics || [];
           const p = document.createElement("p");
@@ -2849,29 +2942,41 @@
           verdictEl.replaceChildren(p, ...blocks);
         }
 
+        function shakeGhosts(ghosts) {
+          ghosts.forEach((id) =>
+            nodes[id].inners.forEach((inner) => {
+              inner.classList.remove("mv-shake");
+              inner.getBoundingClientRect();
+              inner.classList.add("mv-shake");
+            })
+          );
+        }
+
         let token = 0;
         let current = 0;
-        let playing = !REDUCED;
+        let currentPhase = "outcome";
+        let playing = false;
         let visible = !("IntersectionObserver" in window);
-        let started = false;
         let waiting = false;
 
-        // Run one move: reset to the start, show the rule's draft, light the checks one by one,
-        // then write the result or refuse it. `quick` jumps straight to the end.
-        function playStep(i, quick = REDUCED) {
-          const tk = ++token;
+        function syncMoveChrome(i, phase) {
           const step = steps[i];
-          const at = (ms, fn) => setTimeout(() => tk === token && fn(), quick ? 0 : ms);
-          const span = (ms) => (quick ? 0 : ms);
-          const states = gateStates(step);
-          const refused = states.includes("fail");
-          const ghosts = ghostsOf(step);
+          const phases = phasesFor(i);
           current = i;
-          waiting = false;
-
+          currentPhase = phase;
           buttons.forEach((b, n) => (n === i ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
           fileEl.textContent = `examples/agent-moves/${step.file}`;
           fileEl.href = `https://github.com/klcd/archigram/blob/main/examples/agent-moves/${step.file}`;
+          counterEl.textContent = `${i + 1} / ${steps.length}`;
+          prevBtn.disabled = i === 0;
+          nextBtn.disabled = i === steps.length - 1;
+          stepBackBtn.disabled = i === 0 && phase === phases[0];
+          stepFwdBtn.disabled = i === steps.length - 1 && phase === "outcome";
+          phaseBtns.forEach((btn) => {
+            const p = btn.getAttribute("data-phase");
+            btn.disabled = !phases.includes(p);
+            btn.setAttribute("aria-selected", String(p === phase));
+          });
           svg.setAttribute("aria-label", `shop package diagram: ${buttons[i].querySelector(".move-title").textContent}`);
           ruleEl.replaceChildren(
             ...step.rule.split("\n").map((line) => {
@@ -2883,48 +2988,132 @@
               return row;
             })
           );
-          verdictEl.replaceChildren();
-          gateEls.forEach((_, g) => setGate(g, null));
-          setBad([], []);
-          setStatus("", i === 0 ? "the code" : "agent adds a rule");
-          animateTo(layout(start, "start"), span(450));
+        }
 
-          at(650, () => {
+        function applyPhaseState(i, phase, ms, opts = {}) {
+          const step = steps[i];
+          const states = gateStates(step);
+          const refused = states.includes("fail");
+          const ghosts = ghostsOf(step);
+          syncMoveChrome(i, phase);
+
+          if (phase === "start") {
+            gateEls.forEach((_, g) => setGate(g, null));
+            setBad([], []);
+            setStatus("", i === 0 ? "the code" : "before this rule");
+            animateTo(layout(start, "start"), ms);
+            if (!opts.quiet) {
+              renderHint(i === 0 ? "Extracted from shop/ before running the gates." : "Code before this rule. Click 2 · Rule draft or Step › to apply the rule.");
+            } else {
+              verdictEl.replaceChildren();
+            }
+            return;
+          }
+
+          if (phase === "draft") {
+            gateEls.forEach((_, g) => setGate(g, null));
+            setBad([], []);
+            setStatus("draft", step.schema_error ? "loading the spec" : "draft, not written");
             const target = layout(step.schema_error ? start : step, "draft");
             ghosts.forEach((id) => (target.nodes[id].o = 1));
             if (step.schema_error) target.ghost = 1;
-            animateTo(target, span(750));
-            if (i > 0) setStatus("draft", step.schema_error ? "loading the spec" : "draft, not written");
-          });
-
-          states.forEach((state, g) => at(1600 + g * 230, () => setGate(g, state)));
-
-          at(3100, () => {
-            renderVerdict(step);
-            if (!refused) {
-              animateTo(layout(step, "written"), span(450));
-              setStatus("pass", i === 0 ? "passes" : "written");
-              return;
+            animateTo(target, ms);
+            if (!opts.quiet) {
+              renderHint(step.schema_error ? "Agent proposes an add_edge rule (not yet validated)." : "Draft preview (not written). Click 3 · Checks to run the five gates.");
             }
-            // Refused: the diagram goes back to what the code says; the parts the error
-            // names stay red.
-            setStatus("fail", "refused, nothing written");
-            const target = layout(start, "start");
+            return;
+          }
+
+          if (phase === "checks") {
+            if (!opts.deferGates) {
+              states.forEach((state, g) => setGate(g, state));
+              setStatus(refused ? "fail" : "draft", refused ? "check failed" : "checks pass");
+            } else {
+              setStatus("draft", "running checks");
+              verdictEl.replaceChildren();
+            }
+            const target = layout(step.schema_error ? start : step, "draft");
             ghosts.forEach((id) => (target.nodes[id].o = 1));
             if (step.schema_error) target.ghost = 1;
-            animateTo(target, span(650));
-            setBad(symbolsOf(step), witnessKeys(step));
-            ghosts.forEach((id) =>
-              nodes[id].inners.forEach((inner) => {
-                inner.classList.remove("mv-shake");
-                inner.getBoundingClientRect();
-                inner.classList.add("mv-shake");
-              })
-            );
-            if (!quick) at(4700, () => animateTo(layout(start, "start"), 600));
+            animateTo(target, ms);
+            if (refused && !opts.deferGates) {
+              setBad(symbolsOf(step), witnessKeys(step));
+              if (!REDUCED) shakeGhosts(ghosts);
+            } else {
+              setBad([], []);
+            }
+            if (!opts.deferGates) renderVerdict(step);
+            return;
+          }
+
+          states.forEach((state, g) => setGate(g, state));
+          renderVerdict(step);
+          if (!refused) {
+            setBad([], []);
+            animateTo(layout(step, "written"), ms);
+            setStatus("pass", i === 0 ? "passes" : "written");
+            return;
+          }
+          setStatus("fail", "refused, nothing written");
+          animateTo(layout(start, "start"), ms);
+          setBad(symbolsOf(step), witnessKeys(step));
+        }
+
+        function jumpToPhase(i, phase, ms = REDUCED ? 0 : 320) {
+          ++token;
+          waiting = false;
+          applyPhaseState(i, phase, ms);
+        }
+
+        // Play one move's walkthrough (Before -> Draft -> Checks -> Result) and stop on Result,
+        // unless autoAdvance is true (Auto-play mode).
+        function playStep(i, quick = REDUCED, autoAdvance = false) {
+          const tk = ++token;
+          const step = steps[i];
+          const at = (ms, fn) => setTimeout(() => tk === token && fn(), quick ? 0 : ms);
+          const span = (ms) => (quick ? 0 : ms);
+          const states = gateStates(step);
+          const refused = states.includes("fail");
+          const ghosts = ghostsOf(step);
+          waiting = false;
+
+          if (quick) {
+            applyPhaseState(i, "outcome", 0);
+            return;
+          }
+
+          if (i === 0) {
+            applyPhaseState(0, "start", span(260), { quiet: true });
+            at(320, () => {
+              applyPhaseState(0, "checks", 0, { deferGates: true });
+              states.forEach((state, g) => at(340 + g * 95, () => setGate(g, state)));
+            });
+            at(980, () => {
+              applyPhaseState(0, "outcome", span(240));
+              if (autoAdvance) at(3600, advance);
+            });
+            return;
+          }
+
+          applyPhaseState(i, "start", span(260), { quiet: true });
+
+          at(320, () => {
+            applyPhaseState(i, "draft", span(520), { quiet: true });
           });
 
-          if (!quick) at(refused ? 8600 : 6400, advance);
+          at(980, () => {
+            applyPhaseState(i, "checks", span(200), { deferGates: true });
+            states.forEach((state, g) => at(1000 + g * 120, () => setGate(g, state)));
+          });
+
+          at(1800, () => {
+            if (refused) {
+              setBad(symbolsOf(step), witnessKeys(step));
+              shakeGhosts(ghosts);
+            }
+            applyPhaseState(i, "outcome", span(420));
+            if (autoAdvance) at(refused ? 5200 : 3800, advance);
+          });
         }
 
         function advance() {
@@ -2932,28 +3121,85 @@
             waiting = true;
             return;
           }
-          playStep((current + 1) % steps.length);
+          playStep((current + 1) % steps.length, REDUCED, true);
         }
 
         function setPlaying(on) {
           playing = on;
+          if (!on) {
+            ++token;
+            waiting = false;
+          }
           playBtn.setAttribute("aria-pressed", String(on));
-          playBtn.textContent = on ? "Pause" : "Play";
+          playBtn.textContent = on ? "Pause" : "Auto-play";
+        }
+
+        function goMove(delta) {
+          const next = Math.max(0, Math.min(steps.length - 1, current + delta));
+          if (next === current) return;
+          setPlaying(false);
+          playStep(next, REDUCED, false);
+        }
+
+        function stepBy(delta) {
+          setPlaying(false);
+          const phases = phasesFor(current);
+          const idx = phases.indexOf(currentPhase);
+          if (delta > 0) {
+            if (idx + 1 < phases.length) {
+              jumpToPhase(current, phases[idx + 1]);
+            } else if (current + 1 < steps.length) {
+              const nextPhases = phasesFor(current + 1);
+              jumpToPhase(current + 1, nextPhases[0]);
+            }
+          } else if (delta < 0) {
+            if (idx > 0) {
+              jumpToPhase(current, phases[idx - 1]);
+            } else if (current > 0) {
+              jumpToPhase(current - 1, "outcome");
+            }
+          }
         }
 
         buttons.forEach((btn, i) =>
           btn.addEventListener("click", () => {
             setPlaying(false);
-            started = true;
-            playStep(i);
+            playStep(i, REDUCED, false);
+          })
+        );
+
+        prevBtn.addEventListener("click", () => goMove(-1));
+        nextBtn.addEventListener("click", () => goMove(1));
+        stepBackBtn.addEventListener("click", () => stepBy(-1));
+        stepFwdBtn.addEventListener("click", () => stepBy(1));
+        replayBtn.addEventListener("click", () => {
+          setPlaying(false);
+          playStep(current, false, false);
+        });
+
+        phaseBtns.forEach((btn) =>
+          btn.addEventListener("click", () => {
+            const phase = btn.getAttribute("data-phase");
+            if (!phasesFor(current).includes(phase)) return;
+            setPlaying(false);
+            jumpToPhase(current, phase);
           })
         );
 
         playBtn.addEventListener("click", () => {
           setPlaying(!playing);
-          if (playing && (waiting || !started)) {
-            started = true;
-            playStep(waiting ? (current + 1) % steps.length : current);
+          if (playing) {
+            playStep(waiting ? (current + 1) % steps.length : current, REDUCED, true);
+          }
+        });
+
+        frameEl.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            stepBy(-1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            stepBy(1);
           }
         });
 
@@ -2961,26 +3207,18 @@
           new IntersectionObserver(
             (entries) => {
               visible = entries.some((entry) => entry.isIntersecting);
-              if (!visible || !playing) return;
-              if (!started) {
-                started = true;
-                playStep(0);
-              } else if (waiting) {
-                playStep((current + 1) % steps.length);
+              if (visible && playing && waiting) {
+                playStep((current + 1) % steps.length, REDUCED, true);
               }
             },
             { threshold: 0.4 }
           ).observe(svg);
         }
 
-        // With reduced motion every move jumps to its end state and nothing plays by itself.
         playBtn.hidden = REDUCED;
-        setPlaying(playing);
-        playStep(0, true);
-        if (visible && playing) {
-          started = true;
-          playStep(0);
-        }
+        replayBtn.hidden = REDUCED;
+        setPlaying(false);
+        jumpToPhase(0, "outcome", 0);
       }
 
       applyThemeChoice(activeThemeChoice, false);
