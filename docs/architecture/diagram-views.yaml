@@ -1863,6 +1863,8 @@ views:
     - archigram.entrypoints.cli.triage.*
     - archigram.entrypoints.cli.edit_trace_viewer
     - archigram.entrypoints.cli.edit_trace_viewer.*
+    - archigram.entrypoints.cli.guardrails
+    - archigram.entrypoints.cli.guardrails.*
     exclude_ids: []
   - op: collapse_partition
     id: l2d_mmd_cli_pipeline

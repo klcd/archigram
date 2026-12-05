@@ -52,5 +52,7 @@ echo "==> [8/8] Self-hosted ArchiGram 5-Gate & zero-drift documentation check...
   --out-dir docs/architecture/diagrams \
   --sync-md docs/architecture \
   --check
+"${UV_RUN[@]}" archigram guardrails check-svg-hashes docs/architecture/diagrams
+"${UV_RUN[@]}" archigram guardrails check-paths --staged --allow-compiled --allow-contract-edit
 
 echo "All 8 ArchiGram quality gates PASSED."

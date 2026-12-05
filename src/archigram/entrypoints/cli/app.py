@@ -1,4 +1,4 @@
-"""CLI Driving Adapter entrypoint (`apply`, `lint`, `diff`, `propose`, `mcp`, `version`)."""
+"""CLI Driving Adapter (`apply`, `lint`, `diff`, `propose`, `mcp`, `invariants`, `guardrails`)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from pydantic import ValidationError
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
 from archigram.entrypoints.cli.edit_trace_viewer import viewer_app
+from archigram.entrypoints.cli.guardrails import guardrails_app
+from archigram.entrypoints.cli.invariant_lock import invariants_app
 from archigram.entrypoints.cli.markdown_sync import sync_markdown_views
 from archigram.entrypoints.cli.pipeline import (
     ApplyCheckReport,
@@ -45,6 +47,8 @@ app = typer.Typer(
 )
 app.add_typer(curate_app, name="curate")
 app.add_typer(viewer_app, name="edit-trace-viewer")
+app.add_typer(invariants_app, name="invariants")
+app.add_typer(guardrails_app, name="guardrails")
 
 
 @dataclass(frozen=True, slots=True)
