@@ -98,7 +98,7 @@ flowchart TD
       n2["glob"]
       n3["uml"]
       n11["domain.concurrency (SP-Poset & Overlap Clustering)"]
-      n12["domain.ir & domain.spec (Canonical IR & Spec)"]
+      n12["domain.ir, domain.spec & domain.edit_trace"]
     end
     subgraph n4["entrypoints"]
       n13["Driving Adapters (cli.pipeline & mcp.propose_loop)"]
@@ -129,14 +129,13 @@ flowchart TD
   style n9 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   n13 -.->|"imports"| n6
   n13 -.->|"imports"| n8
-  n3 -.->|"imports"| n11
-  n9 -.->|"imports"| n11
   n11 -.->|"imports"| n1
+  n12 -.->|"imports"| n11
   n3 -.->|"imports"| n12
+  n12 -.->|"imports"| n2
   n16 -->|"calls"| n12
   n7 -.->|"imports"| n12
   n9 -.->|"imports"| n12
-  n12 -.->|"imports"| n1
   n10 -.->|"imports"| n3
   n13 -.->|"imports"| n10
   n13 -->|"calls"| n14
@@ -145,10 +144,9 @@ flowchart TD
   n16 -->|"calls"| n17
   n9 -->|"calls"| n17
   n6 -.->|"imports"| n7
-  n7 -.->|"imports"| n2
   n8 -.->|"imports"| n9
-  linkStyle 0,1,2,3,4,5,7,8,9,10,11,17,18,19 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
-  linkStyle 6,12,13,14,15,16 stroke:#3b82f6,stroke-width:1.75px
+  linkStyle 0,1,2,3,4,5,7,8,9,10,16,17 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 6,11,12,13,14,15 stroke:#3b82f6,stroke-width:1.75px
 ```
 <!-- archigram:end l2b_reduction_engine_mermaid -->
 
@@ -208,22 +206,19 @@ flowchart TD
   style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  n10 -.->|"imports"| n6
-  n9 -.->|"imports"| n6
-  n8 -.->|"imports"| n6
   n7 -.->|"imports"| n1
   n9 -.->|"imports"| n7
   n8 -.->|"imports"| n7
   n10 -.->|"imports"| n7
-  n8 -.->|"imports"| n2
+  n7 -.->|"imports"| n6
+  n7 -.->|"imports"| n2
   n12 -.->|"imports"| n8
-  n9 -.->|"imports"| n2
   n12 -.->|"imports"| n9
   n12 -.->|"imports"| n10
   n12 -.->|"imports"| n11
   n5 -.->|"imports"| n12
   n11 -.->|"imports"| n13
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end l2c_five_gate_linter_mermaid -->
 

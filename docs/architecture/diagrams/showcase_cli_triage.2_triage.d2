@@ -171,6 +171,140 @@ archigram: "archigram" {
         "+by_gate(gate: GateId)": "tuple[LintDiagnostic, ...]"
       }
     }
+    "archigram.domain.edit_trace": "edit_trace" {
+      style.fill: transparent
+      style.stroke: "#64748b"
+      "archigram.domain.edit_trace.AgentEditStep": "AgentEditStep" {
+        shape: class
+        "+step_id": "NonBlankStr"
+        "+turn": "int"
+        "+view_id": "NonBlankStr"
+        "+operation": "EditOperation"
+        "+rule_id": "NonBlankStr | None"
+        "+rule_before": "dict[str, JsonValue] | None"
+        "+rule_after": "dict[str, JsonValue] | None"
+        "+footprint": "EditFootprint"
+        "+gate_report": "EditGateReceipt"
+        "+triggered_by_step_id": "NonBlankStr | None"
+        "+summary": "str"
+        "-_validate_no_self_trigger()": "AgentEditStep"
+      }
+      "archigram.domain.edit_trace.AgentEditTraceIR": "AgentEditTraceIR" {
+        shape: class
+        "+schema_version": "Literal['1.0']"
+        "+trace_id": "NonBlankStr"
+        "+spec_id": "NonBlankStr | None"
+        "+observed_symbols": "tuple[NonBlankStr, ...]"
+        "+steps": "tuple[AgentEditStep, ...]"
+        "+dependencies": "tuple[EditDependency, ...]"
+        "+cotree": "PosetCotreeNode | None"
+        "+root_group": "EditGroupNode | None"
+        "+provenance": "ProvenanceStamp | None"
+        "+metadata": "dict[str, str]"
+        "-_validate_trace_invariants()": "AgentEditTraceIR"
+        "+property total_turns()": "int"
+        "+property accepted_step_count()": "int"
+        "+property rejected_step_count()": "int"
+        "+property parallel_group_count()": "int"
+        "+property sequential_group_count()": "int"
+      }
+      "archigram.domain.edit_trace.EditConflictKind": "EditConflictKind" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.EditDependency": "EditDependency" {
+        shape: class
+        "+src_step_id": "NonBlankStr"
+        "+dst_step_id": "NonBlankStr"
+        "+conflict_kind": "EditConflictKind"
+        "+reason": "NonBlankStr"
+        "+shared_symbols": "tuple[NonBlankStr, ...]"
+        "-_validate_non_self_loop()": "EditDependency"
+      }
+      "archigram.domain.edit_trace.EditFootprint": "EditFootprint" {
+        shape: class
+        "+read_patterns": "tuple[NonBlankStr, ...]"
+        "+write_patterns": "tuple[NonBlankStr, ...]"
+        "+target_node_id": "NonBlankStr | None"
+        "+invariants_touched": "tuple[NonBlankStr, ...]"
+      }
+      "archigram.domain.edit_trace.EditGateReceipt": "EditGateReceipt" {
+        shape: class
+        "+accepted": "bool"
+        "+lint_report": "LintReport"
+        "+gate_statuses": "dict[GateId, EditGateStatus]"
+        "-classmethod _populate_gate_statuses(data: object)": "object"
+        "+classmethod from_lint_report(lint_report: LintReport, accepted: bool | None, gate_statuses: Mapping[GateId, EditGateStatus] | None)": "EditGateRe..."
+      }
+      "archigram.domain.edit_trace.EditGateStatus": "EditGateStatus" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.EditGroupNode": "EditGroupNode" {
+        shape: class
+        "+group_id": "NonBlankStr"
+        "+kind": "PosetModuleKind"
+        "+concurrency_mode": "ConcurrencyMode"
+        "+label": "NonBlankStr"
+        "+step_id": "NonBlankStr | None"
+        "+step_ids": "tuple[NonBlankStr, ...]"
+        "+conflict_reasons": "tuple[NonBlankStr, ...]"
+        "+dependency_edges": "tuple[EditDependency, ...]"
+        "+children": "tuple[EditGroupNode, ...]"
+        "+prime_child_edges": "tuple[tuple[int, int], ...]"
+        "+induced_n_witness": "tuple[NonBlankStr, NonBlankStr, NonBlankStr, NonBlankStr] | None"
+        "-_validate_group_node()": "EditGroupNode"
+      }
+      "archigram.domain.edit_trace.EditOperation": "EditOperation" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace._StepContext": "_StepContext" {
+        shape: class
+        "+step": "AgentEditStep"
+        "+is_global": "bool"
+        "+is_view_wide": "bool"
+        "+invariants": "frozenset[str]"
+        "+matched_read": "frozenset[str]"
+        "+matched_write": "frozenset[str]"
+        "+failed_gate": "bool"
+        "+diag_views": "frozenset[str]"
+        "+diag_rules": "frozenset[str]"
+        "+diag_symbols": "frozenset[str]"
+      }
+      "archigram.domain.edit_trace.analyze_edit_dependencies": "analyze_edit_dependencies" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.build_agent_edit_trace": "build_agent_edit_trace" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.dump_edit_trace_json": "dump_edit_trace_json" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.export_edit_trace_json_schema": "export_edit_trace_json_schema" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.format_edit_group_summary": "format_edit_group_summary" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.globs_may_overlap": "globs_may_overlap" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.parse_edit_trace_json": "parse_edit_trace_json" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.edit_trace.reconstruct_edit_order": "reconstruct_edit_order" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+    }
     "archigram.domain.glob": "glob" {
       style.fill: transparent
       style.stroke: "#64748b"
@@ -2271,6 +2405,170 @@ archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.di
     shape: diamond
     style.filled: true
   }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.concurrency": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.diagnostics": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.glob": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditOperation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.ProvenanceStamp": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.PosetCotreeNode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditConflictKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.GateId": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateStatus": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.ConcurrencyMode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.PosetModuleKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace._StepContext" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.decompose_causal_poset": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.analyze_edit_dependencies": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.validate_non_blank": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.export_edit_trace_json_schema" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.globs_may_overlap" -> archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_glob": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.reconstruct_edit_order" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.reconstruct_causal_order": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
 }
 archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_any_glob" -> archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_glob": "calls" {
   style.stroke: "#3b82f6"
@@ -5003,6 +5301,56 @@ archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.di
 archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintDiagnostic".tooltip: "[REMOVE]"
 archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport".style.fill: "#fcdddd"
 archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep".style.fill: "#fcdddd"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR".style.fill: "#fcdddd"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditConflictKind".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditConflictKind".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditConflictKind".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency".style.fill: "#fcdddd"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint".style.fill: "#fcdddd"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt".style.fill: "#fcdddd"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateStatus".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateStatus".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateStatus".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode".style.fill: "#fcdddd"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditOperation".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditOperation".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditOperation".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace._StepContext".style.fill: "#fcdddd"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace._StepContext".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.analyze_edit_dependencies".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.analyze_edit_dependencies".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.analyze_edit_dependencies".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.dump_edit_trace_json".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.dump_edit_trace_json".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.dump_edit_trace_json".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.export_edit_trace_json_schema".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.export_edit_trace_json_schema".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.export_edit_trace_json_schema".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.format_edit_group_summary".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.format_edit_group_summary".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.format_edit_group_summary".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.globs_may_overlap".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.globs_may_overlap".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.globs_may_overlap".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.parse_edit_trace_json".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.parse_edit_trace_json".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.parse_edit_trace_json".tooltip: "[REMOVE]"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.reconstruct_edit_order".style.stroke: "#ef4444"
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.reconstruct_edit_order".style.stroke-dash: 5
+archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.reconstruct_edit_order".tooltip: "[REMOVE]"
 archigram."archigram.domain"."archigram.domain.glob".style.stroke: "#ef4444"
 archigram."archigram.domain"."archigram.domain.glob".style.stroke-dash: 5
 archigram."archigram.domain"."archigram.domain.glob".tooltip: "[REMOVE]"
@@ -5917,6 +6265,64 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintDiagnostic" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.GateId")[0].style.stroke-dash: 5
 (archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintDiagnostic")[0].style.stroke: "#ef4444"
 (archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintDiagnostic")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.concurrency")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.concurrency")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.diagnostics")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.diagnostics")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.glob")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain"."archigram.domain.glob")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditOperation")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditOperation")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.ProvenanceStamp")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.ProvenanceStamp")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.PosetCotreeNode")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.PosetCotreeNode")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditConflictKind")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditConflictKind")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.GateId")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.GateId")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport")[1].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintReport")[1].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateStatus")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateReceipt" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGateStatus")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.ConcurrencyMode")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.ConcurrencyMode")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.PosetModuleKind")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.PosetModuleKind")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditGroupNode" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditDependency")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace._StepContext" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace._StepContext" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditStep")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.decompose_causal_poset")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.decompose_causal_poset")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.analyze_edit_dependencies")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.analyze_edit_dependencies")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.validate_non_blank")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.build_agent_edit_trace" -> archigram."archigram.domain"."archigram.domain.validate_non_blank")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.export_edit_trace_json_schema" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.export_edit_trace_json_schema" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.AgentEditTraceIR")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.globs_may_overlap" -> archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_glob")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.globs_may_overlap" -> archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_glob")[0].style.stroke-dash: 5
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.reconstruct_edit_order" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.reconstruct_causal_order")[0].style.stroke: "#ef4444"
+(archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.reconstruct_edit_order" -> archigram."archigram.domain"."archigram.domain.concurrency"."archigram.domain.concurrency.reconstruct_causal_order")[0].style.stroke-dash: 5
 (archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_any_glob" -> archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_glob")[0].style.stroke: "#ef4444"
 (archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_any_glob" -> archigram."archigram.domain"."archigram.domain.glob"."archigram.domain.glob.matches_glob")[0].style.stroke-dash: 5
 (archigram."archigram.domain"."archigram.domain.ir" -> archigram."archigram.domain")[0].style.stroke: "#8b5cf6"

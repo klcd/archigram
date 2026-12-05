@@ -956,13 +956,15 @@ views:
       - op: collapse_partition
         id: l2b_mmd_domain_ir_spec
         target_node_id: domain_ir_and_spec
-        label: "domain.ir & domain.spec (Canonical IR & Spec)"
+        label: "domain.ir, domain.spec & domain.edit_trace"
         member_globs:
           - archigram.domain.Provenance*
           - archigram.domain.ir
           - archigram.domain.ir.*
           - archigram.domain.spec
           - archigram.domain.spec.*
+          - archigram.domain.edit_trace
+          - archigram.domain.edit_trace.*
       - op: collapse_partition
         id: l2b_mmd_lint_consumers
         target_node_id: concurrency_consumers
@@ -1057,13 +1059,15 @@ views:
       - op: collapse_partition
         id: l2b_d2_domain_ir_spec
         target_node_id: domain_ir_and_spec
-        label: "domain.ir & domain.spec (Canonical IR & Spec)"
+        label: "domain.ir, domain.spec & domain.edit_trace"
         member_globs:
           - archigram.domain.Provenance*
           - archigram.domain.ir
           - archigram.domain.ir.*
           - archigram.domain.spec
           - archigram.domain.spec.*
+          - archigram.domain.edit_trace
+          - archigram.domain.edit_trace.*
       - op: collapse_partition
         id: l2b_d2_lint_consumers
         target_node_id: concurrency_consumers
@@ -1158,6 +1162,8 @@ views:
           - archigram.domain.spec.*
           - archigram.domain.concurrency
           - archigram.domain.concurrency.*
+          - archigram.domain.edit_trace
+          - archigram.domain.edit_trace.*
     simplify:
       condense_sccs: true
       transitive_reduction: true
