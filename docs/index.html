@@ -1598,6 +1598,275 @@
         animation: none;
       }
     }
+
+    /* ---------- Agent Edit-Trace Viewer (Parallel || vs. Sequential *) ---------- */
+    .et-controls-bar {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .et-ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .et-search {
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 0.28rem 0.6rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      min-width: 210px;
+    }
+
+    .et-formula-bar {
+      padding: 0.45rem 1rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .et-workbench-grid {
+      display: grid;
+      grid-template-columns: 245px minmax(0, 1.35fr) minmax(290px, 1fr);
+      align-items: stretch;
+    }
+
+    .et-pane-steps {
+      border-right: 1px solid var(--border);
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      background: var(--bg-elevated);
+    }
+
+    .et-step-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.52rem 0.68rem;
+      cursor: pointer;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      transition: border-color 0.14s ease, opacity 0.14s ease;
+    }
+
+    .et-step-btn:hover {
+      border-color: var(--border-strong);
+    }
+
+    .et-step-btn[aria-current="step"] {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .et-step-btn.dimmed {
+      opacity: 0.34;
+    }
+
+    .et-step-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+
+    .et-step-op {
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin-top: 0.12rem;
+    }
+
+    .et-step-view {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-faint);
+    }
+
+    .et-pane-canvas {
+      padding: 0.85rem;
+      overflow: auto;
+      background: var(--bg);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .et-pane-canvas svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .et-pane-inspector {
+      border-left: 1px solid var(--border);
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      background: var(--bg-elevated);
+      min-width: 0;
+    }
+
+    .et-pane-inspector h4 {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin: 0 0 0.35rem;
+    }
+
+    .et-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .et-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.12rem 0.52rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+    }
+
+    .et-pill.par {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border-color: transparent;
+    }
+
+    .et-pill.seq {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: transparent;
+    }
+
+    .et-pill.bad {
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      border-color: transparent;
+    }
+
+    .et-code {
+      margin: 0;
+      background: var(--bg-code);
+      color: var(--fg-code);
+      border-radius: 8px;
+      padding: 0.65rem 0.78rem;
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .et-diff-add { color: #34d399; }
+    .et-diff-del { color: #f87171; }
+
+    .et-dep-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      background: var(--bg-subtle);
+      font-size: 0.82rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .et-diag-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--crimson);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      background: var(--crimson-soft);
+      font-size: 0.8rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .et-gate-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.28rem;
+    }
+
+    .et-gate-chip {
+      text-align: center;
+      padding: 0.22rem 0.18rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      border: 1px solid var(--border);
+    }
+
+    .et-gate-passed { background: var(--emerald-soft); color: var(--emerald); border-color: transparent; }
+    .et-gate-failed { background: var(--crimson-soft); color: var(--crimson); border-color: transparent; font-weight: 600; }
+    .et-gate-warned { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+
+    .et-svg-group-box { fill: var(--bg-elevated); stroke: var(--border-strong); stroke-width: 1.4; }
+    .et-svg-parallel > .et-svg-group-box { stroke: var(--emerald); stroke-dasharray: 6 4; fill: var(--emerald-soft); fill-opacity: 0.22; }
+    .et-svg-series > .et-svg-group-box { stroke: var(--amber); fill: var(--amber-soft); fill-opacity: 0.16; }
+    .et-svg-prime > .et-svg-group-box { stroke: var(--violet); fill: var(--violet-soft); fill-opacity: 0.16; }
+    .et-svg-hdr { fill: var(--bg-subtle); cursor: pointer; }
+    .et-svg-title { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; fill: var(--ink); pointer-events: none; }
+    .et-svg-sub { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-muted); text-anchor: end; pointer-events: none; }
+    .et-svg-leaf { cursor: pointer; transition: opacity 0.14s ease; }
+    .et-svg-leaf.dimmed { opacity: 0.25; }
+    .et-svg-leaf-box { fill: var(--bg-elevated); stroke: var(--border-strong); stroke-width: 1.5; }
+    .et-svg-leaf.pass .et-svg-leaf-box { stroke: var(--emerald); }
+    .et-svg-leaf.fail .et-svg-leaf-box { stroke: var(--crimson); fill: var(--crimson-soft); }
+    .et-svg-leaf.active .et-svg-leaf-box { stroke: var(--accent); stroke-width: 2.8; }
+    .et-svg-group-selected > .et-svg-group-box { stroke: var(--accent); stroke-width: 2.5; }
+    .et-svg-meta { font-family: var(--font-mono); font-size: 9.5px; fill: var(--ink-muted); }
+    .et-svg-op { font-family: var(--font-mono); font-size: 11px; font-weight: 600; fill: var(--ink); }
+    .et-svg-foot { font-family: var(--font-mono); font-size: 9px; fill: var(--ink-faint); }
+    .et-svg-badge { font-family: var(--font-mono); font-size: 9px; font-weight: 700; text-anchor: end; }
+    .et-svg-badge.pass { fill: var(--emerald); }
+    .et-svg-badge.fail { fill: var(--crimson); }
+    .et-svg-arrow-line { fill: none; stroke: var(--amber); stroke-width: 1.8; }
+    .et-svg-arrowhead { fill: var(--amber); }
+
+    @media (max-width: 1120px) {
+      .et-workbench-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .et-pane-steps {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .et-pane-inspector {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+    }
   </style>
 </head>
 <body>
@@ -1612,6 +1881,7 @@
         <a href="#architecture">Architecture</a>
         <a href="#triage">3-Stage Triage</a>
         <a href="#animated">Animated Traces</a>
+        <a href="#edit-trace">Edit Traces</a>
         <div class="theme-switch" role="group" aria-label="Color theme">
           <button class="theme-btn" type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
           <button class="theme-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
@@ -2204,6 +2474,72 @@
       </div>
     </section>
 
+    <!-- 7. AGENT EDIT-TRACE VIEWER: PARALLEL || VS. SEQUENTIAL * -->
+    <section id="edit-trace">
+      <div class="wide-wrap">
+        <div class="section-kicker">07 · Agent Edit Traces</div>
+        <h2>Parallel <code>||</code> vs. Sequential <code>*</code> edits, verified by SP-Poset</h2>
+        <p class="section-lede">
+          When an agent curates multiple views and repairs a Gate 1 failure across turns, ArchiGram
+          analyzes symbol footprints, shared target nodes, and diagnostic repair causality into an
+          SP-Poset cotree (<code>AgentEditTraceIR</code>). Independent edits sit in
+          <strong>Parallel (||)</strong> lanes; coupled or repair edits stack into
+          <strong>Sequential (*)</strong> stages with explicit conflict reasons. Click any step or
+          group below, or use <code>←</code> / <code>→</code> and <code>/</code>.
+        </p>
+
+        <div class="diagram-frame" id="et-frame" tabindex="-1">
+          <div class="diagram-header">
+            <span class="mono-title" id="et-trace-title">AgentEditTraceIR · shop_multiview_curation_and_repair</span>
+            <div class="moves-header-tools">
+              <span class="et-pill par" id="et-par-count">|| 1 parallel</span>
+              <span class="et-pill seq" id="et-seq-count">* 2 sequential</span>
+              <span class="moves-pager" role="group" aria-label="Edit trace navigation">
+                <button class="zoom-hint" type="button" id="et-prev" aria-label="Previous edit step">← Prev</button>
+                <span class="moves-counter" id="et-counter">1 / 6</span>
+                <button class="zoom-hint" type="button" id="et-next" aria-label="Next edit step">Next →</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="et-controls-bar">
+            <div class="et-ctrl-group" role="group" aria-label="Edit trace filter">
+              <button class="zoom-hint" type="button" data-et-filter="all" aria-pressed="true">All</button>
+              <button class="zoom-hint" type="button" data-et-filter="parallel" aria-pressed="false">Parallel (||)</button>
+              <button class="zoom-hint" type="button" data-et-filter="sequential" aria-pressed="false">Sequential (*)</button>
+              <button class="zoom-hint" type="button" data-et-filter="refused" aria-pressed="false">Refused</button>
+            </div>
+            <div class="et-ctrl-group">
+              <input
+                id="et-search"
+                class="et-search"
+                type="search"
+                placeholder="Search symbol, view, rule (/)"
+                aria-label="Search edit-trace steps"
+              />
+            </div>
+          </div>
+
+          <div class="et-formula-bar" id="et-formula">
+            SP-Poset: (s1_overview_prune || (s2_storage_group * s5_storage_budget) || (s3_api_bad_skip * s4_api_repair * s6_api_prune_helper))
+          </div>
+
+          <div class="et-workbench-grid">
+            <div class="et-pane-steps" id="et-step-list" aria-label="Recorded agent edit steps"></div>
+            <div class="et-pane-canvas">
+              <svg id="et-svg" role="img" aria-label="SP-Poset parallel vs sequential edit trace diagram"></svg>
+            </div>
+            <div class="et-pane-inspector" id="et-inspector" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <p class="moves-note">
+          Export any <code>AgentEditTraceIR</code> JSON trace to a self-contained offline viewer
+          (&lt;300 KB, zero external assets) with <code>archigram.entrypoints.cli.edit_trace_viewer</code>.
+        </p>
+      </div>
+    </section>
+
   </main>
 
   <footer>
@@ -2286,6 +2622,11 @@
    "schema_error": "Input tag 'add_edge' found using 'op' does not match any of the expected tags: 'prune_leaves', 'bypass_vertices', 'collapse_partition'",
    "attempt_edge": ["shop.api", "shop.repository"]}
 ]}
+  </script>
+
+  <!-- Agent edit-trace showcase: real AgentEditTraceIR built with build_agent_edit_trace(), checked by tests/fuzz/fuzz_edit_trace_viewer.py -->
+  <script type="application/json" id="edit-trace-data">
+{"schema_version":"1.0","trace_id":"shop_multiview_curation_and_repair","spec_id":"shop_architecture_v1","observed_symbols":["shop.api","shop.api.place_order","shop.service","shop.service.create_order","shop.service.helper","shop.audit","shop.audit.record","shop.repository","shop.repository.save_order","shop.models","shop.models.Order"],"steps":[{"step_id":"s1_overview_prune","turn":1,"view_id":"l0_overview","operation":"prune_leaves","rule_id":"hide_audit","rule_before":null,"rule_after":{"op":"prune_leaves","id":"hide_audit","node_id_globs":["shop.audit","shop.audit.*"]},"footprint":{"read_patterns":["shop.audit.*"],"write_patterns":["shop.audit"],"target_node_id":null,"invariants_touched":[]},"gate_report":{"accepted":true,"lint_report":{"passed":true,"diagnostics":[]},"gate_statuses":{"gate_1_grounding":"passed","gate_2_boundary_leaf":"passed","gate_3_topology_poset":"passed","gate_4_budget_orphan":"passed","gate_5_syntax":"passed"}},"triggered_by_step_id":null,"summary":"Prune unreferenced audit leaf in L0 overview."},{"step_id":"s2_storage_group","turn":1,"view_id":"l1_storage","operation":"collapse_partition","rule_id":"group_storage","rule_before":null,"rule_after":{"op":"collapse_partition","id":"group_storage","target_node_id":"shop.storage","member_globs":["shop.repository*","shop.models*"]},"footprint":{"read_patterns":["shop.repository.*","shop.models.*"],"write_patterns":["shop.repository","shop.models"],"target_node_id":"shop.storage","invariants_touched":[]},"gate_report":{"accepted":true,"lint_report":{"passed":true,"diagnostics":[]},"gate_statuses":{"gate_1_grounding":"passed","gate_2_boundary_leaf":"passed","gate_3_topology_poset":"passed","gate_4_budget_orphan":"passed","gate_5_syntax":"passed"}},"triggered_by_step_id":null,"summary":"Collapse repository and models into Storage supernode in L1 storage view."},{"step_id":"s3_api_bad_skip","turn":1,"view_id":"l2_api_flow","operation":"bypass_vertices","rule_id":"skip_cache","rule_before":null,"rule_after":{"op":"bypass_vertices","id":"skip_cache","node_id_globs":["shop.cache"]},"footprint":{"read_patterns":["shop.cache"],"write_patterns":["shop.cache"],"target_node_id":null,"invariants_touched":[]},"gate_report":{"accepted":false,"lint_report":{"passed":false,"diagnostics":[{"gate":"gate_1_grounding","severity":"error","code":"ZERO_MATCH_GLOB","message":"Glob pattern 'shop.cache' in rule 'skip_cache' matched 0 symbols in the observed Canonical IR.","rule_id":"skip_cache","view_id":"l2_api_flow","offending_symbols":["shop.cache"],"witness_path":[],"repair_hint":"Replace 'shop.cache' with an observed module such as 'shop.service'."}]},"gate_statuses":{"gate_1_grounding":"failed","gate_2_boundary_leaf":"passed","gate_3_topology_poset":"passed","gate_4_budget_orphan":"passed","gate_5_syntax":"passed"}},"triggered_by_step_id":null,"summary":"Attempted to bypass nonexistent shop.cache; refused by Gate 1 grounding."},{"step_id":"s4_api_repair","turn":2,"view_id":"l2_api_flow","operation":"repair_override","rule_id":"skip_service","rule_before":{"op":"bypass_vertices","id":"skip_cache","node_id_globs":["shop.cache"]},"rule_after":{"op":"bypass_vertices","id":"skip_service","node_id_globs":["shop.service","shop.service.*"],"preserve_edge_relations":["imports","calls"]},"footprint":{"read_patterns":["shop.service","shop.service.*"],"write_patterns":["shop.service"],"target_node_id":null,"invariants_touched":[]},"gate_report":{"accepted":true,"lint_report":{"passed":true,"diagnostics":[]},"gate_statuses":{"gate_1_grounding":"passed","gate_2_boundary_leaf":"passed","gate_3_topology_poset":"passed","gate_4_budget_orphan":"passed","gate_5_syntax":"passed"}},"triggered_by_step_id":"s3_api_bad_skip","summary":"Repair Gate 1 failure by replacing shop.cache with observed shop.service."},{"step_id":"s5_storage_budget","turn":2,"view_id":"l1_storage","operation":"budget_change","rule_id":"storage_budget","rule_before":{"node_budget":{"min_count":2,"max_count":12}},"rule_after":{"node_budget":{"min_count":2,"max_count":6}},"footprint":{"read_patterns":["shop.storage"],"write_patterns":[],"target_node_id":"shop.storage","invariants_touched":["node_budget"]},"gate_report":{"accepted":true,"lint_report":{"passed":true,"diagnostics":[]},"gate_statuses":{"gate_1_grounding":"passed","gate_2_boundary_leaf":"passed","gate_3_topology_poset":"passed","gate_4_budget_orphan":"passed","gate_5_syntax":"passed"}},"triggered_by_step_id":null,"summary":"Tighten L1 storage node_budget max_count after collapsing Storage."},{"step_id":"s6_api_prune_helper","turn":3,"view_id":"l2_api_flow","operation":"prune_leaves","rule_id":"prune_helper","rule_before":null,"rule_after":{"op":"prune_leaves","id":"prune_helper","node_id_globs":["shop.service.helper"]},"footprint":{"read_patterns":["shop.service.helper"],"write_patterns":["shop.service.helper"],"target_node_id":null,"invariants_touched":[]},"gate_report":{"accepted":true,"lint_report":{"passed":true,"diagnostics":[]},"gate_statuses":{"gate_1_grounding":"passed","gate_2_boundary_leaf":"passed","gate_3_topology_poset":"passed","gate_4_budget_orphan":"passed","gate_5_syntax":"passed"}},"triggered_by_step_id":null,"summary":"Prune unused shop.service.helper leaf after bypassing shop.service."}],"dependencies":[{"src_step_id":"s2_storage_group","dst_step_id":"s5_storage_budget","conflict_kind":"shared_target_node","reason":"Steps share target_node_id 'shop.storage' on view 'l1_storage'","shared_symbols":["shop.storage"]},{"src_step_id":"s3_api_bad_skip","dst_step_id":"s4_api_repair","conflict_kind":"diagnostic_repair_causality","reason":"Step 's4_api_repair' (turn 2) explicitly repairs or responds to 's3_api_bad_skip' (turn 1)","shared_symbols":[]},{"src_step_id":"s3_api_bad_skip","dst_step_id":"s6_api_prune_helper","conflict_kind":"diagnostic_repair_causality","reason":"Turn 3 step 's6_api_prune_helper' repairs gate failure from turn 1 step 's3_api_bad_skip' on view 'l2_api_flow'","shared_symbols":[]},{"src_step_id":"s4_api_repair","dst_step_id":"s6_api_prune_helper","conflict_kind":"scope_or_invariant_dependency","reason":"View-wide operation (repair_override -> prune_leaves) requires sequential ordering on 'l2_api_flow'","shared_symbols":[]}],"cotree":{"kind":"parallel","concurrency_mode":"fork_join","node_id":null,"children":[{"kind":"leaf","concurrency_mode":"sequential","node_id":"s1_overview_prune","children":[],"prime_child_edges":[],"induced_n_witness":null},{"kind":"series","concurrency_mode":"sequential","node_id":null,"children":[{"kind":"leaf","concurrency_mode":"sequential","node_id":"s2_storage_group","children":[],"prime_child_edges":[],"induced_n_witness":null},{"kind":"leaf","concurrency_mode":"sequential","node_id":"s5_storage_budget","children":[],"prime_child_edges":[],"induced_n_witness":null}],"prime_child_edges":[],"induced_n_witness":null},{"kind":"series","concurrency_mode":"sequential","node_id":null,"children":[{"kind":"leaf","concurrency_mode":"sequential","node_id":"s3_api_bad_skip","children":[],"prime_child_edges":[],"induced_n_witness":null},{"kind":"leaf","concurrency_mode":"sequential","node_id":"s4_api_repair","children":[],"prime_child_edges":[],"induced_n_witness":null},{"kind":"leaf","concurrency_mode":"sequential","node_id":"s6_api_prune_helper","children":[],"prime_child_edges":[],"induced_n_witness":null}],"prime_child_edges":[],"induced_n_witness":null}],"prime_child_edges":[],"induced_n_witness":null},"root_group":{"group_id":"parallel_0","kind":"parallel","concurrency_mode":"fork_join","label":"Parallel (3 independent groups ||)","step_id":null,"step_ids":["s1_overview_prune","s2_storage_group","s5_storage_budget","s3_api_bad_skip","s4_api_repair","s6_api_prune_helper"],"conflict_reasons":[],"dependency_edges":[],"children":[{"group_id":"step:s1_overview_prune","kind":"leaf","concurrency_mode":"sequential","label":"[l0_overview] T1 prune_leaves (hide_audit)","step_id":"s1_overview_prune","step_ids":["s1_overview_prune"],"conflict_reasons":[],"dependency_edges":[],"children":[],"prime_child_edges":[],"induced_n_witness":null},{"group_id":"series_1","kind":"series","concurrency_mode":"sequential","label":"Sequential (2 ordered stages *)","step_id":null,"step_ids":["s2_storage_group","s5_storage_budget"],"conflict_reasons":["shared_target_node: Steps share target_node_id 'shop.storage' on view 'l1_storage'"],"dependency_edges":[{"src_step_id":"s2_storage_group","dst_step_id":"s5_storage_budget","conflict_kind":"shared_target_node","reason":"Steps share target_node_id 'shop.storage' on view 'l1_storage'","shared_symbols":["shop.storage"]}],"children":[{"group_id":"step:s2_storage_group","kind":"leaf","concurrency_mode":"sequential","label":"[l1_storage] T1 collapse_partition (group_storage)","step_id":"s2_storage_group","step_ids":["s2_storage_group"],"conflict_reasons":[],"dependency_edges":[],"children":[],"prime_child_edges":[],"induced_n_witness":null},{"group_id":"step:s5_storage_budget","kind":"leaf","concurrency_mode":"sequential","label":"[l1_storage] T2 budget_change (storage_budget)","step_id":"s5_storage_budget","step_ids":["s5_storage_budget"],"conflict_reasons":[],"dependency_edges":[],"children":[],"prime_child_edges":[],"induced_n_witness":null}],"prime_child_edges":[],"induced_n_witness":null},{"group_id":"series_2","kind":"series","concurrency_mode":"sequential","label":"Sequential (3 ordered stages *)","step_id":null,"step_ids":["s3_api_bad_skip","s4_api_repair","s6_api_prune_helper"],"conflict_reasons":["diagnostic_repair_causality: Step 's4_api_repair' (turn 2) explicitly repairs or responds to 's3_api_bad_skip' (turn 1)","diagnostic_repair_causality: Turn 3 step 's6_api_prune_helper' repairs gate failure from turn 1 step 's3_api_bad_skip' on view 'l2_api_flow'","scope_or_invariant_dependency: View-wide operation (repair_override -> prune_leaves) requires sequential ordering on 'l2_api_flow'"],"dependency_edges":[{"src_step_id":"s3_api_bad_skip","dst_step_id":"s4_api_repair","conflict_kind":"diagnostic_repair_causality","reason":"Step 's4_api_repair' (turn 2) explicitly repairs or responds to 's3_api_bad_skip' (turn 1)","shared_symbols":[]},{"src_step_id":"s3_api_bad_skip","dst_step_id":"s6_api_prune_helper","conflict_kind":"diagnostic_repair_causality","reason":"Turn 3 step 's6_api_prune_helper' repairs gate failure from turn 1 step 's3_api_bad_skip' on view 'l2_api_flow'","shared_symbols":[]},{"src_step_id":"s4_api_repair","dst_step_id":"s6_api_prune_helper","conflict_kind":"scope_or_invariant_dependency","reason":"View-wide operation (repair_override -> prune_leaves) requires sequential ordering on 'l2_api_flow'","shared_symbols":[]}],"children":[{"group_id":"step:s3_api_bad_skip","kind":"leaf","concurrency_mode":"sequential","label":"[l2_api_flow] T1 bypass_vertices (skip_cache)","step_id":"s3_api_bad_skip","step_ids":["s3_api_bad_skip"],"conflict_reasons":[],"dependency_edges":[],"children":[],"prime_child_edges":[],"induced_n_witness":null},{"group_id":"step:s4_api_repair","kind":"leaf","concurrency_mode":"sequential","label":"[l2_api_flow] T2 repair_override (skip_service)","step_id":"s4_api_repair","step_ids":["s4_api_repair"],"conflict_reasons":[],"dependency_edges":[],"children":[],"prime_child_edges":[],"induced_n_witness":null},{"group_id":"step:s6_api_prune_helper","kind":"leaf","concurrency_mode":"sequential","label":"[l2_api_flow] T3 prune_leaves (prune_helper)","step_id":"s6_api_prune_helper","step_ids":["s6_api_prune_helper"],"conflict_reasons":[],"dependency_edges":[],"children":[],"prime_child_edges":[],"induced_n_witness":null}],"prime_child_edges":[],"induced_n_witness":null}],"prime_child_edges":[],"induced_n_witness":null},"provenance":{"grade":"derived_deterministic","extractor":null,"input_sha256":null,"file_path":null,"line_span":null,"rule_id":"website_showcase","backing_ids":[]},"metadata":{"example":"shop","purpose":"parallel_vs_sequential_showcase"}}
   </script>
 
   <script>
@@ -2625,6 +2966,428 @@
       const movesDataEl = document.getElementById("moves-data");
       if (movesDataEl && document.getElementById("moves-svg")) {
         initMoves(JSON.parse(movesDataEl.textContent).steps);
+      }
+
+      const editTraceDataEl = document.getElementById("edit-trace-data");
+      if (editTraceDataEl && document.getElementById("et-svg")) {
+        initEditTrace(JSON.parse(editTraceDataEl.textContent));
+      }
+
+      function initEditTrace(trace) {
+        const svg = document.getElementById("et-svg");
+        const SVG_NS = svg.namespaceURI || "http://www.w3.org/2000/svg";
+        const frameEl = document.getElementById("et-frame");
+        const listEl = document.getElementById("et-step-list");
+        const inspEl = document.getElementById("et-inspector");
+        const counterEl = document.getElementById("et-counter");
+        const prevBtn = document.getElementById("et-prev");
+        const nextBtn = document.getElementById("et-next");
+        const searchEl = document.getElementById("et-search");
+        const filterBtns = [...document.querySelectorAll("[data-et-filter]")];
+
+        const steps = trace.steps || [];
+        const deps = trace.dependencies || [];
+        const stepById = Object.fromEntries(steps.map((s) => [s.step_id, s]));
+        const stepOrder = Object.fromEntries(steps.map((s, idx) => [s.step_id, idx]));
+        const groupById = {};
+        const parallelPeers = Object.fromEntries(steps.map((s) => [s.step_id, new Set()]));
+        const hasSeqParent = new Set();
+
+        function walkGroup(g) {
+          if (!g) return;
+          groupById[g.group_id] = g;
+          if (g.kind === "parallel") {
+            for (let i = 0; i < g.children.length; i++) {
+              for (let j = i + 1; j < g.children.length; j++) {
+                for (const a of g.children[i].step_ids) {
+                  for (const b of g.children[j].step_ids) {
+                    parallelPeers[a].add(b);
+                    parallelPeers[b].add(a);
+                  }
+                }
+              }
+            }
+          }
+          if (g.kind === "series" || g.kind === "prime") {
+            for (const sid of g.step_ids) hasSeqParent.add(sid);
+          }
+          for (const c of g.children || []) walkGroup(c);
+        }
+        walkGroup(trace.root_group);
+
+        const incoming = Object.fromEntries(steps.map((s) => [s.step_id, []]));
+        const outgoing = Object.fromEntries(steps.map((s) => [s.step_id, []]));
+        for (const d of deps) {
+          if (incoming[d.dst_step_id]) incoming[d.dst_step_id].push(d);
+          if (outgoing[d.src_step_id]) outgoing[d.src_step_id].push(d);
+        }
+
+        const LEAF_W = 208;
+        const LEAF_H = 82;
+        const PAD = 12;
+        const HDR_H = 30;
+        const GAP_X = 14;
+        const GAP_Y = 26;
+
+        function measure(node) {
+          if (node.kind === "leaf") {
+            return { node, w: LEAF_W, h: LEAF_H, children: [], pos: [] };
+          }
+          const kids = (node.children || []).map(measure);
+          const pos = [];
+          if (node.kind === "parallel") {
+            let cx = PAD;
+            let maxH = 0;
+            kids.forEach((k) => {
+              pos.push([cx, HDR_H + PAD]);
+              cx += k.w + GAP_X;
+              maxH = Math.max(maxH, k.h);
+            });
+            return {
+              node,
+              w: Math.max(LEAF_W, cx - GAP_X + PAD),
+              h: HDR_H + maxH + 2 * PAD,
+              children: kids,
+              pos,
+            };
+          }
+          const maxW = Math.max(LEAF_W, ...kids.map((k) => k.w));
+          let cy = HDR_H + PAD;
+          kids.forEach((k) => {
+            pos.push([PAD + (maxW - k.w) / 2, cy]);
+            cy += k.h + GAP_Y;
+          });
+          return { node, w: maxW + 2 * PAD, h: cy - GAP_Y + PAD, children: kids, pos };
+        }
+
+        function place(box, x, y) {
+          return {
+            ...box,
+            x,
+            y,
+            children: box.children.map((c, idx) => place(c, x + box.pos[idx][0], y + box.pos[idx][1])),
+          };
+        }
+
+        function svgEl(tag, attrs, parent) {
+          const n = document.createElementNS(SVG_NS, tag);
+          Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v)));
+          parent.appendChild(n);
+          return n;
+        }
+
+        function drawBox(box, parent) {
+          const node = box.node;
+          if (node.kind === "leaf" && node.step_id) {
+            const s = stepById[node.step_id];
+            const ok = s.gate_report.accepted;
+            const g = svgEl(
+              "g",
+              {
+                class: `et-svg-leaf ${ok ? "pass" : "fail"}`,
+                "data-step-id": s.step_id,
+                tabindex: 0,
+                role: "button",
+                "aria-label": `Step ${s.step_id}`,
+              },
+              parent
+            );
+            svgEl("rect", { class: "et-svg-leaf-box", x: box.x, y: box.y, width: box.w, height: box.h, rx: 8 }, g);
+            svgEl("text", { class: "et-svg-meta", x: box.x + 9, y: box.y + 17 }, g).textContent =
+              `#${stepOrder[s.step_id] + 1} · T${s.turn} · ${s.view_id}`;
+            svgEl("text", { class: `et-svg-badge ${ok ? "pass" : "fail"}`, x: box.x + box.w - 9, y: box.y + 17 }, g).textContent =
+              ok ? "PASS" : "REFUSED";
+            svgEl("text", { class: "et-svg-op", x: box.x + 9, y: box.y + 41 }, g).textContent =
+              `${s.operation}${s.rule_id ? " (" + s.rule_id + ")" : ""}`.slice(0, 27);
+            const fp = s.footprint || {};
+            svgEl("text", { class: "et-svg-foot", x: box.x + 9, y: box.y + 65 }, g).textContent =
+              fp.target_node_id ? `target: ${fp.target_node_id}` : `R:${(fp.read_patterns || []).length} W:${(fp.write_patterns || []).length}`;
+            return;
+          }
+
+          const kindCls = node.kind === "parallel" ? "et-svg-parallel" : node.kind === "series" ? "et-svg-series" : "et-svg-prime";
+          const g = svgEl("g", { class: `et-svg-group ${kindCls}`, "data-group-id": node.group_id }, parent);
+          svgEl("rect", { class: "et-svg-group-box", x: box.x, y: box.y, width: box.w, height: box.h, rx: 10 }, g);
+          const hit = svgEl("g", { "data-select-group": node.group_id, tabindex: 0, role: "button" }, g);
+          svgEl("rect", { class: "et-svg-hdr", x: box.x + 1, y: box.y + 1, width: box.w - 2, height: 24, rx: 8 }, hit);
+          const title = node.kind === "parallel" ? `|| PARALLEL (${box.children.length} lanes)` : `* SEQUENTIAL (${box.children.length} stages)`;
+          const sub = node.kind === "parallel" ? "concurrent" : `${(node.dependency_edges || []).length} dep(s)`;
+          svgEl("text", { class: "et-svg-title", x: box.x + 10, y: box.y + 17 }, hit).textContent = title;
+          svgEl("text", { class: "et-svg-sub", x: box.x + box.w - 10, y: box.y + 17 }, hit).textContent = sub;
+
+          box.children.forEach((c) => drawBox(c, g));
+          if (node.kind === "series") {
+            for (let i = 0; i + 1 < box.children.length; i++) {
+              const a = box.children[i];
+              const b = box.children[i + 1];
+              const x1 = a.x + a.w / 2;
+              const y1 = a.y + a.h + 2;
+              const x2 = b.x + b.w / 2;
+              const y2 = b.y - 3;
+              svgEl("line", { class: "et-svg-arrow-line", x1, y1, x2, y2, "marker-end": "url(#et-site-arrow)" }, g);
+            }
+          }
+        }
+
+        if (trace.root_group) {
+          const placed = place(measure(trace.root_group), 12, 12);
+          svg.setAttribute("viewBox", `0 0 ${placed.w + 24} ${placed.h + 24}`);
+          const defs = svgEl("defs", {}, svg);
+          const marker = svgEl("marker", { id: "et-site-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, defs);
+          svgEl("path", { d: "M0 1 L10 5 L0 9 z", class: "et-svg-arrowhead" }, marker);
+          drawBox(placed, svg);
+        }
+
+        let activeFilter = "all";
+        let searchQuery = "";
+        let selectedStepId = steps.length ? steps[0].step_id : null;
+        let selectedGroupId = null;
+
+        function el(tag, cls, text) {
+          const n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text !== undefined) n.textContent = text;
+          return n;
+        }
+
+        function stepMatches(s) {
+          if (activeFilter === "parallel" && parallelPeers[s.step_id].size === 0) return false;
+          if (activeFilter === "sequential" && !hasSeqParent.has(s.step_id)) return false;
+          if (activeFilter === "refused" && s.gate_report.accepted) return false;
+          if (!searchQuery) return true;
+          const hay = [
+            s.step_id, s.view_id, s.operation, s.rule_id || "", s.summary || "",
+            s.footprint.target_node_id || "", ...(s.footprint.read_patterns || []), ...(s.footprint.write_patterns || []),
+          ].join(" ").toLowerCase();
+          return hay.includes(searchQuery.toLowerCase());
+        }
+
+        function filteredIds() {
+          return steps.filter(stepMatches).map((s) => s.step_id);
+        }
+
+        function renderRuleDelta(step) {
+          const pre = el("pre", "et-code");
+          const b = step.rule_before;
+          const a = step.rule_after;
+          if (!b && !a) {
+            pre.textContent = "(no rule diff)";
+            return pre;
+          }
+          const keys = [...new Set([...(b ? Object.keys(b) : []), ...(a ? Object.keys(a) : [])])].sort();
+          keys.forEach((k) => {
+            const hasB = b && Object.prototype.hasOwnProperty.call(b, k);
+            const hasA = a && Object.prototype.hasOwnProperty.call(a, k);
+            const vb = hasB ? JSON.stringify(b[k]) : "";
+            const va = hasA ? JSON.stringify(a[k]) : "";
+            if (hasB && hasA && vb === va) pre.appendChild(el("div", "", `  ${k}: ${va}`));
+            else {
+              if (hasB) pre.appendChild(el("div", "et-diff-del", `- ${k}: ${vb}`));
+              if (hasA) pre.appendChild(el("div", "et-diff-add", `+ ${k}: ${va}`));
+            }
+          });
+          return pre;
+        }
+
+        function renderDeps(title, depList) {
+          const box = el("div");
+          box.appendChild(el("h4", "", title));
+          if (!depList.length) {
+            box.appendChild(el("span", "et-pill par", "Zero blocking dependencies — safe to parallelize"));
+            return box;
+          }
+          depList.forEach((d) => {
+            const card = el("div", "et-dep-card");
+            card.appendChild(el("div", "", `${d.src_step_id} -> ${d.dst_step_id} [${d.conflict_kind}]`));
+            card.appendChild(el("div", "", d.reason));
+            if ((d.shared_symbols || []).length) {
+              const chips = el("div", "et-chips");
+              d.shared_symbols.forEach((sym) => chips.appendChild(el("span", "et-pill", sym)));
+              card.appendChild(chips);
+            }
+            box.appendChild(card);
+          });
+          return box;
+        }
+
+        function renderInspector() {
+          if (selectedGroupId && groupById[selectedGroupId]) {
+            const g = groupById[selectedGroupId];
+            const nodes = [
+              el("h4", "", `SP-Poset Group · ${g.kind.toUpperCase()}`),
+              el("div", "", g.label),
+            ];
+            const chips = el("div", "et-chips");
+            chips.appendChild(el("span", g.kind === "parallel" ? "et-pill par" : "et-pill seq", g.concurrency_mode));
+            g.step_ids.forEach((sid) => chips.appendChild(el("span", "et-pill", sid)));
+            nodes.push(chips);
+            if (g.kind === "parallel") {
+              nodes.push(el("div", "et-dep-card", "Independent lanes: disjoint symbols/views and zero repair triggers. All branches commute."));
+            } else {
+              nodes.push(renderDeps("Why sequential", g.dependency_edges || []));
+            }
+            inspEl.replaceChildren(...nodes);
+            return;
+          }
+          const step = selectedStepId ? stepById[selectedStepId] : null;
+          if (!step) return;
+
+          const head = el("div");
+          head.appendChild(el("h4", "", `Step ${step.step_id} · Turn ${step.turn} · ${step.view_id}`));
+          const headChips = el("div", "et-chips");
+          headChips.appendChild(el("span", step.gate_report.accepted ? "et-pill par" : "et-pill bad", step.gate_report.accepted ? "ACCEPTED" : "REFUSED"));
+          headChips.appendChild(el("span", "et-pill", step.operation));
+          if (step.rule_id) headChips.appendChild(el("span", "et-pill", `rule:${step.rule_id}`));
+          if (step.triggered_by_step_id) headChips.appendChild(el("span", "et-pill seq", `repairs:${step.triggered_by_step_id}`));
+          head.appendChild(headChips);
+          if (step.summary) head.appendChild(el("p", "", step.summary));
+
+          const deltaBox = el("div");
+          deltaBox.appendChild(el("h4", "", "Rule Delta (rule_before -> rule_after)"));
+          deltaBox.appendChild(renderRuleDelta(step));
+
+          const fpBox = el("div");
+          fpBox.appendChild(el("h4", "", "Affected Symbols & Footprint"));
+          const fpChips = el("div", "et-chips");
+          const fp = step.footprint || {};
+          if (fp.target_node_id) fpChips.appendChild(el("span", "et-pill", `target:${fp.target_node_id}`));
+          (fp.read_patterns || []).forEach((p) => fpChips.appendChild(el("span", "et-pill", `read:${p}`)));
+          (fp.write_patterns || []).forEach((p) => fpChips.appendChild(el("span", "et-pill", `write:${p}`)));
+          (fp.invariants_touched || []).forEach((inv) => fpChips.appendChild(el("span", "et-pill seq", `inv:${inv}`)));
+          fpBox.appendChild(fpChips);
+
+          const gatesBox = el("div");
+          gatesBox.appendChild(el("h4", "", "Gate 1-5 Receipts"));
+          const gateRow = el("div", "et-gate-row");
+          [
+            ["gate_1_grounding", "G1"],
+            ["gate_2_boundary_leaf", "G2"],
+            ["gate_3_topology_poset", "G3"],
+            ["gate_4_budget", "G4"],
+            ["gate_5_syntax", "G5"],
+          ].forEach(([key, label]) => {
+            const st = (step.gate_report.gate_statuses || {})[key] || "passed";
+            gateRow.appendChild(el("div", `et-gate-chip et-gate-${st}`, `${label}: ${st}`));
+          });
+          gatesBox.appendChild(gateRow);
+          ((step.gate_report.lint_report && step.gate_report.lint_report.diagnostics) || []).forEach((d) => {
+            const card = el("div", "et-diag-card");
+            card.appendChild(el("div", "", `[${d.gate}] ${d.code}: ${d.message}`));
+            if (d.repair_hint) card.appendChild(el("div", "", `Hint: ${d.repair_hint}`));
+            gatesBox.appendChild(card);
+          });
+
+          const peers = [...parallelPeers[step.step_id]];
+          const peerBox = el("div");
+          peerBox.appendChild(el("h4", "", `Parallel Peers (${peers.length})`));
+          const peerChips = el("div", "et-chips");
+          if (peers.length) peers.forEach((pid) => peerChips.appendChild(el("span", "et-pill par", `|| ${pid}`)));
+          else peerChips.appendChild(el("span", "et-pill", "None"));
+          peerBox.appendChild(peerChips);
+
+          const allDeps = [...incoming[step.step_id], ...outgoing[step.step_id]];
+          inspEl.replaceChildren(
+            head,
+            deltaBox,
+            fpBox,
+            gatesBox,
+            renderDeps(`Why Sequential / Conflicts (${allDeps.length})`, allDeps),
+            peerBox
+          );
+        }
+
+        function sync() {
+          const visible = filteredIds();
+          const visibleSet = new Set(visible);
+          listEl.replaceChildren(
+            ...steps.map((s, idx) => {
+              const btn = el("button", "et-step-btn");
+              btn.type = "button";
+              if (!visibleSet.has(s.step_id)) btn.classList.add("dimmed");
+              if (s.step_id === selectedStepId && !selectedGroupId) btn.setAttribute("aria-current", "step");
+              const top = el("div", "et-step-meta");
+              top.appendChild(el("span", "", `#${idx + 1} · T${s.turn}`));
+              top.appendChild(el("span", s.gate_report.accepted ? "" : "et-diff-del", s.gate_report.accepted ? "PASS" : "REFUSED"));
+              btn.appendChild(top);
+              btn.appendChild(el("div", "et-step-op", `${s.operation}${s.rule_id ? " (" + s.rule_id + ")" : ""}`));
+              btn.appendChild(el("div", "et-step-view", `${s.view_id} · ${s.step_id}`));
+              btn.addEventListener("click", () => {
+                selectedStepId = s.step_id;
+                selectedGroupId = null;
+                sync();
+              });
+              return btn;
+            })
+          );
+          svg.querySelectorAll(".et-svg-leaf").forEach((g) => {
+            const sid = g.getAttribute("data-step-id");
+            g.classList.toggle("dimmed", !visibleSet.has(sid));
+            g.classList.toggle("active", !selectedGroupId && sid === selectedStepId);
+          });
+          svg.querySelectorAll(".et-svg-group").forEach((g) => {
+            g.classList.toggle("et-svg-group-selected", g.getAttribute("data-group-id") === selectedGroupId);
+          });
+          const idx = visible.indexOf(selectedStepId);
+          counterEl.textContent = visible.length ? `${idx >= 0 ? idx + 1 : 0} / ${visible.length}` : "0 / 0";
+          prevBtn.disabled = visible.length === 0 || idx <= 0;
+          nextBtn.disabled = visible.length === 0 || idx >= visible.length - 1;
+          renderInspector();
+        }
+
+        function stepDelta(delta) {
+          const visible = filteredIds();
+          if (!visible.length) return;
+          const idx = visible.indexOf(selectedStepId);
+          const nextIdx = idx === -1 ? 0 : Math.max(0, Math.min(visible.length - 1, idx + delta));
+          selectedStepId = visible[nextIdx];
+          selectedGroupId = null;
+          sync();
+        }
+
+        svg.querySelectorAll(".et-svg-leaf").forEach((g) => {
+          g.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectedStepId = g.getAttribute("data-step-id");
+            selectedGroupId = null;
+            sync();
+          });
+        });
+        svg.querySelectorAll("[data-select-group]").forEach((g) => {
+          g.addEventListener("click", (e) => {
+            e.stopPropagation();
+            selectedGroupId = g.getAttribute("data-select-group");
+            sync();
+          });
+        });
+
+        prevBtn.addEventListener("click", () => stepDelta(-1));
+        nextBtn.addEventListener("click", () => stepDelta(1));
+        searchEl.addEventListener("input", () => {
+          searchQuery = searchEl.value.trim();
+          const visible = filteredIds();
+          if (visible.length && !visible.includes(selectedStepId)) selectedStepId = visible[0];
+          sync();
+        });
+        filterBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeFilter = btn.getAttribute("data-et-filter");
+            filterBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+            const visible = filteredIds();
+            if (visible.length && !visible.includes(selectedStepId)) selectedStepId = visible[0];
+            sync();
+          });
+        });
+        frameEl.addEventListener("keydown", (e) => {
+          if (e.target === searchEl) {
+            if (e.key === "Escape") { searchEl.value = ""; searchQuery = ""; searchEl.blur(); sync(); }
+            return;
+          }
+          if (e.key === "/") { e.preventDefault(); searchEl.focus(); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); stepDelta(-1); }
+          else if (e.key === "ArrowRight") { e.preventDefault(); stepDelta(1); }
+        });
+
+        sync();
       }
 
       function initMoves(steps) {
