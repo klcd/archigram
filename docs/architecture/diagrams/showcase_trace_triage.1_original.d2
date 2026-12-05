@@ -8,7 +8,19 @@ vars: {
 style.fill: transparent
 
 direction: right
+"archigram.domain": "domain" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.concurrency": "concurrency" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
 "archigram.domain.diagnostics": "diagnostics" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.edit_trace": "edit_trace" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
@@ -72,6 +84,21 @@ direction: right
   style.fill: transparent
   style.stroke: "#64748b"
 }
+"archigram.domain.concurrency" -> "archigram.domain": "validate_non_blank (x4 raw)" {
+  style.stroke: "#3b82f6"
+}
+"archigram.domain.edit_trace" -> "archigram.domain": "validate_non_blank (x28 raw)" {
+  style.stroke: "#3b82f6"
+}
+"archigram.domain.edit_trace" -> "archigram.domain.concurrency": "decompose_causal_poset (x3 raw)" {
+  style.stroke: "#3b82f6"
+}
+"archigram.domain.edit_trace" -> "archigram.domain.diagnostics": "LintReport.by_gate (x12 raw)" {
+  style.stroke: "#3b82f6"
+}
+"archigram.domain.edit_trace" -> "archigram.domain.glob": "matches_glob (x5 raw)" {
+  style.stroke: "#3b82f6"
+}
 "archigram.entrypoints.cli.pipeline" -> "archigram.domain.diagnostics": "LintReport.from_diagnostics (x1 raw)" {
   style.stroke: "#3b82f6"
 }
@@ -96,7 +123,13 @@ direction: right
 "archigram.entrypoints.cli.pipeline" -> "archigram.features.reduce_structural.reducer": "StructuralTopologicalReducer (x3 raw)" {
   style.stroke: "#3b82f6"
 }
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank (x8 raw)" {
+  style.stroke: "#3b82f6"
+}
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics": "LintReport.from_diagnostics (x6 raw)" {
+  style.stroke: "#3b82f6"
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_re (x5 raw)" {
   style.stroke: "#3b82f6"
 }
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "parse_curation_spec_yaml (x7 raw)" {
@@ -120,7 +153,7 @@ direction: right
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_budget.gate": "CognitiveBudgetAndOrphanGate (x2 raw)" {
   style.stroke: "#3b82f6"
 }
-"archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.che (x7 raw)" {
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.che (x8 raw)" {
   style.stroke: "#3b82f6"
 }
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_syntax.validators": "Gate5SyntaxHarness.validate (x2 raw)" {

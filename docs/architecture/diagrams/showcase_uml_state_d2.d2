@@ -19,7 +19,22 @@ uml_final: "◉" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
+"archigram.domain": "domain" {
+  style.border-radius: 14
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.concurrency": "concurrency" {
+  style.border-radius: 14
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
 "archigram.domain.diagnostics": "diagnostics" {
+  style.border-radius: 14
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.edit_trace": "edit_trace" {
   style.border-radius: 14
   style.fill: transparent
   style.stroke: "#64748b"
@@ -159,6 +174,14 @@ uml_initial -> "archigram.entrypoints.cli.pipeline": "start" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.reduce_structural.reducer": "StructuralTopologicalReducer.reduce" {
   style.stroke: "#3b82f6"
   style.animated: true
@@ -175,7 +198,7 @@ uml_initial -> "archigram.entrypoints.cli.pipeline": "start" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
-"archigram.domain.spec" -> uml_final: "end" {
+"archigram.domain.edit_trace" -> uml_final: "end" {
   style.stroke: "#3b82f6"
   style.animated: true
 }

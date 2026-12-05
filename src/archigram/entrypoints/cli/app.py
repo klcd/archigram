@@ -407,6 +407,13 @@ def propose_cmd(
         int,
         typer.Option("--max-turns", help="Maximum 3-turn self-healing repair iterations."),
     ] = 3,
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option(
+            "--edit-trace-out",
+            help="Optional path to write AgentEditTraceIR JSON for the propose session.",
+        ),
+    ] = None,
 ) -> None:
     """Delegate to the MCP/LLM control-plane `run_propose_cli` entrypoint if available."""
     try:
@@ -423,12 +430,17 @@ def propose_cmd(
         )
         raise typer.Exit(code=EXIT_USAGE_ERROR)
 
+    extra_kwargs: dict[str, object] = {}
+    if edit_trace_out is not None:
+        extra_kwargs["edit_trace_out"] = str(edit_trace_out)
+
     if out_spec is not None:
         exit_code = runner(
             input_path=str(input_path),
             out_spec_path=str(out_spec),
             max_turns=max_turns,
             ir_loader=load_canonical_ir,
+            **extra_kwargs,
         )
     else:
         import tempfile
@@ -440,6 +452,7 @@ def propose_cmd(
                 out_spec_path=str(tmp_out),
                 max_turns=max_turns,
                 ir_loader=load_canonical_ir,
+                **extra_kwargs,
             )
             if exit_code == 0 and tmp_out.is_file():
                 typer.echo(tmp_out.read_text(encoding="utf-8"), nl=False)

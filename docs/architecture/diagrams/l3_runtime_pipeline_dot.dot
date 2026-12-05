@@ -4,7 +4,10 @@ digraph "archigram_pipeline_and_repair_v1" {
   splines="ortho";
   node [shape="box", style="rounded", color="#64748b", fontcolor="#64748b"];
   edge [penwidth="1.5", fontcolor="#64748b"];
+  "archigram.domain" [label="domain", kind="module", _kind="module"];
+  "archigram.domain.concurrency" [label="concurrency", kind="module", _kind="module"];
   "archigram.domain.diagnostics" [label="diagnostics", kind="module", _kind="module"];
+  "archigram.domain.edit_trace" [label="edit_trace", kind="module", _kind="module"];
   "archigram.domain.glob" [label="glob", kind="module", _kind="module"];
   "archigram.domain.ir" [label="ir", kind="module", _kind="module"];
   "archigram.domain.spec" [label="spec", kind="module", _kind="module"];
@@ -43,6 +46,10 @@ digraph "archigram_pipeline_and_repair_v1" {
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_topology.gate" [xlabel="TopologicalInvariantGate.check", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport.from_diagnostics", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport._validate_passed_invariant", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="EditGateReceipt.from_lint_report", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank [loop x2]", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="AgentEditStep._validate_no_self_trigger", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec" [xlabel="parse_curation_spec_yaml", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates" [xlabel="collect_observed_symbols", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec" [xlabel="DiagramViewSpec._validate_unique_view_rules", style="solid", color="#3b82f6", arrowhead="vee"];
@@ -69,5 +76,11 @@ digraph "archigram_pipeline_and_repair_v1" {
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_syntax.validators" [xlabel="Gate5SyntaxHarness.validate", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport.from_diagnostics", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport._validate_passed_invariant", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank [loop x2]", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="EditGateReceipt.from_lint_report", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank [loop x3]", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="AgentEditStep._validate_no_self_trigger", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec" [xlabel="dump_curation_spec_yaml", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates" [xlabel="collect_observed_symbols", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="build_agent_edit_trace", style="solid", color="#3b82f6", arrowhead="vee"];
 }

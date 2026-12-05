@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, Protocol, runtime_checkable
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, TypeAdapter
 
 from archigram.domain.concurrency import SpanInterval, cluster_overlapping_siblings
 from archigram.domain.diagnostics import (
@@ -14,6 +14,16 @@ from archigram.domain.diagnostics import (
     GateId,
     LintDiagnostic,
     LintReport,
+)
+from archigram.domain.edit_trace import (
+    GLOBAL_VIEW_ID,
+    AgentEditStep,
+    AgentEditTraceIR,
+    EditFootprint,
+    EditGateReceipt,
+    EditOperation,
+    build_agent_edit_trace,
+    dump_edit_trace_json,
 )
 from archigram.domain.ir import (
     CanonicalIR,
@@ -149,6 +159,7 @@ class ProposeResult:
     spec_yaml: str
     final_report: LintReport
     history: tuple[LintReport, ...]
+    edit_trace: AgentEditTraceIR | None = None
 
 
 def make_schema_error_diagnostic(exc: Exception) -> LintDiagnostic:
@@ -1161,11 +1172,520 @@ class DeterministicHeuristicProposer:
         return dump_curation_spec_yaml(repaired)
 
 
+def operation_for_rule(rule: GlobalAbstractionRule) -> EditOperation:
+    """Map a closed-world CurationSpecV1 abstraction rule to its EditOperation."""
+    if isinstance(rule, PruneLeavesRule):
+        return EditOperation.PRUNE_LEAVES
+    if isinstance(rule, BypassVerticesRule):
+        return EditOperation.BYPASS_VERTICES
+    return EditOperation.COLLAPSE_PARTITION
+
+
+def footprint_for_rule(rule: GlobalAbstractionRule) -> EditFootprint:
+    """Extract read/write symbol globs and target supernode ID from an abstraction rule."""
+    if isinstance(rule, CollapsePartitionRule):
+        return EditFootprint(
+            read_patterns=(*rule.member_globs, *rule.exclude_ids),
+            write_patterns=rule.member_globs,
+            target_node_id=rule.target_node_id,
+        )
+    return EditFootprint(
+        read_patterns=rule.node_id_globs,
+        write_patterns=rule.node_id_globs,
+    )
+
+
+def _diag_applies_to_step(
+    diag: LintDiagnostic,
+    view_id: str,
+    rule_id: str | None,
+) -> bool:
+    if view_id == GLOBAL_VIEW_ID:
+        if rule_id is not None:
+            return diag.rule_id == rule_id or (diag.view_id is None and diag.rule_id is None)
+        return diag.view_id is None
+    if diag.view_id is None and diag.rule_id is None:
+        return True
+    if rule_id is not None:
+        return (diag.view_id == view_id and diag.rule_id in {None, rule_id}) or (
+            diag.view_id is None and diag.rule_id == rule_id
+        )
+    return diag.view_id == view_id and diag.rule_id is None
+
+
+def receipt_for_step(
+    report: LintReport,
+    view_id: str,
+    rule_id: str | None = None,
+) -> EditGateReceipt:
+    """Construct a scoped EditGateReceipt for one view/rule step from a full LintReport."""
+    relevant = tuple(d for d in report.diagnostics if _diag_applies_to_step(d, view_id, rule_id))
+    scoped_report = (
+        report if relevant == report.diagnostics else LintReport.from_diagnostics(relevant)
+    )
+    return EditGateReceipt.from_lint_report(scoped_report, accepted=scoped_report.passed)
+
+
+@dataclass(frozen=True, slots=True)
+class EditFailureIndex:
+    """Lookup index of failed steps from a prior turn for causal repair linking."""
+
+    by_view_rule: dict[tuple[str, str], str]
+    by_diag_rule: dict[str, str]
+    by_view: dict[str, str]
+    global_step_id: str | None = None
+
+    @classmethod
+    def from_steps(cls, steps: Sequence[AgentEditStep]) -> EditFailureIndex:
+        """Build a failure lookup index from one turn's recorded AgentEditSteps."""
+        by_view_rule: dict[tuple[str, str], str] = {}
+        by_diag_rule: dict[str, str] = {}
+        by_view: dict[str, str] = {}
+        global_step_id: str | None = None
+
+        for step in steps:
+            failed = (not step.gate_report.accepted) or (not step.gate_report.lint_report.passed)
+            if not failed:
+                continue
+            if step.view_id == GLOBAL_VIEW_ID and global_step_id is None:
+                global_step_id = step.step_id
+            if step.rule_id is not None:
+                by_view_rule[(step.view_id, step.rule_id)] = step.step_id
+            for diag in step.gate_report.lint_report.diagnostics:
+                if diag.rule_id is not None and diag.severity is DiagnosticSeverity.ERROR:
+                    by_diag_rule[diag.rule_id] = step.step_id
+            if step.view_id not in by_view or step.operation is not EditOperation.INIT_VIEW:
+                by_view[step.view_id] = step.step_id
+
+        return cls(
+            by_view_rule=by_view_rule,
+            by_diag_rule=by_diag_rule,
+            by_view=by_view,
+            global_step_id=global_step_id,
+        )
+
+    def match_trigger(self, view_id: str, rule_id: str | None) -> str | None:
+        """Return the prior failed step ID that most specifically triggered this repair step."""
+        if rule_id is not None:
+            direct = self.by_view_rule.get((view_id, rule_id)) or self.by_diag_rule.get(rule_id)
+            if direct is not None:
+                return direct
+        return self.by_view.get(view_id, self.global_step_id)
+
+
+@dataclass(frozen=True, slots=True)
+class _StepDetails:
+    rule_id: str | None = None
+    rule_before: dict[str, JsonValue] | None = None
+    rule_after: dict[str, JsonValue] | None = None
+    footprint: EditFootprint | None = None
+    summary: str = ""
+
+
+@dataclass(slots=True)
+class _TurnRecordCtx:
+    turn: int
+    report: LintReport
+    step_counter: list[int]
+    failure_index: EditFailureIndex | None
+
+    def make_step(
+        self,
+        view_id: str,
+        operation: EditOperation,
+        details: _StepDetails | None = None,
+    ) -> AgentEditStep:
+        info = details if details is not None else _StepDetails()
+        idx = self.step_counter[0]
+        self.step_counter[0] += 1
+        suffix = f"{view_id}_{info.rule_id}" if info.rule_id else f"{view_id}_{operation.value}"
+        trig = (
+            self.failure_index.match_trigger(view_id, info.rule_id)
+            if self.failure_index is not None
+            else None
+        )
+        return AgentEditStep(
+            step_id=f"t{self.turn}_s{idx}_{suffix}",
+            turn=self.turn,
+            view_id=view_id,
+            operation=operation,
+            rule_id=info.rule_id,
+            rule_before=info.rule_before,
+            rule_after=info.rule_after,
+            footprint=info.footprint if info.footprint is not None else EditFootprint(),
+            gate_report=receipt_for_step(self.report, view_id, info.rule_id),
+            triggered_by_step_id=trig,
+            summary=info.summary,
+        )
+
+
+def _diff_rule_sequences(
+    prior_rules: tuple[GlobalAbstractionRule, ...],
+    next_rules: tuple[GlobalAbstractionRule, ...],
+    view_id: str,
+    ctx: _TurnRecordCtx,
+) -> list[AgentEditStep]:
+    steps: list[AgentEditStep] = []
+    prior_by_id = {r.id: r for r in prior_rules}
+    next_ids = {r.id for r in next_rules}
+
+    for rule in next_rules:
+        prev = prior_by_id.get(rule.id)
+        if prev == rule:
+            continue
+        verb = "Added" if prev is None else "Updated"
+        steps.append(
+            ctx.make_step(
+                view_id,
+                operation_for_rule(rule),
+                _StepDetails(
+                    rule_id=rule.id,
+                    rule_before=prev.model_dump(mode="json") if prev is not None else None,
+                    rule_after=rule.model_dump(mode="json"),
+                    footprint=footprint_for_rule(rule),
+                    summary=f"{verb} {rule.op} rule '{rule.id}' on '{view_id}'",
+                ),
+            )
+        )
+
+    for prev in prior_rules:
+        if prev.id not in next_ids:
+            steps.append(
+                ctx.make_step(
+                    view_id,
+                    EditOperation.DELETE_RULE,
+                    _StepDetails(
+                        rule_id=prev.id,
+                        rule_before=prev.model_dump(mode="json"),
+                        rule_after=None,
+                        footprint=footprint_for_rule(prev),
+                        summary=f"Deleted {prev.op} rule '{prev.id}' from '{view_id}'",
+                    ),
+                )
+            )
+    return steps
+
+
+def _scope_footprint(scope: KHopNeighborhoodScope | FullScope) -> EditFootprint:
+    if isinstance(scope, KHopNeighborhoodScope):
+        return EditFootprint(read_patterns=scope.focal_nodes, invariants_touched=("scope",))
+    return EditFootprint(invariants_touched=("scope",))
+
+
+def _invariants_footprint(inv: ViewInvariants) -> EditFootprint:
+    syms = tuple(
+        dict.fromkeys(
+            [
+                *inv.protected_nodes,
+                *(r.from_node for r in inv.preserve_reachability),
+                *(r.to_node for r in inv.preserve_reachability),
+                *(r.from_node for r in inv.require_reachability),
+                *(r.to_node for r in inv.require_reachability),
+            ]
+        )
+    )
+    return EditFootprint(read_patterns=syms, invariants_touched=("invariants",))
+
+
+def _budget_payload(inv: ViewInvariants) -> dict[str, JsonValue]:
+    return {
+        "node_budget": inv.node_budget.model_dump(mode="json"),
+        "edge_budget_max": inv.edge_budget_max,
+        "overflow_strategy": inv.overflow_strategy,
+    }
+
+
+def _non_budget_invariants_payload(inv: ViewInvariants) -> dict[str, JsonValue]:
+    return {
+        "protected_nodes": list(inv.protected_nodes),
+        "preserve_reachability": [r.model_dump(mode="json") for r in inv.preserve_reachability],
+        "require_reachability": [r.model_dump(mode="json") for r in inv.require_reachability],
+        "preserve_partial_order": inv.preserve_partial_order,
+        "forbid_new_cycles": inv.forbid_new_cycles,
+    }
+
+
+def _diff_view_settings(
+    prev_view: DiagramViewSpec,
+    view: DiagramViewSpec,
+    ctx: _TurnRecordCtx,
+) -> list[AgentEditStep]:
+    steps: list[AgentEditStep] = []
+    if prev_view.scope != view.scope:
+        steps.append(
+            ctx.make_step(
+                view.id,
+                EditOperation.SCOPE_CHANGE,
+                _StepDetails(
+                    rule_before=prev_view.scope.model_dump(mode="json"),
+                    rule_after=view.scope.model_dump(mode="json"),
+                    footprint=_scope_footprint(view.scope),
+                    summary=f"Updated scope on '{view.id}' to {view.scope.mode}",
+                ),
+            )
+        )
+    if prev_view.simplify != view.simplify:
+        steps.append(
+            ctx.make_step(
+                view.id,
+                EditOperation.SIMPLIFY_CHANGE,
+                _StepDetails(
+                    rule_before=prev_view.simplify.model_dump(mode="json"),
+                    rule_after=view.simplify.model_dump(mode="json"),
+                    footprint=EditFootprint(invariants_touched=("simplify",)),
+                    summary=f"Updated simplify settings on '{view.id}'",
+                ),
+            )
+        )
+    if prev_view.trace_compaction != view.trace_compaction:
+        steps.append(
+            ctx.make_step(
+                view.id,
+                EditOperation.TRACE_COMPACTION,
+                _StepDetails(
+                    rule_before=prev_view.trace_compaction.model_dump(mode="json"),
+                    rule_after=view.trace_compaction.model_dump(mode="json"),
+                    footprint=EditFootprint(invariants_touched=("trace_compaction",)),
+                    summary=f"Updated trace_compaction settings on '{view.id}'",
+                ),
+            )
+        )
+    if _budget_payload(prev_view.invariants) != _budget_payload(view.invariants):
+        steps.append(
+            ctx.make_step(
+                view.id,
+                EditOperation.BUDGET_CHANGE,
+                _StepDetails(
+                    rule_before=_budget_payload(prev_view.invariants),
+                    rule_after=_budget_payload(view.invariants),
+                    footprint=EditFootprint(
+                        invariants_touched=("node_budget", "edge_budget_max", "overflow_strategy")
+                    ),
+                    summary=f"Updated budget invariants on '{view.id}'",
+                ),
+            )
+        )
+    if _non_budget_invariants_payload(prev_view.invariants) != _non_budget_invariants_payload(
+        view.invariants
+    ):
+        steps.append(
+            ctx.make_step(
+                view.id,
+                EditOperation.INVARIANT_CHANGE,
+                _StepDetails(
+                    rule_before=_non_budget_invariants_payload(prev_view.invariants),
+                    rule_after=_non_budget_invariants_payload(view.invariants),
+                    footprint=_invariants_footprint(view.invariants),
+                    summary=f"Updated structural/reachability invariants on '{view.id}'",
+                ),
+            )
+        )
+    return steps
+
+
+def _diff_single_view(
+    prev_view: DiagramViewSpec | None,
+    view: DiagramViewSpec,
+    ctx: _TurnRecordCtx,
+) -> list[AgentEditStep]:
+    if prev_view is None:
+        steps = [
+            ctx.make_step(
+                view.id,
+                EditOperation.INIT_VIEW,
+                _StepDetails(
+                    rule_after={
+                        "id": view.id,
+                        "ir_mode": view.ir_mode.value,
+                        "target_renderer": view.target_renderer.value,
+                    },
+                    footprint=EditFootprint(invariants_touched=("view",)),
+                    summary=f"Initialized view '{view.id}' ({view.target_renderer.value})",
+                ),
+            )
+        ]
+        steps.extend(_diff_rule_sequences((), view.rules, view.id, ctx))
+        if not isinstance(view.scope, FullScope):
+            steps.append(
+                ctx.make_step(
+                    view.id,
+                    EditOperation.SCOPE_CHANGE,
+                    _StepDetails(
+                        rule_after=view.scope.model_dump(mode="json"),
+                        footprint=_scope_footprint(view.scope),
+                        summary=f"Set initial scope on '{view.id}' to {view.scope.mode}",
+                    ),
+                )
+            )
+        return steps
+
+    steps = _diff_rule_sequences(prev_view.rules, view.rules, view.id, ctx)
+    steps.extend(_diff_view_settings(prev_view, view, ctx))
+    if not steps and prev_view != view:
+        steps.append(
+            ctx.make_step(
+                view.id,
+                EditOperation.REPAIR_OVERRIDE,
+                _StepDetails(
+                    rule_before={"ir_mode": prev_view.ir_mode.value, "title": prev_view.title},
+                    rule_after={"ir_mode": view.ir_mode.value, "title": view.title},
+                    footprint=EditFootprint(invariants_touched=("view_metadata",)),
+                    summary=f"Updated view configuration on '{view.id}'",
+                ),
+            )
+        )
+    return steps
+
+
+def diff_specs_to_edit_steps(
+    prior_spec: CurationSpecV1 | None,
+    next_spec: CurationSpecV1,
+    *,
+    turn: int,
+    report: LintReport,
+    step_counter: list[int],
+    failure_index: EditFailureIndex | None = None,
+) -> list[AgentEditStep]:
+    """Diff two CurationSpecV1 versions into causal AgentEditStep records."""
+    ctx = _TurnRecordCtx(
+        turn=turn,
+        report=report,
+        step_counter=step_counter,
+        failure_index=failure_index,
+    )
+    prior_globals = prior_spec.global_abstractions if prior_spec is not None else ()
+    steps = _diff_rule_sequences(prior_globals, next_spec.global_abstractions, GLOBAL_VIEW_ID, ctx)
+
+    prior_views = {v.id: v for v in prior_spec.views} if prior_spec is not None else {}
+    next_view_ids = {v.id for v in next_spec.views}
+    for view in next_spec.views:
+        steps.extend(_diff_single_view(prior_views.get(view.id), view, ctx))
+
+    if prior_spec is not None:
+        for prev_view in prior_spec.views:
+            if prev_view.id not in next_view_ids:
+                steps.append(
+                    ctx.make_step(
+                        prev_view.id,
+                        EditOperation.REPAIR_OVERRIDE,
+                        _StepDetails(
+                            rule_before={"id": prev_view.id},
+                            rule_after=None,
+                            footprint=EditFootprint(invariants_touched=("view",)),
+                            summary=f"Removed view '{prev_view.id}'",
+                        ),
+                    )
+                )
+
+    if not steps:
+        fallback_view = next_spec.views[0].id if next_spec.views else GLOBAL_VIEW_ID
+        steps.append(
+            ctx.make_step(
+                fallback_view,
+                EditOperation.REPAIR_OVERRIDE,
+                _StepDetails(
+                    footprint=EditFootprint(invariants_touched=("spec",)),
+                    summary=f"Turn {turn} evaluated unchanged CurationSpecV1",
+                ),
+            )
+        )
+    return steps
+
+
+def record_schema_error_step(
+    turn: int,
+    report: LintReport,
+    raw_yaml_len: int,
+    step_counter: list[int],
+    failure_index: EditFailureIndex | None = None,
+) -> AgentEditStep:
+    """Record a failed AgentEditStep when candidate YAML fails CurationSpecV1 parsing."""
+    ctx = _TurnRecordCtx(
+        turn=turn,
+        report=report,
+        step_counter=step_counter,
+        failure_index=failure_index,
+    )
+    return ctx.make_step(
+        GLOBAL_VIEW_ID,
+        EditOperation.REPAIR_OVERRIDE,
+        _StepDetails(
+            rule_after={"raw_yaml_length": raw_yaml_len},
+            footprint=EditFootprint(invariants_touched=("schema_version",)),
+            summary=f"Turn {turn} CurationSpecV1 schema validation failed",
+        ),
+    )
+
+
+def _propose_trace_id(ir: CanonicalIR) -> str:
+    target = ir.graph_id if isinstance(ir, StructuralGraphIR) else ir.trace_id
+    return f"propose:{target}"
+
+
 def _validate_max_turns(max_turns: int) -> int:
     if isinstance(max_turns, bool) or not (1 <= max_turns <= 3):
         msg = f"max_turns must be between 1 and 3 (got {max_turns})"
         raise ValueError(msg)
     return max_turns
+
+
+@dataclass(slots=True)
+class _ProposeLoopState:
+    ir: CanonicalIR
+    proposer: RuleProposerProtocol
+    digest_md: str
+    prior_yaml: str | None = None
+    prior_spec: CurationSpecV1 | None = None
+    prior_diags: tuple[LintDiagnostic, ...] = ()
+    history: list[LintReport] = field(default_factory=list)
+    recorded_steps: list[AgentEditStep] = field(default_factory=list)
+    step_counter: list[int] = field(default_factory=lambda: [0])
+    failure_index: EditFailureIndex | None = None
+    last_spec: CurationSpecV1 | None = None
+    last_yaml: str = ""
+
+    def run_turn(self, turn: int) -> bool:
+        candidate_yaml = self.proposer.propose(
+            self.digest_md, self.prior_yaml, self.prior_diags, turn
+        )
+        self.last_yaml = candidate_yaml
+        try:
+            parsed_spec = parse_curation_spec_yaml(candidate_yaml)
+        except Exception as exc:
+            report = LintReport.from_diagnostics((make_schema_error_diagnostic(exc),))
+            self.history.append(report)
+            turn_steps = [
+                record_schema_error_step(
+                    turn, report, len(candidate_yaml), self.step_counter, self.failure_index
+                )
+            ]
+            self.recorded_steps.extend(turn_steps)
+            self.failure_index = EditFailureIndex.from_steps(turn_steps)
+            self.last_spec = None
+            self.prior_yaml = candidate_yaml
+            self.prior_diags = report.diagnostics
+            return False
+
+        self.last_spec = parsed_spec
+        report = evaluate_curation_spec(self.ir, parsed_spec).lint_report
+        self.history.append(report)
+        turn_steps = diff_specs_to_edit_steps(
+            self.prior_spec,
+            parsed_spec,
+            turn=turn,
+            report=report,
+            step_counter=self.step_counter,
+            failure_index=self.failure_index,
+        )
+        self.recorded_steps.extend(turn_steps)
+        if report.passed:
+            self.last_yaml = dump_curation_spec_yaml(parsed_spec)
+            return True
+        self.failure_index = EditFailureIndex.from_steps(turn_steps)
+        self.prior_spec = parsed_spec
+        self.prior_yaml = candidate_yaml
+        self.prior_diags = report.diagnostics
+        return False
 
 
 def run_propose_loop(
@@ -1186,52 +1706,36 @@ def run_propose_loop(
     if isinstance(active_proposer, DeterministicHeuristicProposer):
         active_proposer.bind_ir(ir)
 
-    digest_md = _DIGEST_GENERATOR.to_compact_markdown(ir)
-    prior_yaml: str | None = None
-    prior_diags: tuple[LintDiagnostic, ...] = ()
-    history: list[LintReport] = []
-    last_spec: CurationSpecV1 | None = None
-    last_yaml = ""
-
+    state = _ProposeLoopState(
+        ir=ir,
+        proposer=active_proposer,
+        digest_md=_DIGEST_GENERATOR.to_compact_markdown(ir),
+        history=[],
+        recorded_steps=[],
+        step_counter=[0],
+    )
+    succeeded = False
+    turns_used = bounded_turns
     for turn in range(1, bounded_turns + 1):
-        candidate_yaml = active_proposer.propose(digest_md, prior_yaml, prior_diags, turn)
-        last_yaml = candidate_yaml
-        try:
-            parsed_spec = parse_curation_spec_yaml(candidate_yaml)
-        except Exception as exc:
-            schema_diag = make_schema_error_diagnostic(exc)
-            report = LintReport.from_diagnostics((schema_diag,))
-            history.append(report)
-            last_spec = None
-            prior_yaml = candidate_yaml
-            prior_diags = report.diagnostics
-            continue
+        if state.run_turn(turn):
+            succeeded = True
+            turns_used = turn
+            break
 
-        last_spec = parsed_spec
-        eval_report = evaluate_curation_spec(ir, parsed_spec)
-        report = eval_report.lint_report
-        history.append(report)
-        if report.passed:
-            clean_yaml = dump_curation_spec_yaml(parsed_spec)
-            return ProposeResult(
-                succeeded=True,
-                turns_used=turn,
-                spec=parsed_spec,
-                spec_yaml=clean_yaml,
-                final_report=report,
-                history=tuple(history),
-            )
-        prior_yaml = candidate_yaml
-        prior_diags = report.diagnostics
-
-    final_report = history[-1]
+    edit_trace = build_agent_edit_trace(
+        _propose_trace_id(ir),
+        state.recorded_steps,
+        observed_symbols=tuple(sorted(collect_observed_symbols(ir))),
+        metadata={"source": "run_propose_loop"},
+    )
     return ProposeResult(
-        succeeded=False,
-        turns_used=bounded_turns,
-        spec=last_spec,
-        spec_yaml=last_yaml,
-        final_report=final_report,
-        history=tuple(history),
+        succeeded=succeeded,
+        turns_used=turns_used,
+        spec=state.last_spec,
+        spec_yaml=state.last_yaml,
+        final_report=state.history[-1],
+        history=tuple(state.history),
+        edit_trace=edit_trace,
     )
 
 
@@ -1262,6 +1766,7 @@ def run_propose_cli(
     *,
     ir_loader: Callable[[Path], CanonicalIR],
     proposer: RuleProposerProtocol | None = None,
+    edit_trace_out: str | None = None,
 ) -> int:
     """CLI helper reading CanonicalIR or Python directory, running repair loop, and writing YAML.
 
@@ -1274,6 +1779,11 @@ def run_propose_cli(
         return 1
 
     result = run_propose_loop(ir, proposer=proposer, max_turns=max_turns)
+    if edit_trace_out is not None and result.edit_trace is not None:
+        trace_file = Path(edit_trace_out)
+        trace_file.parent.mkdir(parents=True, exist_ok=True)
+        trace_file.write_text(dump_edit_trace_json(result.edit_trace), encoding="utf-8")
+
     if not result.succeeded or result.spec is None:
         return 1
 

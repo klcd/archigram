@@ -164,12 +164,12 @@ archigram: "archigram" {
     cli_dataplane: "CLI Data Plane" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l0_d2_cli_dataplane (83 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.app, archigram.entrypoints.cli.app.ApplyOptions, archigram.entrypoints.cli.app.DiffOptions, archigram.entrypoints.cli.app.LintOptions, ...)"
+      tooltip: "Derived via l0_d2_cli_dataplane (84 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.app, archigram.entrypoints.cli.app.ApplyOptions, archigram.entrypoints.cli.app.DiffOptions, archigram.entrypoints.cli.app.LintOptions, ...)"
     }
     mcp_controlplane: "MCP Control Plane" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l0_d2_mcp_controlplane (23 backing nodes: archigram.entrypoints.mcp, archigram.entrypoints.mcp.propose_loop, archigram.entrypoints.mcp.propose_loop.CompiledViewPreview, archigram.entrypoints.mcp.propose_loop.CuratedViewsPreviewReport, archigram.entrypoints.mcp.propose_loop.DeterministicHeuristicProposer, ...)"
+      tooltip: "Derived via l0_d2_mcp_controlplane (35 backing nodes: archigram.entrypoints.mcp, archigram.entrypoints.mcp.propose_loop, archigram.entrypoints.mcp.propose_loop.CompiledViewPreview, archigram.entrypoints.mcp.propose_loop.CuratedViewsPreviewReport, archigram.entrypoints.mcp.propose_loop.DeterministicHeuristicProposer, ...)"
     }
   }
   "archigram.features": "features" {
@@ -1095,122 +1095,145 @@ config:
     messageAlign: center
 ---
 sequenceDiagram
-  participant p0 as "diagnostics"
-  participant p1 as "glob"
-  participant p2 as "ir"
-  participant p3 as "spec"
-  participant p4 as "style"
-  participant p5 as "pipeline"
-  participant p6 as "propose_loop"
-  participant p7 as "generator"
-  participant p8 as "emit_d2.emitter"
-  participant p9 as "emit_mermaid.emitter"
-  participant p10 as "emit_plantuml.emitter"
-  participant p11 as "lint_budget.gate"
-  participant p12 as "gates"
-  participant p13 as "validators"
-  participant p14 as "lint_topology.gate"
-  participant p15 as "reducer"
-  p5->>+p5: compile_and_lint_pipeline
-  p5->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p5: return
-  p5->>+p6: emit_view_source
-  p6-->>-p5: return
-  p5->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p5: return
-  p5->>+p6: emit_view_source
-  p6-->>-p5: return
-  p5->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p5: return
-  p5->>+p6: emit_view_source
-  p6-->>-p5: return
-  p5->>+p12: GroundingAndBoundaryGate.__init__
-  p12-->>-p5: return
-  p5->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p5: return
-  p5->>+p14: TopologicalInvariantGate.__init__
-  p14-->>-p5: return
-  p5->>+p14: TopologicalInvariantGate.check
-  p14-->>-p5: return
-  p5->>+p11: CognitiveBudgetAndOrphanGate.check
-  p11-->>-p5: return
-  p5->>+p13: build_default_validators
-  p13-->>-p5: return
-  p5->>+p13: Gate5SyntaxHarness.__init__
-  p13-->>-p5: return
-  p5->>+p13: Gate5SyntaxHarness.validate #91;loop x3#93;
-  p13-->>-p5: return
-  p5->>+p0: LintReport.from_diagnostics
-  p0-->>-p5: return
-  p5-->>-p5: return
-  p6->>+p6: run_propose_loop
-  p6->>+p7: GraphDigestGenerator.to_compact_markdown
-  p7-->>-p6: return
-  p6->>+p3: parse_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check #91;loop x2#93;
-  p12-->>-p6: return
-  p6->>+p14: TopologicalInvariantGate.check
-  p14-->>-p6: return
-  p6->>+p0: LintReport.from_diagnostics
-  p0-->>-p6: return
-  p6->>+p0: LintReport._validate_passed_invariant
-  p0-->>-p6: return
-  p6->>+p3: parse_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p12: collect_observed_symbols
-  p12-->>-p6: return
-  p6->>+p3: DiagramViewSpec._validate_unique_view_rules
-  p3-->>-p6: return
-  p6->>+p3: CurationSpecV1._validate_spec_uniqueness
-  p3-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p14: TopologicalInvariantGate.check
-  p14-->>-p6: return
-  p6->>+p11: CognitiveBudgetAndOrphanGate.check
-  p11-->>-p6: return
-  p6->>+p9: MermaidEmitter.__init__
-  p9-->>-p6: return
-  p6->>+p9: MermaidEmitter.emit
-  p9-->>-p6: return
-  p6->>+p13: Gate5SyntaxHarness.validate
-  p13-->>-p6: return
-  p6->>+p0: LintReport.from_diagnostics
-  p0-->>-p6: return
-  p6->>+p0: LintReport._validate_passed_invariant
-  p0-->>-p6: return
-  p6->>+p3: dump_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p3: parse_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p14: TopologicalInvariantGate.check
-  p14-->>-p6: return
-  p6->>+p11: CognitiveBudgetAndOrphanGate.check
-  p11-->>-p6: return
-  p6->>+p9: MermaidEmitter.__init__
-  p9-->>-p6: return
-  p6->>+p9: MermaidEmitter.emit
-  p9-->>-p6: return
-  p6->>+p13: Gate5SyntaxHarness.validate
-  p13-->>-p6: return
-  p6->>+p0: LintReport.from_diagnostics
-  p0-->>-p6: return
-  p6->>+p0: LintReport._validate_passed_invariant
-  p0-->>-p6: return
-  p6->>+p3: dump_curation_spec_yaml
-  p3-->>-p6: return
-  p6-->>-p6: return
+  participant p0 as "domain"
+  participant p1 as "concurrency"
+  participant p2 as "diagnostics"
+  participant p3 as "edit_trace"
+  participant p4 as "glob"
+  participant p5 as "ir"
+  participant p6 as "spec"
+  participant p7 as "style"
+  participant p8 as "pipeline"
+  participant p9 as "propose_loop"
+  participant p10 as "generator"
+  participant p11 as "emit_d2.emitter"
+  participant p12 as "emit_mermaid.emitter"
+  participant p13 as "emit_plantuml.emitter"
+  participant p14 as "lint_budget.gate"
+  participant p15 as "gates"
+  participant p16 as "validators"
+  participant p17 as "lint_topology.gate"
+  participant p18 as "reducer"
+  p8->>+p8: compile_and_lint_pipeline
+  p8->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p8: return
+  p8->>+p9: emit_view_source
+  p9-->>-p8: return
+  p8->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p8: return
+  p8->>+p9: emit_view_source
+  p9-->>-p8: return
+  p8->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p8: return
+  p8->>+p9: emit_view_source
+  p9-->>-p8: return
+  p8->>+p15: GroundingAndBoundaryGate.__init__
+  p15-->>-p8: return
+  p8->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p8: return
+  p8->>+p17: TopologicalInvariantGate.__init__
+  p17-->>-p8: return
+  p8->>+p17: TopologicalInvariantGate.check
+  p17-->>-p8: return
+  p8->>+p14: CognitiveBudgetAndOrphanGate.check
+  p14-->>-p8: return
+  p8->>+p16: build_default_validators
+  p16-->>-p8: return
+  p8->>+p16: Gate5SyntaxHarness.__init__
+  p16-->>-p8: return
+  p8->>+p16: Gate5SyntaxHarness.validate #91;loop x3#93;
+  p16-->>-p8: return
+  p8->>+p2: LintReport.from_diagnostics
+  p2-->>-p8: return
+  p8-->>-p8: return
+  p9->>+p9: run_propose_loop
+  p9->>+p10: GraphDigestGenerator.to_compact_markdown
+  p10-->>-p9: return
+  p9->>+p6: parse_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check #91;loop x2#93;
+  p15-->>-p9: return
+  p9->>+p17: TopologicalInvariantGate.check
+  p17-->>-p9: return
+  p9->>+p2: LintReport.from_diagnostics
+  p2-->>-p9: return
+  p9->>+p2: LintReport._validate_passed_invariant
+  p2-->>-p9: return
+  p9->>+p0: validate_non_blank
+  p0-->>-p9: return
+  p9->>+p3: EditGateReceipt.from_lint_report
+  p3-->>-p9: return
+  p9->>+p0: validate_non_blank #91;loop x2#93;
+  p0-->>-p9: return
+  p9->>+p3: AgentEditStep._validate_no_self_trigger
+  p3-->>-p9: return
+  p9->>+p6: parse_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: collect_observed_symbols
+  p15-->>-p9: return
+  p9->>+p6: DiagramViewSpec._validate_unique_view_rules
+  p6-->>-p9: return
+  p9->>+p6: CurationSpecV1._validate_spec_uniqueness
+  p6-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p17: TopologicalInvariantGate.check
+  p17-->>-p9: return
+  p9->>+p14: CognitiveBudgetAndOrphanGate.check
+  p14-->>-p9: return
+  p9->>+p12: MermaidEmitter.__init__
+  p12-->>-p9: return
+  p9->>+p12: MermaidEmitter.emit
+  p12-->>-p9: return
+  p9->>+p16: Gate5SyntaxHarness.validate
+  p16-->>-p9: return
+  p9->>+p2: LintReport.from_diagnostics
+  p2-->>-p9: return
+  p9->>+p2: LintReport._validate_passed_invariant
+  p2-->>-p9: return
+  p9->>+p6: dump_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p6: parse_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p17: TopologicalInvariantGate.check
+  p17-->>-p9: return
+  p9->>+p14: CognitiveBudgetAndOrphanGate.check
+  p14-->>-p9: return
+  p9->>+p12: MermaidEmitter.__init__
+  p12-->>-p9: return
+  p9->>+p12: MermaidEmitter.emit
+  p12-->>-p9: return
+  p9->>+p16: Gate5SyntaxHarness.validate
+  p16-->>-p9: return
+  p9->>+p2: LintReport.from_diagnostics
+  p2-->>-p9: return
+  p9->>+p2: LintReport._validate_passed_invariant
+  p2-->>-p9: return
+  p9->>+p0: validate_non_blank #91;loop x2#93;
+  p0-->>-p9: return
+  p9->>+p3: EditGateReceipt.from_lint_report
+  p3-->>-p9: return
+  p9->>+p0: validate_non_blank #91;loop x3#93;
+  p0-->>-p9: return
+  p9->>+p3: AgentEditStep._validate_no_self_trigger
+  p3-->>-p9: return
+  p9->>+p6: dump_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: collect_observed_symbols
+  p15-->>-p9: return
+  p9->>+p3: build_agent_edit_trace
+  p3-->>-p9: return
+  p9-->>-p9: return
 ```
 <!-- archigram:end l3_runtime_pipeline_mermaid -->
 
@@ -1237,7 +1260,19 @@ style.fill: transparent
 
 shape: sequence_diagram
 
+"archigram.domain": "domain" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.concurrency": "concurrency" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
 "archigram.domain.diagnostics": "diagnostics" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.edit_trace": "edit_trace" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
@@ -1394,6 +1429,22 @@ shape: sequence_diagram
   style.stroke: "#3b82f6"
   style.animated: true
 }
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank [loop x2]" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "AgentEditStep._validate_no_self_trigger" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "parse_curation_spec_yaml" {
   style.stroke: "#3b82f6"
   style.animated: true
@@ -1498,7 +1549,31 @@ shape: sequence_diagram
   style.stroke: "#3b82f6"
   style.animated: true
 }
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank [loop x2]" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank [loop x3]" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "AgentEditStep._validate_no_self_trigger" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "dump_curation_spec_yaml" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "collect_observed_symbols" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "build_agent_edit_trace" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -1523,122 +1598,145 @@ skinparam SequenceLifeLineBorderColor #64748b
 skinparam SequenceGroupBackgroundColor transparent
 skinparam SequenceGroupBodyBackgroundColor transparent
 skinparam SequenceGroupBorderColor #64748b
-participant "diagnostics" as p_0_archigram_domain_71c3aa
-participant "glob" as p_1_archigram_domain_075592
-participant "ir" as p_2_archigram_domain_ae7fc5
-participant "spec" as p_3_archigram_domain_498ecc
-participant "style" as p_4_archigram_domain_baf783
-participant "pipeline" as p_5_archigram_entryp_8024d0
-participant "propose_loop" as p_6_archigram_entryp_a3efe2
-participant "generator" as p_7_archigram_featur_603002
-participant "emit_d2.emitter" as p_8_archigram_featur_65f494
-participant "emit_mermaid.emitter" as p_9_archigram_featur_4d345c
-participant "emit_plantuml.emitter" as p_10_archigram_featur_ddda4c
-participant "lint_budget.gate" as p_11_archigram_featur_9a2480
-participant "gates" as p_12_archigram_featur_d444ee
-participant "validators" as p_13_archigram_featur_d6e8be
-participant "lint_topology.gate" as p_14_archigram_featur_2a23e8
-participant "reducer" as p_15_archigram_featur_df5fa8
-p_5_archigram_entryp_8024d0 -> p_5_archigram_entryp_8024d0 : compile_and_lint_pipeline
-p_5_archigram_entryp_8024d0 -> p_15_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
-p_15_archigram_featur_df5fa8 --> p_5_archigram_entryp_8024d0 : return StructuralTopologicalReducer.reduce
-p_5_archigram_entryp_8024d0 -> p_6_archigram_entryp_a3efe2 : emit_view_source
-p_6_archigram_entryp_a3efe2 --> p_5_archigram_entryp_8024d0 : return emit_view_source
-p_5_archigram_entryp_8024d0 -> p_15_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
-p_15_archigram_featur_df5fa8 --> p_5_archigram_entryp_8024d0 : return StructuralTopologicalReducer.reduce
-p_5_archigram_entryp_8024d0 -> p_6_archigram_entryp_a3efe2 : emit_view_source
-p_6_archigram_entryp_a3efe2 --> p_5_archigram_entryp_8024d0 : return emit_view_source
-p_5_archigram_entryp_8024d0 -> p_15_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
-p_15_archigram_featur_df5fa8 --> p_5_archigram_entryp_8024d0 : return StructuralTopologicalReducer.reduce
-p_5_archigram_entryp_8024d0 -> p_6_archigram_entryp_a3efe2 : emit_view_source
-p_6_archigram_entryp_a3efe2 --> p_5_archigram_entryp_8024d0 : return emit_view_source
-p_5_archigram_entryp_8024d0 -> p_12_archigram_featur_d444ee : GroundingAndBoundaryGate.__init__
-p_12_archigram_featur_d444ee --> p_5_archigram_entryp_8024d0 : return GroundingAndBoundaryGate.__init__
-p_5_archigram_entryp_8024d0 -> p_12_archigram_featur_d444ee : GroundingAndBoundaryGate.check
-p_12_archigram_featur_d444ee --> p_5_archigram_entryp_8024d0 : return GroundingAndBoundaryGate.check
-p_5_archigram_entryp_8024d0 -> p_14_archigram_featur_2a23e8 : TopologicalInvariantGate.__init__
-p_14_archigram_featur_2a23e8 --> p_5_archigram_entryp_8024d0 : return TopologicalInvariantGate.__init__
-p_5_archigram_entryp_8024d0 -> p_14_archigram_featur_2a23e8 : TopologicalInvariantGate.check
-p_14_archigram_featur_2a23e8 --> p_5_archigram_entryp_8024d0 : return TopologicalInvariantGate.check
-p_5_archigram_entryp_8024d0 -> p_11_archigram_featur_9a2480 : CognitiveBudgetAndOrphanGate.check
-p_11_archigram_featur_9a2480 --> p_5_archigram_entryp_8024d0 : return CognitiveBudgetAndOrphanGate.check
-p_5_archigram_entryp_8024d0 -> p_13_archigram_featur_d6e8be : build_default_validators
-p_13_archigram_featur_d6e8be --> p_5_archigram_entryp_8024d0 : return build_default_validators
-p_5_archigram_entryp_8024d0 -> p_13_archigram_featur_d6e8be : Gate5SyntaxHarness.__init__
-p_13_archigram_featur_d6e8be --> p_5_archigram_entryp_8024d0 : return Gate5SyntaxHarness.__init__
-p_5_archigram_entryp_8024d0 -> p_13_archigram_featur_d6e8be : Gate5SyntaxHarness.validate [loop x3]
-p_13_archigram_featur_d6e8be --> p_5_archigram_entryp_8024d0 : return Gate5SyntaxHarness.validate [loop x3]
-p_5_archigram_entryp_8024d0 -> p_0_archigram_domain_71c3aa : LintReport.from_diagnostics
-p_0_archigram_domain_71c3aa --> p_5_archigram_entryp_8024d0 : return LintReport.from_diagnostics
-p_5_archigram_entryp_8024d0 --> p_5_archigram_entryp_8024d0 : return compile_and_lint_pipeline
-p_6_archigram_entryp_a3efe2 -> p_6_archigram_entryp_a3efe2 : run_propose_loop
-p_6_archigram_entryp_a3efe2 -> p_7_archigram_featur_603002 : GraphDigestGenerator.to_compact_markdown
-p_7_archigram_featur_603002 --> p_6_archigram_entryp_a3efe2 : return GraphDigestGenerator.to_compact_markdown
-p_6_archigram_entryp_a3efe2 -> p_3_archigram_domain_498ecc : parse_curation_spec_yaml
-p_3_archigram_domain_498ecc --> p_6_archigram_entryp_a3efe2 : return parse_curation_spec_yaml
-p_6_archigram_entryp_a3efe2 -> p_12_archigram_featur_d444ee : GroundingAndBoundaryGate.check [loop x2]
-p_12_archigram_featur_d444ee --> p_6_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check [loop x2]
-p_6_archigram_entryp_a3efe2 -> p_14_archigram_featur_2a23e8 : TopologicalInvariantGate.check
-p_14_archigram_featur_2a23e8 --> p_6_archigram_entryp_a3efe2 : return TopologicalInvariantGate.check
-p_6_archigram_entryp_a3efe2 -> p_0_archigram_domain_71c3aa : LintReport.from_diagnostics
-p_0_archigram_domain_71c3aa --> p_6_archigram_entryp_a3efe2 : return LintReport.from_diagnostics
-p_6_archigram_entryp_a3efe2 -> p_0_archigram_domain_71c3aa : LintReport._validate_passed_invariant
-p_0_archigram_domain_71c3aa --> p_6_archigram_entryp_a3efe2 : return LintReport._validate_passed_invariant
-p_6_archigram_entryp_a3efe2 -> p_3_archigram_domain_498ecc : parse_curation_spec_yaml
-p_3_archigram_domain_498ecc --> p_6_archigram_entryp_a3efe2 : return parse_curation_spec_yaml
-p_6_archigram_entryp_a3efe2 -> p_12_archigram_featur_d444ee : collect_observed_symbols
-p_12_archigram_featur_d444ee --> p_6_archigram_entryp_a3efe2 : return collect_observed_symbols
-p_6_archigram_entryp_a3efe2 -> p_3_archigram_domain_498ecc : DiagramViewSpec._validate_unique_view_rules
-p_3_archigram_domain_498ecc --> p_6_archigram_entryp_a3efe2 : return DiagramViewSpec._validate_unique_view_rules
-p_6_archigram_entryp_a3efe2 -> p_3_archigram_domain_498ecc : CurationSpecV1._validate_spec_uniqueness
-p_3_archigram_domain_498ecc --> p_6_archigram_entryp_a3efe2 : return CurationSpecV1._validate_spec_uniqueness
-p_6_archigram_entryp_a3efe2 -> p_12_archigram_featur_d444ee : GroundingAndBoundaryGate.check
-p_12_archigram_featur_d444ee --> p_6_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
-p_6_archigram_entryp_a3efe2 -> p_15_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
-p_15_archigram_featur_df5fa8 --> p_6_archigram_entryp_a3efe2 : return StructuralTopologicalReducer.reduce
-p_6_archigram_entryp_a3efe2 -> p_12_archigram_featur_d444ee : GroundingAndBoundaryGate.check
-p_12_archigram_featur_d444ee --> p_6_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
-p_6_archigram_entryp_a3efe2 -> p_14_archigram_featur_2a23e8 : TopologicalInvariantGate.check
-p_14_archigram_featur_2a23e8 --> p_6_archigram_entryp_a3efe2 : return TopologicalInvariantGate.check
-p_6_archigram_entryp_a3efe2 -> p_11_archigram_featur_9a2480 : CognitiveBudgetAndOrphanGate.check
-p_11_archigram_featur_9a2480 --> p_6_archigram_entryp_a3efe2 : return CognitiveBudgetAndOrphanGate.check
-p_6_archigram_entryp_a3efe2 -> p_9_archigram_featur_4d345c : MermaidEmitter.__init__
-p_9_archigram_featur_4d345c --> p_6_archigram_entryp_a3efe2 : return MermaidEmitter.__init__
-p_6_archigram_entryp_a3efe2 -> p_9_archigram_featur_4d345c : MermaidEmitter.emit
-p_9_archigram_featur_4d345c --> p_6_archigram_entryp_a3efe2 : return MermaidEmitter.emit
-p_6_archigram_entryp_a3efe2 -> p_13_archigram_featur_d6e8be : Gate5SyntaxHarness.validate
-p_13_archigram_featur_d6e8be --> p_6_archigram_entryp_a3efe2 : return Gate5SyntaxHarness.validate
-p_6_archigram_entryp_a3efe2 -> p_0_archigram_domain_71c3aa : LintReport.from_diagnostics
-p_0_archigram_domain_71c3aa --> p_6_archigram_entryp_a3efe2 : return LintReport.from_diagnostics
-p_6_archigram_entryp_a3efe2 -> p_0_archigram_domain_71c3aa : LintReport._validate_passed_invariant
-p_0_archigram_domain_71c3aa --> p_6_archigram_entryp_a3efe2 : return LintReport._validate_passed_invariant
-p_6_archigram_entryp_a3efe2 -> p_3_archigram_domain_498ecc : dump_curation_spec_yaml
-p_3_archigram_domain_498ecc --> p_6_archigram_entryp_a3efe2 : return dump_curation_spec_yaml
-p_6_archigram_entryp_a3efe2 -> p_3_archigram_domain_498ecc : parse_curation_spec_yaml
-p_3_archigram_domain_498ecc --> p_6_archigram_entryp_a3efe2 : return parse_curation_spec_yaml
-p_6_archigram_entryp_a3efe2 -> p_12_archigram_featur_d444ee : GroundingAndBoundaryGate.check
-p_12_archigram_featur_d444ee --> p_6_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
-p_6_archigram_entryp_a3efe2 -> p_15_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
-p_15_archigram_featur_df5fa8 --> p_6_archigram_entryp_a3efe2 : return StructuralTopologicalReducer.reduce
-p_6_archigram_entryp_a3efe2 -> p_12_archigram_featur_d444ee : GroundingAndBoundaryGate.check
-p_12_archigram_featur_d444ee --> p_6_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
-p_6_archigram_entryp_a3efe2 -> p_14_archigram_featur_2a23e8 : TopologicalInvariantGate.check
-p_14_archigram_featur_2a23e8 --> p_6_archigram_entryp_a3efe2 : return TopologicalInvariantGate.check
-p_6_archigram_entryp_a3efe2 -> p_11_archigram_featur_9a2480 : CognitiveBudgetAndOrphanGate.check
-p_11_archigram_featur_9a2480 --> p_6_archigram_entryp_a3efe2 : return CognitiveBudgetAndOrphanGate.check
-p_6_archigram_entryp_a3efe2 -> p_9_archigram_featur_4d345c : MermaidEmitter.__init__
-p_9_archigram_featur_4d345c --> p_6_archigram_entryp_a3efe2 : return MermaidEmitter.__init__
-p_6_archigram_entryp_a3efe2 -> p_9_archigram_featur_4d345c : MermaidEmitter.emit
-p_9_archigram_featur_4d345c --> p_6_archigram_entryp_a3efe2 : return MermaidEmitter.emit
-p_6_archigram_entryp_a3efe2 -> p_13_archigram_featur_d6e8be : Gate5SyntaxHarness.validate
-p_13_archigram_featur_d6e8be --> p_6_archigram_entryp_a3efe2 : return Gate5SyntaxHarness.validate
-p_6_archigram_entryp_a3efe2 -> p_0_archigram_domain_71c3aa : LintReport.from_diagnostics
-p_0_archigram_domain_71c3aa --> p_6_archigram_entryp_a3efe2 : return LintReport.from_diagnostics
-p_6_archigram_entryp_a3efe2 -> p_0_archigram_domain_71c3aa : LintReport._validate_passed_invariant
-p_0_archigram_domain_71c3aa --> p_6_archigram_entryp_a3efe2 : return LintReport._validate_passed_invariant
-p_6_archigram_entryp_a3efe2 -> p_3_archigram_domain_498ecc : dump_curation_spec_yaml
-p_3_archigram_domain_498ecc --> p_6_archigram_entryp_a3efe2 : return dump_curation_spec_yaml
-p_6_archigram_entryp_a3efe2 --> p_6_archigram_entryp_a3efe2 : return run_propose_loop
+participant "domain" as p_0_archigram_domain_6f6ac3
+participant "concurrency" as p_1_archigram_domain_c9c634
+participant "diagnostics" as p_2_archigram_domain_71c3aa
+participant "edit_trace" as p_3_archigram_domain_c3292d
+participant "glob" as p_4_archigram_domain_075592
+participant "ir" as p_5_archigram_domain_ae7fc5
+participant "spec" as p_6_archigram_domain_498ecc
+participant "style" as p_7_archigram_domain_baf783
+participant "pipeline" as p_8_archigram_entryp_8024d0
+participant "propose_loop" as p_9_archigram_entryp_a3efe2
+participant "generator" as p_10_archigram_featur_603002
+participant "emit_d2.emitter" as p_11_archigram_featur_65f494
+participant "emit_mermaid.emitter" as p_12_archigram_featur_4d345c
+participant "emit_plantuml.emitter" as p_13_archigram_featur_ddda4c
+participant "lint_budget.gate" as p_14_archigram_featur_9a2480
+participant "gates" as p_15_archigram_featur_d444ee
+participant "validators" as p_16_archigram_featur_d6e8be
+participant "lint_topology.gate" as p_17_archigram_featur_2a23e8
+participant "reducer" as p_18_archigram_featur_df5fa8
+p_8_archigram_entryp_8024d0 -> p_8_archigram_entryp_8024d0 : compile_and_lint_pipeline
+p_8_archigram_entryp_8024d0 -> p_18_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
+p_18_archigram_featur_df5fa8 --> p_8_archigram_entryp_8024d0 : return StructuralTopologicalReducer.reduce
+p_8_archigram_entryp_8024d0 -> p_9_archigram_entryp_a3efe2 : emit_view_source
+p_9_archigram_entryp_a3efe2 --> p_8_archigram_entryp_8024d0 : return emit_view_source
+p_8_archigram_entryp_8024d0 -> p_18_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
+p_18_archigram_featur_df5fa8 --> p_8_archigram_entryp_8024d0 : return StructuralTopologicalReducer.reduce
+p_8_archigram_entryp_8024d0 -> p_9_archigram_entryp_a3efe2 : emit_view_source
+p_9_archigram_entryp_a3efe2 --> p_8_archigram_entryp_8024d0 : return emit_view_source
+p_8_archigram_entryp_8024d0 -> p_18_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
+p_18_archigram_featur_df5fa8 --> p_8_archigram_entryp_8024d0 : return StructuralTopologicalReducer.reduce
+p_8_archigram_entryp_8024d0 -> p_9_archigram_entryp_a3efe2 : emit_view_source
+p_9_archigram_entryp_a3efe2 --> p_8_archigram_entryp_8024d0 : return emit_view_source
+p_8_archigram_entryp_8024d0 -> p_15_archigram_featur_d444ee : GroundingAndBoundaryGate.__init__
+p_15_archigram_featur_d444ee --> p_8_archigram_entryp_8024d0 : return GroundingAndBoundaryGate.__init__
+p_8_archigram_entryp_8024d0 -> p_15_archigram_featur_d444ee : GroundingAndBoundaryGate.check
+p_15_archigram_featur_d444ee --> p_8_archigram_entryp_8024d0 : return GroundingAndBoundaryGate.check
+p_8_archigram_entryp_8024d0 -> p_17_archigram_featur_2a23e8 : TopologicalInvariantGate.__init__
+p_17_archigram_featur_2a23e8 --> p_8_archigram_entryp_8024d0 : return TopologicalInvariantGate.__init__
+p_8_archigram_entryp_8024d0 -> p_17_archigram_featur_2a23e8 : TopologicalInvariantGate.check
+p_17_archigram_featur_2a23e8 --> p_8_archigram_entryp_8024d0 : return TopologicalInvariantGate.check
+p_8_archigram_entryp_8024d0 -> p_14_archigram_featur_9a2480 : CognitiveBudgetAndOrphanGate.check
+p_14_archigram_featur_9a2480 --> p_8_archigram_entryp_8024d0 : return CognitiveBudgetAndOrphanGate.check
+p_8_archigram_entryp_8024d0 -> p_16_archigram_featur_d6e8be : build_default_validators
+p_16_archigram_featur_d6e8be --> p_8_archigram_entryp_8024d0 : return build_default_validators
+p_8_archigram_entryp_8024d0 -> p_16_archigram_featur_d6e8be : Gate5SyntaxHarness.__init__
+p_16_archigram_featur_d6e8be --> p_8_archigram_entryp_8024d0 : return Gate5SyntaxHarness.__init__
+p_8_archigram_entryp_8024d0 -> p_16_archigram_featur_d6e8be : Gate5SyntaxHarness.validate [loop x3]
+p_16_archigram_featur_d6e8be --> p_8_archigram_entryp_8024d0 : return Gate5SyntaxHarness.validate [loop x3]
+p_8_archigram_entryp_8024d0 -> p_2_archigram_domain_71c3aa : LintReport.from_diagnostics
+p_2_archigram_domain_71c3aa --> p_8_archigram_entryp_8024d0 : return LintReport.from_diagnostics
+p_8_archigram_entryp_8024d0 --> p_8_archigram_entryp_8024d0 : return compile_and_lint_pipeline
+p_9_archigram_entryp_a3efe2 -> p_9_archigram_entryp_a3efe2 : run_propose_loop
+p_9_archigram_entryp_a3efe2 -> p_10_archigram_featur_603002 : GraphDigestGenerator.to_compact_markdown
+p_10_archigram_featur_603002 --> p_9_archigram_entryp_a3efe2 : return GraphDigestGenerator.to_compact_markdown
+p_9_archigram_entryp_a3efe2 -> p_6_archigram_domain_498ecc : parse_curation_spec_yaml
+p_6_archigram_domain_498ecc --> p_9_archigram_entryp_a3efe2 : return parse_curation_spec_yaml
+p_9_archigram_entryp_a3efe2 -> p_15_archigram_featur_d444ee : GroundingAndBoundaryGate.check [loop x2]
+p_15_archigram_featur_d444ee --> p_9_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check [loop x2]
+p_9_archigram_entryp_a3efe2 -> p_17_archigram_featur_2a23e8 : TopologicalInvariantGate.check
+p_17_archigram_featur_2a23e8 --> p_9_archigram_entryp_a3efe2 : return TopologicalInvariantGate.check
+p_9_archigram_entryp_a3efe2 -> p_2_archigram_domain_71c3aa : LintReport.from_diagnostics
+p_2_archigram_domain_71c3aa --> p_9_archigram_entryp_a3efe2 : return LintReport.from_diagnostics
+p_9_archigram_entryp_a3efe2 -> p_2_archigram_domain_71c3aa : LintReport._validate_passed_invariant
+p_2_archigram_domain_71c3aa --> p_9_archigram_entryp_a3efe2 : return LintReport._validate_passed_invariant
+p_9_archigram_entryp_a3efe2 -> p_0_archigram_domain_6f6ac3 : validate_non_blank
+p_0_archigram_domain_6f6ac3 --> p_9_archigram_entryp_a3efe2 : return validate_non_blank
+p_9_archigram_entryp_a3efe2 -> p_3_archigram_domain_c3292d : EditGateReceipt.from_lint_report
+p_3_archigram_domain_c3292d --> p_9_archigram_entryp_a3efe2 : return EditGateReceipt.from_lint_report
+p_9_archigram_entryp_a3efe2 -> p_0_archigram_domain_6f6ac3 : validate_non_blank [loop x2]
+p_0_archigram_domain_6f6ac3 --> p_9_archigram_entryp_a3efe2 : return validate_non_blank [loop x2]
+p_9_archigram_entryp_a3efe2 -> p_3_archigram_domain_c3292d : AgentEditStep._validate_no_self_trigger
+p_3_archigram_domain_c3292d --> p_9_archigram_entryp_a3efe2 : return AgentEditStep._validate_no_self_trigger
+p_9_archigram_entryp_a3efe2 -> p_6_archigram_domain_498ecc : parse_curation_spec_yaml
+p_6_archigram_domain_498ecc --> p_9_archigram_entryp_a3efe2 : return parse_curation_spec_yaml
+p_9_archigram_entryp_a3efe2 -> p_15_archigram_featur_d444ee : collect_observed_symbols
+p_15_archigram_featur_d444ee --> p_9_archigram_entryp_a3efe2 : return collect_observed_symbols
+p_9_archigram_entryp_a3efe2 -> p_6_archigram_domain_498ecc : DiagramViewSpec._validate_unique_view_rules
+p_6_archigram_domain_498ecc --> p_9_archigram_entryp_a3efe2 : return DiagramViewSpec._validate_unique_view_rules
+p_9_archigram_entryp_a3efe2 -> p_6_archigram_domain_498ecc : CurationSpecV1._validate_spec_uniqueness
+p_6_archigram_domain_498ecc --> p_9_archigram_entryp_a3efe2 : return CurationSpecV1._validate_spec_uniqueness
+p_9_archigram_entryp_a3efe2 -> p_15_archigram_featur_d444ee : GroundingAndBoundaryGate.check
+p_15_archigram_featur_d444ee --> p_9_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
+p_9_archigram_entryp_a3efe2 -> p_18_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
+p_18_archigram_featur_df5fa8 --> p_9_archigram_entryp_a3efe2 : return StructuralTopologicalReducer.reduce
+p_9_archigram_entryp_a3efe2 -> p_15_archigram_featur_d444ee : GroundingAndBoundaryGate.check
+p_15_archigram_featur_d444ee --> p_9_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
+p_9_archigram_entryp_a3efe2 -> p_17_archigram_featur_2a23e8 : TopologicalInvariantGate.check
+p_17_archigram_featur_2a23e8 --> p_9_archigram_entryp_a3efe2 : return TopologicalInvariantGate.check
+p_9_archigram_entryp_a3efe2 -> p_14_archigram_featur_9a2480 : CognitiveBudgetAndOrphanGate.check
+p_14_archigram_featur_9a2480 --> p_9_archigram_entryp_a3efe2 : return CognitiveBudgetAndOrphanGate.check
+p_9_archigram_entryp_a3efe2 -> p_12_archigram_featur_4d345c : MermaidEmitter.__init__
+p_12_archigram_featur_4d345c --> p_9_archigram_entryp_a3efe2 : return MermaidEmitter.__init__
+p_9_archigram_entryp_a3efe2 -> p_12_archigram_featur_4d345c : MermaidEmitter.emit
+p_12_archigram_featur_4d345c --> p_9_archigram_entryp_a3efe2 : return MermaidEmitter.emit
+p_9_archigram_entryp_a3efe2 -> p_16_archigram_featur_d6e8be : Gate5SyntaxHarness.validate
+p_16_archigram_featur_d6e8be --> p_9_archigram_entryp_a3efe2 : return Gate5SyntaxHarness.validate
+p_9_archigram_entryp_a3efe2 -> p_2_archigram_domain_71c3aa : LintReport.from_diagnostics
+p_2_archigram_domain_71c3aa --> p_9_archigram_entryp_a3efe2 : return LintReport.from_diagnostics
+p_9_archigram_entryp_a3efe2 -> p_2_archigram_domain_71c3aa : LintReport._validate_passed_invariant
+p_2_archigram_domain_71c3aa --> p_9_archigram_entryp_a3efe2 : return LintReport._validate_passed_invariant
+p_9_archigram_entryp_a3efe2 -> p_6_archigram_domain_498ecc : dump_curation_spec_yaml
+p_6_archigram_domain_498ecc --> p_9_archigram_entryp_a3efe2 : return dump_curation_spec_yaml
+p_9_archigram_entryp_a3efe2 -> p_6_archigram_domain_498ecc : parse_curation_spec_yaml
+p_6_archigram_domain_498ecc --> p_9_archigram_entryp_a3efe2 : return parse_curation_spec_yaml
+p_9_archigram_entryp_a3efe2 -> p_15_archigram_featur_d444ee : GroundingAndBoundaryGate.check
+p_15_archigram_featur_d444ee --> p_9_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
+p_9_archigram_entryp_a3efe2 -> p_18_archigram_featur_df5fa8 : StructuralTopologicalReducer.reduce
+p_18_archigram_featur_df5fa8 --> p_9_archigram_entryp_a3efe2 : return StructuralTopologicalReducer.reduce
+p_9_archigram_entryp_a3efe2 -> p_15_archigram_featur_d444ee : GroundingAndBoundaryGate.check
+p_15_archigram_featur_d444ee --> p_9_archigram_entryp_a3efe2 : return GroundingAndBoundaryGate.check
+p_9_archigram_entryp_a3efe2 -> p_17_archigram_featur_2a23e8 : TopologicalInvariantGate.check
+p_17_archigram_featur_2a23e8 --> p_9_archigram_entryp_a3efe2 : return TopologicalInvariantGate.check
+p_9_archigram_entryp_a3efe2 -> p_14_archigram_featur_9a2480 : CognitiveBudgetAndOrphanGate.check
+p_14_archigram_featur_9a2480 --> p_9_archigram_entryp_a3efe2 : return CognitiveBudgetAndOrphanGate.check
+p_9_archigram_entryp_a3efe2 -> p_12_archigram_featur_4d345c : MermaidEmitter.__init__
+p_12_archigram_featur_4d345c --> p_9_archigram_entryp_a3efe2 : return MermaidEmitter.__init__
+p_9_archigram_entryp_a3efe2 -> p_12_archigram_featur_4d345c : MermaidEmitter.emit
+p_12_archigram_featur_4d345c --> p_9_archigram_entryp_a3efe2 : return MermaidEmitter.emit
+p_9_archigram_entryp_a3efe2 -> p_16_archigram_featur_d6e8be : Gate5SyntaxHarness.validate
+p_16_archigram_featur_d6e8be --> p_9_archigram_entryp_a3efe2 : return Gate5SyntaxHarness.validate
+p_9_archigram_entryp_a3efe2 -> p_2_archigram_domain_71c3aa : LintReport.from_diagnostics
+p_2_archigram_domain_71c3aa --> p_9_archigram_entryp_a3efe2 : return LintReport.from_diagnostics
+p_9_archigram_entryp_a3efe2 -> p_2_archigram_domain_71c3aa : LintReport._validate_passed_invariant
+p_2_archigram_domain_71c3aa --> p_9_archigram_entryp_a3efe2 : return LintReport._validate_passed_invariant
+p_9_archigram_entryp_a3efe2 -> p_0_archigram_domain_6f6ac3 : validate_non_blank [loop x2]
+p_0_archigram_domain_6f6ac3 --> p_9_archigram_entryp_a3efe2 : return validate_non_blank [loop x2]
+p_9_archigram_entryp_a3efe2 -> p_3_archigram_domain_c3292d : EditGateReceipt.from_lint_report
+p_3_archigram_domain_c3292d --> p_9_archigram_entryp_a3efe2 : return EditGateReceipt.from_lint_report
+p_9_archigram_entryp_a3efe2 -> p_0_archigram_domain_6f6ac3 : validate_non_blank [loop x3]
+p_0_archigram_domain_6f6ac3 --> p_9_archigram_entryp_a3efe2 : return validate_non_blank [loop x3]
+p_9_archigram_entryp_a3efe2 -> p_3_archigram_domain_c3292d : AgentEditStep._validate_no_self_trigger
+p_3_archigram_domain_c3292d --> p_9_archigram_entryp_a3efe2 : return AgentEditStep._validate_no_self_trigger
+p_9_archigram_entryp_a3efe2 -> p_6_archigram_domain_498ecc : dump_curation_spec_yaml
+p_6_archigram_domain_498ecc --> p_9_archigram_entryp_a3efe2 : return dump_curation_spec_yaml
+p_9_archigram_entryp_a3efe2 -> p_15_archigram_featur_d444ee : collect_observed_symbols
+p_15_archigram_featur_d444ee --> p_9_archigram_entryp_a3efe2 : return collect_observed_symbols
+p_9_archigram_entryp_a3efe2 -> p_3_archigram_domain_c3292d : build_agent_edit_trace
+p_3_archigram_domain_c3292d --> p_9_archigram_entryp_a3efe2 : return build_agent_edit_trace
+p_9_archigram_entryp_a3efe2 --> p_9_archigram_entryp_a3efe2 : return run_propose_loop
 @enduml
 ```
 <!-- archigram:end l3_runtime_pipeline_puml -->
@@ -1757,7 +1855,10 @@ specification {
 }
 
 model {
+  archigram_domain = module 'domain'
+  archigram_domain_concurrency = module 'concurrency'
   archigram_domain_diagnostics = module 'diagnostics'
+  archigram_domain_edit_trace = module 'edit_trace'
   archigram_domain_glob = module 'glob'
   archigram_domain_ir = module 'ir'
   archigram_domain_spec = module 'spec'
@@ -1802,6 +1903,10 @@ views {
     archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_topology_gate 'TopologicalInvariantGate.check'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport.from_diagnostics'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport._validate_passed_invariant'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'EditGateReceipt.from_lint_report'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank [loop x2]'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'AgentEditStep._validate_no_self_trigger'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_spec 'parse_curation_spec_yaml'
     archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_grounding_gates 'collect_observed_symbols'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_spec 'DiagramViewSpec._validate_unique_view_rules'
@@ -1828,7 +1933,13 @@ views {
     archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_syntax_validators 'Gate5SyntaxHarness.validate'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport.from_diagnostics'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport._validate_passed_invariant'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank [loop x2]'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'EditGateReceipt.from_lint_report'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank [loop x3]'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'AgentEditStep._validate_no_self_trigger'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_spec 'dump_curation_spec_yaml'
+    archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_grounding_gates 'collect_observed_symbols'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'build_agent_edit_trace'
   }
 }
 ```
@@ -1842,7 +1953,10 @@ digraph "archigram_pipeline_and_repair_v1" {
   splines="ortho";
   node [shape="box", style="rounded", color="#64748b", fontcolor="#64748b"];
   edge [penwidth="1.5", fontcolor="#64748b"];
+  "archigram.domain" [label="domain", kind="module", _kind="module"];
+  "archigram.domain.concurrency" [label="concurrency", kind="module", _kind="module"];
   "archigram.domain.diagnostics" [label="diagnostics", kind="module", _kind="module"];
+  "archigram.domain.edit_trace" [label="edit_trace", kind="module", _kind="module"];
   "archigram.domain.glob" [label="glob", kind="module", _kind="module"];
   "archigram.domain.ir" [label="ir", kind="module", _kind="module"];
   "archigram.domain.spec" [label="spec", kind="module", _kind="module"];
@@ -1881,6 +1995,10 @@ digraph "archigram_pipeline_and_repair_v1" {
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_topology.gate" [xlabel="TopologicalInvariantGate.check", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport.from_diagnostics", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport._validate_passed_invariant", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="EditGateReceipt.from_lint_report", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank [loop x2]", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="AgentEditStep._validate_no_self_trigger", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec" [xlabel="parse_curation_spec_yaml", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates" [xlabel="collect_observed_symbols", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec" [xlabel="DiagramViewSpec._validate_unique_view_rules", style="solid", color="#3b82f6", arrowhead="vee"];
@@ -1907,7 +2025,13 @@ digraph "archigram_pipeline_and_repair_v1" {
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_syntax.validators" [xlabel="Gate5SyntaxHarness.validate", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport.from_diagnostics", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics" [xlabel="LintReport._validate_passed_invariant", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank [loop x2]", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="EditGateReceipt.from_lint_report", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain" [xlabel="validate_non_blank [loop x3]", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="AgentEditStep._validate_no_self_trigger", style="solid", color="#3b82f6", arrowhead="vee"];
   "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec" [xlabel="dump_curation_spec_yaml", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates" [xlabel="collect_observed_symbols", style="solid", color="#3b82f6", arrowhead="vee"];
+  "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace" [xlabel="build_agent_edit_trace", style="solid", color="#3b82f6", arrowhead="vee"];
 }
 ```
 <!-- archigram:end l3_runtime_pipeline_dot -->
@@ -1937,7 +2061,19 @@ style.fill: transparent
 
 direction: right
 
+"archigram.domain": "domain" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.concurrency": "concurrency" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
 "archigram.domain.diagnostics": "diagnostics" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.edit_trace": "edit_trace" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
@@ -2014,12 +2150,12 @@ steps: {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_3: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.__init__ (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
+  }
+  step_3: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_topology.gate": "TopologicalInvariantGate.__init__ (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true
@@ -2030,36 +2166,34 @@ steps: {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_5: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_syntax.validators": "build_default_validators (x3)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_6: {
+  step_5: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.domain.diagnostics": "LintReport.from_diagnostics" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
+  }
+  step_6: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.digest.generator": "GraphDigestGenerator.to_compact_markdown" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_7: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "parse_curation_spec_yaml (x7)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_8: {
-    "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.check [loop x2] (x6)" {
+  step_7: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.check [loop x2] (x7)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_9: {
+  step_8: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_topology.gate": "TopologicalInvariantGate.check (x3)" {
       style.stroke: "#3b82f6"
       style.animated: true
@@ -2069,7 +2203,17 @@ steps: {
       style.animated: true
     }
   }
+  step_9: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank (x4)" {
+      style.stroke: "#3b82f6"
+      style.animated: true
+    }
+  }
   step_10: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report (x5)" {
+      style.stroke: "#3b82f6"
+      style.animated: true
+    }
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.reduce_structural.reducer": "StructuralTopologicalReducer.reduce (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true

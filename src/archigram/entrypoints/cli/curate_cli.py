@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Literal
 
@@ -9,8 +10,24 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 import typer
-from pydantic import ValidationError
+from pydantic import JsonValue, ValidationError
 
+from archigram.domain.diagnostics import (
+    DiagnosticSeverity,
+    GateId,
+    LintDiagnostic,
+    LintReport,
+)
+from archigram.domain.edit_trace import (
+    AgentEditStep,
+    AgentEditTraceIR,
+    EditFootprint,
+    EditGateReceipt,
+    EditOperation,
+    build_agent_edit_trace,
+    dump_edit_trace_json,
+    parse_edit_trace_json,
+)
 from archigram.domain.spec import (
     BudgetRange,
     BypassVerticesRule,
@@ -77,96 +94,387 @@ def _get_view_or_raise(spec: CurationSpecV1, view_id: str) -> DiagramViewSpec:
     raise ValueError(msg)
 
 
-def upsert_view(spec_path: Path, view: DiagramViewSpec) -> CurationSpecV1:
+def _operation_for_view_rule(rule: ViewRule) -> EditOperation:
+    if isinstance(rule, PruneLeavesRule):
+        return EditOperation.PRUNE_LEAVES
+    if isinstance(rule, BypassVerticesRule):
+        return EditOperation.BYPASS_VERTICES
+    return EditOperation.COLLAPSE_PARTITION
+
+
+def _footprint_for_view_rule(rule: ViewRule) -> EditFootprint:
+    if isinstance(rule, CollapsePartitionRule):
+        return EditFootprint(
+            read_patterns=(*rule.member_globs, *rule.exclude_ids),
+            write_patterns=rule.member_globs,
+            target_node_id=rule.target_node_id,
+        )
+    return EditFootprint(
+        read_patterns=rule.node_id_globs,
+        write_patterns=rule.node_id_globs,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _CurateStepSpec:
+    view_id: str
+    operation: EditOperation
+    rule_id: str | None = None
+    rule_before: dict[str, JsonValue] | None = None
+    rule_after: dict[str, JsonValue] | None = None
+    footprint: EditFootprint = field(default_factory=EditFootprint)
+    summary: str = ""
+    accepted: bool = True
+    error_message: str | None = None
+
+
+def _find_prior_failed_step_id(
+    prior_steps: list[AgentEditStep],
+    view_id: str,
+    rule_id: str | None,
+) -> str | None:
+    for prev in reversed(prior_steps):
+        if prev.gate_report.accepted and prev.gate_report.lint_report.passed:
+            continue
+        if rule_id is not None and prev.view_id == view_id and prev.rule_id == rule_id:
+            return prev.step_id
+    for prev in reversed(prior_steps):
+        if (
+            not (prev.gate_report.accepted and prev.gate_report.lint_report.passed)
+            and prev.view_id == view_id
+        ):
+            return prev.step_id
+    return None
+
+
+def _build_curate_receipt(step_spec: _CurateStepSpec) -> EditGateReceipt:
+    if step_spec.accepted:
+        return EditGateReceipt.from_lint_report(LintReport(passed=True), accepted=True)
+    diag = LintDiagnostic(
+        gate=GateId.GATE_1_GROUNDING,
+        severity=DiagnosticSeverity.ERROR,
+        code="CURATE_MUTATION_ERROR",
+        message=step_spec.error_message or "Curate mutation failed.",
+        view_id=step_spec.view_id,
+        rule_id=step_spec.rule_id,
+        offending_symbols=(step_spec.rule_id or step_spec.view_id,),
+        repair_hint="Verify view ID, rule ID, and rule parameters before retrying.",
+    )
+    return EditGateReceipt.from_lint_report(
+        LintReport.from_diagnostics((diag,)),
+        accepted=False,
+    )
+
+
+def _record_curate_step(
+    edit_trace_out: Path | None,
+    spec_path: Path,
+    step_spec: _CurateStepSpec,
+) -> AgentEditTraceIR | None:
+    if edit_trace_out is None:
+        return None
+    prior_steps: list[AgentEditStep] = []
+    trace_id = f"curate:{spec_path.stem or 'spec'}"
+    observed_symbols: tuple[str, ...] = ()
+    if edit_trace_out.is_file():
+        raw = edit_trace_out.read_text(encoding="utf-8")
+        if raw.strip():
+            existing = parse_edit_trace_json(raw)
+            prior_steps = list(existing.steps)
+            trace_id = existing.trace_id
+            observed_symbols = existing.observed_symbols
+
+    turn = max((s.turn for s in prior_steps), default=0) + 1
+    existing_ids = {s.step_id for s in prior_steps}
+    suffix = step_spec.rule_id if step_spec.rule_id is not None else step_spec.operation.value
+    candidate_id = f"t{turn}_{step_spec.view_id}_{suffix}"
+    step_id = (
+        candidate_id if candidate_id not in existing_ids else f"{candidate_id}_{len(prior_steps)}"
+    )
+    new_step = AgentEditStep(
+        step_id=step_id,
+        turn=turn,
+        view_id=step_spec.view_id,
+        operation=step_spec.operation,
+        rule_id=step_spec.rule_id,
+        rule_before=step_spec.rule_before,
+        rule_after=step_spec.rule_after,
+        footprint=step_spec.footprint,
+        gate_report=_build_curate_receipt(step_spec),
+        triggered_by_step_id=_find_prior_failed_step_id(
+            prior_steps, step_spec.view_id, step_spec.rule_id
+        ),
+        summary=step_spec.summary,
+    )
+    trace = build_agent_edit_trace(
+        trace_id,
+        [*prior_steps, new_step],
+        spec_id=spec_path.name or None,
+        observed_symbols=observed_symbols,
+        metadata={"source": "archigram_curate", "spec_path": str(spec_path)},
+    )
+    edit_trace_out.parent.mkdir(parents=True, exist_ok=True)
+    edit_trace_out.write_text(dump_edit_trace_json(trace), encoding="utf-8")
+    return trace
+
+
+def _try_record_curate_error(
+    edit_trace_out: Path,
+    spec_path: Path,
+    view_id: str,
+    operation: EditOperation,
+    rule_id: str | None,
+    error_message: str,
+) -> None:
+    try:
+        _record_curate_step(
+            edit_trace_out,
+            spec_path,
+            _CurateStepSpec(
+                view_id=view_id,
+                operation=operation,
+                rule_id=rule_id,
+                footprint=EditFootprint(invariants_touched=("curate",)),
+                summary=f"Failed {operation.value} on '{view_id}': {error_message}",
+                accepted=False,
+                error_message=error_message,
+            ),
+        )
+    except (OSError, ValueError, ValidationError):
+        return
+
+
+def upsert_view(
+    spec_path: Path,
+    view: DiagramViewSpec,
+    *,
+    edit_trace_out: Path | None = None,
+) -> CurationSpecV1:
     """Insert or replace a DiagramViewSpec in `spec_path` and persist validated YAML."""
     spec = _load_or_empty_spec(spec_path)
-    return _save_spec(spec_path, _replace_view(spec, view))
+    prior_view = next((v for v in spec.views if v.id == view.id), None)
+    saved = _save_spec(spec_path, _replace_view(spec, view))
+    _record_curate_step(
+        edit_trace_out,
+        spec_path,
+        _CurateStepSpec(
+            view_id=view.id,
+            operation=EditOperation.INIT_VIEW,
+            rule_before=prior_view.model_dump(mode="json") if prior_view is not None else None,
+            rule_after=view.model_dump(mode="json"),
+            footprint=EditFootprint(invariants_touched=("view",)),
+            summary=(
+                f"Initialized view '{view.id}' ({view.ir_mode.value}, {view.target_renderer.value})"
+            ),
+        ),
+    )
+    return saved
 
 
-def upsert_view_rule(spec_path: Path, view_id: str, rule: ViewRule) -> CurationSpecV1:
+def upsert_view_rule(
+    spec_path: Path,
+    view_id: str,
+    rule: ViewRule,
+    *,
+    edit_trace_out: Path | None = None,
+) -> CurationSpecV1:
     """Append or replace `rule` (by `rule.id`) on `view_id` in `spec_path`."""
     spec = _load_or_empty_spec(spec_path)
     view = _get_view_or_raise(spec, view_id)
+    prior_rule: ViewRule | None = None
     replaced = False
     rules: list[ViewRule] = []
     for existing in view.rules:
         if existing.id == rule.id:
+            prior_rule = existing
             rules.append(rule)
             replaced = True
         else:
             rules.append(existing)
     if not replaced:
         rules.append(rule)
-    return _save_spec(
+    saved = _save_spec(
         spec_path, _replace_view(spec, view.model_copy(update={"rules": tuple(rules)}))
     )
+    _record_curate_step(
+        edit_trace_out,
+        spec_path,
+        _CurateStepSpec(
+            view_id=view_id,
+            operation=_operation_for_view_rule(rule),
+            rule_id=rule.id,
+            rule_before=prior_rule.model_dump(mode="json") if prior_rule is not None else None,
+            rule_after=rule.model_dump(mode="json"),
+            footprint=_footprint_for_view_rule(rule),
+            summary=f"Upserted {rule.op} rule '{rule.id}' on '{view_id}'",
+        ),
+    )
+    return saved
 
 
-def delete_view_rule(spec_path: Path, view_id: str, rule_id: str) -> CurationSpecV1:
+def delete_view_rule(
+    spec_path: Path,
+    view_id: str,
+    rule_id: str,
+    *,
+    edit_trace_out: Path | None = None,
+) -> CurationSpecV1:
     """Delete `rule_id` from `view_id` in `spec_path`."""
     spec = _load_or_empty_spec(spec_path)
     view = _get_view_or_raise(spec, view_id)
-    filtered = tuple(r for r in view.rules if r.id != rule_id)
-    if len(filtered) == len(view.rules):
+    prior_rule = next((r for r in view.rules if r.id == rule_id), None)
+    if prior_rule is None:
         msg = f"Rule '{rule_id}' not found in view '{view_id}'"
         raise ValueError(msg)
-    return _save_spec(spec_path, _replace_view(spec, view.model_copy(update={"rules": filtered})))
+    filtered = tuple(r for r in view.rules if r.id != rule_id)
+    saved = _save_spec(spec_path, _replace_view(spec, view.model_copy(update={"rules": filtered})))
+    _record_curate_step(
+        edit_trace_out,
+        spec_path,
+        _CurateStepSpec(
+            view_id=view_id,
+            operation=EditOperation.DELETE_RULE,
+            rule_id=rule_id,
+            rule_before=prior_rule.model_dump(mode="json"),
+            rule_after=None,
+            footprint=_footprint_for_view_rule(prior_rule),
+            summary=f"Deleted rule '{rule_id}' from '{view_id}'",
+        ),
+    )
+    return saved
 
 
-def set_view_scope(spec_path: Path, view_id: str, scope: ViewScope) -> CurationSpecV1:
+def set_view_scope(
+    spec_path: Path,
+    view_id: str,
+    scope: ViewScope,
+    *,
+    edit_trace_out: Path | None = None,
+) -> CurationSpecV1:
     """Update `scope` on `view_id` in `spec_path`."""
     spec = _load_or_empty_spec(spec_path)
     view = _get_view_or_raise(spec, view_id)
-    return _save_spec(spec_path, _replace_view(spec, view.model_copy(update={"scope": scope})))
+    saved = _save_spec(spec_path, _replace_view(spec, view.model_copy(update={"scope": scope})))
+    read_pats = scope.focal_nodes if isinstance(scope, KHopNeighborhoodScope) else ()
+    _record_curate_step(
+        edit_trace_out,
+        spec_path,
+        _CurateStepSpec(
+            view_id=view_id,
+            operation=EditOperation.SCOPE_CHANGE,
+            rule_before=view.scope.model_dump(mode="json"),
+            rule_after=scope.model_dump(mode="json"),
+            footprint=EditFootprint(read_patterns=read_pats, invariants_touched=("scope",)),
+            summary=f"Updated scope on '{view_id}' to {scope.mode}",
+        ),
+    )
+    return saved
 
 
-def set_view_budget(
+def set_view_budget(  # noqa: PLR0913
     spec_path: Path,
     view_id: str,
     min_nodes: int,
     max_nodes: int,
     max_edges: int,
     overflow: Literal["fail", "spanning_tree_table"] = "fail",
+    *,
+    edit_trace_out: Path | None = None,
 ) -> CurationSpecV1:
     """Update cognitive node/edge budget invariants on `view_id` in `spec_path`."""
     spec = _load_or_empty_spec(spec_path)
     view = _get_view_or_raise(spec, view_id)
-    updated_inv = view.invariants.model_copy(
+    prior_inv = view.invariants
+    updated_inv = prior_inv.model_copy(
         update={
             "node_budget": BudgetRange(min_count=min_nodes, max_count=max_nodes),
             "edge_budget_max": max_edges,
             "overflow_strategy": overflow,
         }
     )
-    return _save_spec(
+    saved = _save_spec(
         spec_path, _replace_view(spec, view.model_copy(update={"invariants": updated_inv}))
     )
+    _record_curate_step(
+        edit_trace_out,
+        spec_path,
+        _CurateStepSpec(
+            view_id=view_id,
+            operation=EditOperation.BUDGET_CHANGE,
+            rule_before={
+                "node_budget": prior_inv.node_budget.model_dump(mode="json"),
+                "edge_budget_max": prior_inv.edge_budget_max,
+                "overflow_strategy": prior_inv.overflow_strategy,
+            },
+            rule_after={
+                "node_budget": updated_inv.node_budget.model_dump(mode="json"),
+                "edge_budget_max": updated_inv.edge_budget_max,
+                "overflow_strategy": updated_inv.overflow_strategy,
+            },
+            footprint=EditFootprint(
+                invariants_touched=("node_budget", "edge_budget_max", "overflow_strategy")
+            ),
+            summary=(
+                f"Updated budget [{min_nodes}..{max_nodes} nodes, "
+                f"<={max_edges} edges] on '{view_id}'"
+            ),
+        ),
+    )
+    return saved
 
 
 def set_view_trace_compaction(
     spec_path: Path,
     view_id: str,
     config: TraceCompactionConfig,
+    *,
+    edit_trace_out: Path | None = None,
 ) -> CurationSpecV1:
     """Update `trace_compaction` configuration on `view_id` in `spec_path`."""
     spec = _load_or_empty_spec(spec_path)
     view = _get_view_or_raise(spec, view_id)
-    return _save_spec(
+    saved = _save_spec(
         spec_path, _replace_view(spec, view.model_copy(update={"trace_compaction": config}))
     )
+    _record_curate_step(
+        edit_trace_out,
+        spec_path,
+        _CurateStepSpec(
+            view_id=view_id,
+            operation=EditOperation.TRACE_COMPACTION,
+            rule_before=view.trace_compaction.model_dump(mode="json"),
+            rule_after=config.model_dump(mode="json"),
+            footprint=EditFootprint(invariants_touched=("trace_compaction",)),
+            summary=(
+                f"Updated trace_compaction (max_call_depth={config.max_call_depth}) on '{view_id}'"
+            ),
+        ),
+    )
+    return saved
 
 
-def _run_curate_mutation(action_label: str, action: Callable[[], object]) -> None:
+def _run_curate_mutation(
+    action_label: str,
+    action: Callable[[], object],
+    *,
+    edit_trace_out: Path | None = None,
+    error_context: tuple[Path, str, EditOperation, str | None] | None = None,
+) -> None:
     try:
         action()
     except (OSError, ValueError, ValidationError) as exc:
+        if edit_trace_out is not None and error_context is not None:
+            spec_path, view_id, operation, rule_id = error_context
+            _try_record_curate_error(
+                edit_trace_out, spec_path, view_id, operation, rule_id, str(exc)
+            )
         typer.echo(f"Curate Error: {exc}", err=True)
         raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
     typer.echo(f"[CURATE] {action_label}")
 
 
 @curate_app.command("init")
-def init_cmd(
+def init_cmd(  # noqa: PLR0913, PLR0917
     spec_path: Annotated[Path, typer.Argument(help="Path to CurationSpecV1 YAML file.")],
     view: Annotated[str, typer.Option("--view", "-v", help="View identifier.")],
     title: Annotated[str, typer.Option("--title", "-t", help="Human-readable view title.")],
@@ -184,6 +492,10 @@ def init_cmd(
         DiagramVariant,
         typer.Option("--variant", help="UML 2.5 projection sub-variant."),
     ] = DiagramVariant.AUTO,
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Create or reset a view in a CurationSpecV1 YAML file."""
     new_view = DiagramViewSpec(
@@ -198,12 +510,14 @@ def init_cmd(
     )
     _run_curate_mutation(
         f"Initialized view '{view}' in {spec_path}",
-        lambda: upsert_view(spec_path, new_view),
+        lambda: upsert_view(spec_path, new_view, edit_trace_out=edit_trace_out),
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.INIT_VIEW, None),
     )
 
 
 @curate_app.command("budget")
-def budget_cmd(
+def budget_cmd(  # noqa: PLR0913, PLR0917
     spec_path: Annotated[Path, typer.Argument(help="Path to CurationSpecV1 YAML file.")],
     view: Annotated[str, typer.Option("--view", "-v", help="View identifier.")],
     min_nodes: Annotated[
@@ -219,9 +533,22 @@ def budget_cmd(
         str,
         typer.Option("--overflow", help="Overflow strategy ('fail' or 'spanning_tree_table')."),
     ] = "fail",
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Set Gate 4 cognitive node/edge budgets on a view."""
     if overflow not in {"fail", "spanning_tree_table"}:
+        if edit_trace_out is not None:
+            _try_record_curate_error(
+                edit_trace_out,
+                spec_path,
+                view,
+                EditOperation.BUDGET_CHANGE,
+                None,
+                f"invalid overflow '{overflow}'",
+            )
         typer.echo(f"Curate Error: invalid overflow '{overflow}'", err=True)
         raise typer.Exit(code=EXIT_USAGE_ERROR)
     lit_overflow: Literal["fail", "spanning_tree_table"] = (
@@ -229,7 +556,17 @@ def budget_cmd(
     )
     _run_curate_mutation(
         f"Updated budget [{min_nodes}..{max_nodes} nodes, <={max_edges} edges] on '{view}'",
-        lambda: set_view_budget(spec_path, view, min_nodes, max_nodes, max_edges, lit_overflow),
+        lambda: set_view_budget(
+            spec_path,
+            view,
+            min_nodes,
+            max_nodes,
+            max_edges,
+            lit_overflow,
+            edit_trace_out=edit_trace_out,
+        ),
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.BUDGET_CHANGE, None),
     )
 
 
@@ -243,9 +580,22 @@ def prune_leaves_cmd(
         str,
         typer.Option("--direction", help="Leaf pruning direction ('sink', 'root', or 'both')."),
     ] = "both",
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Delete unnecessary degree-0 leaf sinks/roots matching `--glob`."""
     if direction not in {"sink", "root", "both"}:
+        if edit_trace_out is not None:
+            _try_record_curate_error(
+                edit_trace_out,
+                spec_path,
+                view,
+                EditOperation.PRUNE_LEAVES,
+                rule_id,
+                f"invalid direction '{direction}'",
+            )
         typer.echo(f"Curate Error: invalid direction '{direction}'", err=True)
         raise typer.Exit(code=EXIT_USAGE_ERROR)
     lit_dir: Literal["sink", "root", "both"] = (
@@ -254,7 +604,9 @@ def prune_leaves_cmd(
     rule = PruneLeavesRule(id=rule_id, node_id_globs=tuple(glob), direction=lit_dir)
     _run_curate_mutation(
         f"Added prune_leaves rule '{rule_id}' to '{view}'",
-        lambda: upsert_view_rule(spec_path, view, rule),
+        lambda: upsert_view_rule(spec_path, view, rule, edit_trace_out=edit_trace_out),
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.PRUNE_LEAVES, rule_id),
     )
 
 
@@ -265,17 +617,23 @@ def bypass_cmd(
     rule_id: Annotated[str, typer.Option("--id", help="Deterministic rule ID.")],
     glob: Annotated[list[str], typer.Option("--glob", "-g", help="Intermediate vertex glob(s).")],
     max_fanout: Annotated[int, typer.Option("--max-fanout", help="Max fanout product.")] = 25,
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Delete pass-through intermediate vertices while splicing transitive paths."""
     rule = BypassVerticesRule(id=rule_id, node_id_globs=tuple(glob), max_fanout_product=max_fanout)
     _run_curate_mutation(
         f"Added bypass_vertices rule '{rule_id}' to '{view}'",
-        lambda: upsert_view_rule(spec_path, view, rule),
+        lambda: upsert_view_rule(spec_path, view, rule, edit_trace_out=edit_trace_out),
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.BYPASS_VERTICES, rule_id),
     )
 
 
 @curate_app.command("collapse")
-def collapse_cmd(
+def collapse_cmd(  # noqa: PLR0913, PLR0917
     spec_path: Annotated[Path, typer.Argument(help="Path to CurationSpecV1 YAML file.")],
     view: Annotated[str, typer.Option("--view", "-v", help="View identifier.")],
     rule_id: Annotated[str, typer.Option("--id", help="Deterministic rule ID.")],
@@ -285,11 +643,16 @@ def collapse_cmd(
         list[str],
         typer.Option("--glob", "-g", help="Member glob(s) (prefix with '!' to exclude an ID)."),
     ],
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Collapse internal symbol partitions into a bounded supernode."""
     includes = tuple(g for g in glob if not g.startswith("!"))
     excludes = tuple(g[1:] for g in glob if g.startswith("!") and len(g) > 1)
-    try:
+
+    def _apply_collapse() -> None:
         rule = CollapsePartitionRule(
             id=rule_id,
             target_node_id=target,
@@ -297,12 +660,13 @@ def collapse_cmd(
             member_globs=includes,
             exclude_ids=excludes,
         )
-    except ValidationError as exc:
-        typer.echo(f"Curate Error: {exc}", err=True)
-        raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
+        upsert_view_rule(spec_path, view, rule, edit_trace_out=edit_trace_out)
+
     _run_curate_mutation(
         f"Added collapse_partition rule '{rule_id}' -> '{target}' on '{view}'",
-        lambda: upsert_view_rule(spec_path, view, rule),
+        _apply_collapse,
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.COLLAPSE_PARTITION, rule_id),
     )
 
 
@@ -313,6 +677,10 @@ def scope_khop_cmd(
     focal: Annotated[list[str], typer.Option("--focal", "-f", help="Focal symbol ID(s).")],
     upstream: Annotated[int, typer.Option("--upstream", help="Upstream hop depth.")] = 1,
     downstream: Annotated[int, typer.Option("--downstream", help="Downstream hop depth.")] = 1,
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Delete out-of-neighborhood branches by scoping a view to k-hop focal symbols."""
     scope = KHopNeighborhoodScope(
@@ -322,7 +690,9 @@ def scope_khop_cmd(
     )
     _run_curate_mutation(
         f"Scoped '{view}' to k-hop (up={upstream}, down={downstream}) around {focal}",
-        lambda: set_view_scope(spec_path, view, scope),
+        lambda: set_view_scope(spec_path, view, scope, edit_trace_out=edit_trace_out),
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.SCOPE_CHANGE, None),
     )
 
 
@@ -335,6 +705,10 @@ def trace_config_cmd(
     ] = 3,
     fold_loops: Annotated[bool, typer.Option("--fold-loops/--no-fold-loops")] = True,
     fold_parallel: Annotated[bool, typer.Option("--fold-parallel/--no-fold-parallel")] = True,
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Configure R1-R6 trace compaction to prune deep internal frames and fold loops."""
     cfg = TraceCompactionConfig(
@@ -346,7 +720,9 @@ def trace_config_cmd(
     )
     _run_curate_mutation(
         f"Updated trace_compaction (max_call_depth={max_depth}) on '{view}'",
-        lambda: set_view_trace_compaction(spec_path, view, cfg),
+        lambda: set_view_trace_compaction(spec_path, view, cfg, edit_trace_out=edit_trace_out),
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.TRACE_COMPACTION, None),
     )
 
 
@@ -355,9 +731,15 @@ def delete_rule_cmd(
     spec_path: Annotated[Path, typer.Argument(help="Path to CurationSpecV1 YAML file.")],
     view: Annotated[str, typer.Option("--view", "-v", help="View identifier.")],
     rule_id: Annotated[str, typer.Option("--id", help="Rule ID to delete.")],
+    edit_trace_out: Annotated[
+        Path | None,
+        typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
+    ] = None,
 ) -> None:
     """Remove a rule by ID from a view."""
     _run_curate_mutation(
         f"Deleted rule '{rule_id}' from '{view}'",
-        lambda: delete_view_rule(spec_path, view, rule_id),
+        lambda: delete_view_rule(spec_path, view, rule_id, edit_trace_out=edit_trace_out),
+        edit_trace_out=edit_trace_out,
+        error_context=(spec_path, view, EditOperation.DELETE_RULE, rule_id),
     )
