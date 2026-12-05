@@ -987,6 +987,136 @@ archigram: "archigram" {
           style.stroke: "#64748b"
         }
       }
+      "archigram.entrypoints.cli.guardrails": "guardrails" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.entrypoints.cli.guardrails.CheckPathsOptions": "CheckPathsOptions" {
+          shape: class
+          "+repo_root": "Path"
+          "+policy_path": "Path | None"
+          "+staged": "bool"
+          "+base_ref": "str | None"
+          "+head_ref": "str | None"
+          "+allow_dot_edit": "bool"
+          "+allow_compiled": "bool"
+          "+allow_contract_edit": "bool"
+          "+verify_svg_hashes": "bool"
+        }
+        "archigram.entrypoints.cli.guardrails.DotGuardrailPolicy": "DotGuardrailPolicy" {
+          shape: class
+          "+schema_version": "Literal['1.0']"
+          "+dot_globs": "tuple[str, ...]"
+          "+compiled_diagram_globs": "tuple[str, ...]"
+          "+markdown_sync_globs": "tuple[str, ...]"
+          "+curation_contract_globs": "tuple[str, ...]"
+          "+allow_globs": "tuple[str, ...]"
+          "+allow_dot_env_var": "str"
+          "+allow_compiled_env_var": "str"
+          "+allow_contract_env_var": "str"
+          "-classmethod _check_globs(value: tuple[str, ...])": "tuple[str, ...]"
+        }
+        "archigram.entrypoints.cli.guardrails.EvaluationOverrides": "EvaluationOverrides" {
+          shape: class
+          "+allow_direct_dot": "bool"
+          "+allow_compiled_outputs": "bool"
+          "+allow_contract_edits": "bool"
+        }
+        "archigram.entrypoints.cli.guardrails.GuardrailReport": "GuardrailReport" {
+          shape: class
+          "+passed": "bool"
+          "+checked_paths": "tuple[str, ...]"
+          "+allowed_paths": "tuple[str, ...]"
+          "+violations": "tuple[GuardrailViolation, ...]"
+        }
+        "archigram.entrypoints.cli.guardrails.GuardrailViolation": "GuardrailViolation" {
+          shape: class
+          "+path": "str"
+          "+kind": "GuardrailViolationKind"
+          "+matched_glob": "str | None"
+          "+message": "str"
+          "+remediation": "str"
+        }
+        "archigram.entrypoints.cli.guardrails.GuardrailViolationKind": "GuardrailViolationKind" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.SvgHashCheckEntry": "SvgHashCheckEntry" {
+          shape: class
+          "+svg_path": "str"
+          "+source_path": "str | None"
+          "+expected_sha256": "str | None"
+          "+found_sha256": "str | None"
+          "+valid": "bool"
+          "+kind": "GuardrailViolationKind | None"
+          "+message": "str"
+        }
+        "archigram.entrypoints.cli.guardrails.SvgHashReport": "SvgHashReport" {
+          shape: class
+          "+passed": "bool"
+          "+entries": "tuple[SvgHashCheckEntry, ...]"
+          "+violations": "tuple[GuardrailViolation, ...]"
+        }
+        "archigram.entrypoints.cli.guardrails.UnsafeRepoPathError": "UnsafeRepoPathError" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.check_paths_cmd": "check_paths_cmd" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.check_svg_hashes_cmd": "check_svg_hashes_cmd" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.collect_git_changed_paths": "collect_git_changed_paths" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.dump_guardrail_policy_yaml": "dump_guardrail_policy_yaml" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.evaluate_changed_paths": "evaluate_changed_paths" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.execute_check_paths": "execute_check_paths" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.load_guardrail_policy": "load_guardrail_policy" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.main": "main" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.matches_path_glob": "matches_path_glob" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.normalize_repo_path": "normalize_repo_path" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml": "parse_guardrail_policy_yaml" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.resolve_override_flags": "resolve_override_flags" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.verify_single_svg_hash": "verify_single_svg_hash" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes": "verify_svg_companion_hashes" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
       "archigram.entrypoints.cli.markdown_sync": "markdown_sync" {
         style.fill: transparent
         style.stroke: "#64748b"
@@ -3381,6 +3511,133 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.main": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.CheckPathsOptions": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_svg_hashes_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.collect_git_changed_paths": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.matches_path_glob" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.UnsafeRepoPathError": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -6054,6 +6311,71 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html".style.stroke: "#ef4444"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html".style.stroke-dash: 5
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.CheckPathsOptions".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.CheckPathsOptions".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.UnsafeRepoPathError".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.UnsafeRepoPathError".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.UnsafeRepoPathError".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_svg_hashes_cmd".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_svg_hashes_cmd".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_svg_hashes_cmd".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.collect_git_changed_paths".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.collect_git_changed_paths".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.collect_git_changed_paths".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.dump_guardrail_policy_yaml".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.dump_guardrail_policy_yaml".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.dump_guardrail_policy_yaml".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.main".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.main".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.main".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.matches_path_glob".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.matches_path_glob".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.matches_path_glob".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes".tooltip: "[REMOVE]"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync".style.stroke: "#ef4444"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync".style.stroke-dash: 5
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync".tooltip: "[REMOVE]"
@@ -7060,6 +7382,62 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.format_edit_group_summary")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.main")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.main")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolationKind")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.CheckPathsOptions")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.CheckPathsOptions")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_paths_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_svg_hashes_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.check_svg_hashes_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailReport")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.collect_git_changed_paths")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.collect_git_changed_paths")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.evaluate_changed_paths")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.execute_check_paths" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.load_guardrail_policy" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.matches_path_glob" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.matches_path_glob" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.UnsafeRepoPathError")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.normalize_repo_path" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.UnsafeRepoPathError")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.parse_guardrail_policy_yaml" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.DotGuardrailPolicy")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.resolve_override_flags" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.EvaluationOverrides")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashCheckEntry")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.GuardrailViolation")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.SvgHashReport")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_svg_companion_hashes" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.guardrails"."archigram.entrypoints.cli.guardrails.verify_single_svg_hash")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync"."archigram.entrypoints.cli.markdown_sync._MarkdownRenderState" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync"."archigram.entrypoints.cli.markdown_sync.format_fenced_diagram_block")[0].style.stroke: "#ef4444"

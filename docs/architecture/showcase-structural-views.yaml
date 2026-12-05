@@ -1014,6 +1014,7 @@ views:
     - archigram.entrypoints.cli.curate_cli*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.guardrails*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_mermaid_uc_compile
@@ -1144,6 +1145,7 @@ views:
     - archigram.entrypoints.cli.curate_cli*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.guardrails*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_d2_uc_compile
@@ -1274,6 +1276,7 @@ views:
     - archigram.entrypoints.cli.curate_cli*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.guardrails*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_plantuml_uc_compile
