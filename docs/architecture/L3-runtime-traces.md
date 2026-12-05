@@ -92,122 +92,145 @@ config:
     messageAlign: center
 ---
 sequenceDiagram
-  participant p0 as "diagnostics"
-  participant p1 as "glob"
-  participant p2 as "ir"
-  participant p3 as "spec"
-  participant p4 as "style"
-  participant p5 as "pipeline"
-  participant p6 as "propose_loop"
-  participant p7 as "generator"
-  participant p8 as "emit_d2.emitter"
-  participant p9 as "emit_mermaid.emitter"
-  participant p10 as "emit_plantuml.emitter"
-  participant p11 as "lint_budget.gate"
-  participant p12 as "gates"
-  participant p13 as "validators"
-  participant p14 as "lint_topology.gate"
-  participant p15 as "reducer"
-  p5->>+p5: compile_and_lint_pipeline
-  p5->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p5: return
-  p5->>+p6: emit_view_source
-  p6-->>-p5: return
-  p5->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p5: return
-  p5->>+p6: emit_view_source
-  p6-->>-p5: return
-  p5->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p5: return
-  p5->>+p6: emit_view_source
-  p6-->>-p5: return
-  p5->>+p12: GroundingAndBoundaryGate.__init__
-  p12-->>-p5: return
-  p5->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p5: return
-  p5->>+p14: TopologicalInvariantGate.__init__
-  p14-->>-p5: return
-  p5->>+p14: TopologicalInvariantGate.check
-  p14-->>-p5: return
-  p5->>+p11: CognitiveBudgetAndOrphanGate.check
-  p11-->>-p5: return
-  p5->>+p13: build_default_validators
-  p13-->>-p5: return
-  p5->>+p13: Gate5SyntaxHarness.__init__
-  p13-->>-p5: return
-  p5->>+p13: Gate5SyntaxHarness.validate #91;loop x3#93;
-  p13-->>-p5: return
-  p5->>+p0: LintReport.from_diagnostics
-  p0-->>-p5: return
-  p5-->>-p5: return
-  p6->>+p6: run_propose_loop
-  p6->>+p7: GraphDigestGenerator.to_compact_markdown
-  p7-->>-p6: return
-  p6->>+p3: parse_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check #91;loop x2#93;
-  p12-->>-p6: return
-  p6->>+p14: TopologicalInvariantGate.check
-  p14-->>-p6: return
-  p6->>+p0: LintReport.from_diagnostics
-  p0-->>-p6: return
-  p6->>+p0: LintReport._validate_passed_invariant
-  p0-->>-p6: return
-  p6->>+p3: parse_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p12: collect_observed_symbols
-  p12-->>-p6: return
-  p6->>+p3: DiagramViewSpec._validate_unique_view_rules
-  p3-->>-p6: return
-  p6->>+p3: CurationSpecV1._validate_spec_uniqueness
-  p3-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p14: TopologicalInvariantGate.check
-  p14-->>-p6: return
-  p6->>+p11: CognitiveBudgetAndOrphanGate.check
-  p11-->>-p6: return
-  p6->>+p9: MermaidEmitter.__init__
-  p9-->>-p6: return
-  p6->>+p9: MermaidEmitter.emit
-  p9-->>-p6: return
-  p6->>+p13: Gate5SyntaxHarness.validate
-  p13-->>-p6: return
-  p6->>+p0: LintReport.from_diagnostics
-  p0-->>-p6: return
-  p6->>+p0: LintReport._validate_passed_invariant
-  p0-->>-p6: return
-  p6->>+p3: dump_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p3: parse_curation_spec_yaml
-  p3-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p15: StructuralTopologicalReducer.reduce
-  p15-->>-p6: return
-  p6->>+p12: GroundingAndBoundaryGate.check
-  p12-->>-p6: return
-  p6->>+p14: TopologicalInvariantGate.check
-  p14-->>-p6: return
-  p6->>+p11: CognitiveBudgetAndOrphanGate.check
-  p11-->>-p6: return
-  p6->>+p9: MermaidEmitter.__init__
-  p9-->>-p6: return
-  p6->>+p9: MermaidEmitter.emit
-  p9-->>-p6: return
-  p6->>+p13: Gate5SyntaxHarness.validate
-  p13-->>-p6: return
-  p6->>+p0: LintReport.from_diagnostics
-  p0-->>-p6: return
-  p6->>+p0: LintReport._validate_passed_invariant
-  p0-->>-p6: return
-  p6->>+p3: dump_curation_spec_yaml
-  p3-->>-p6: return
-  p6-->>-p6: return
+  participant p0 as "domain"
+  participant p1 as "concurrency"
+  participant p2 as "diagnostics"
+  participant p3 as "edit_trace"
+  participant p4 as "glob"
+  participant p5 as "ir"
+  participant p6 as "spec"
+  participant p7 as "style"
+  participant p8 as "pipeline"
+  participant p9 as "propose_loop"
+  participant p10 as "generator"
+  participant p11 as "emit_d2.emitter"
+  participant p12 as "emit_mermaid.emitter"
+  participant p13 as "emit_plantuml.emitter"
+  participant p14 as "lint_budget.gate"
+  participant p15 as "gates"
+  participant p16 as "validators"
+  participant p17 as "lint_topology.gate"
+  participant p18 as "reducer"
+  p8->>+p8: compile_and_lint_pipeline
+  p8->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p8: return
+  p8->>+p9: emit_view_source
+  p9-->>-p8: return
+  p8->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p8: return
+  p8->>+p9: emit_view_source
+  p9-->>-p8: return
+  p8->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p8: return
+  p8->>+p9: emit_view_source
+  p9-->>-p8: return
+  p8->>+p15: GroundingAndBoundaryGate.__init__
+  p15-->>-p8: return
+  p8->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p8: return
+  p8->>+p17: TopologicalInvariantGate.__init__
+  p17-->>-p8: return
+  p8->>+p17: TopologicalInvariantGate.check
+  p17-->>-p8: return
+  p8->>+p14: CognitiveBudgetAndOrphanGate.check
+  p14-->>-p8: return
+  p8->>+p16: build_default_validators
+  p16-->>-p8: return
+  p8->>+p16: Gate5SyntaxHarness.__init__
+  p16-->>-p8: return
+  p8->>+p16: Gate5SyntaxHarness.validate #91;loop x3#93;
+  p16-->>-p8: return
+  p8->>+p2: LintReport.from_diagnostics
+  p2-->>-p8: return
+  p8-->>-p8: return
+  p9->>+p9: run_propose_loop
+  p9->>+p10: GraphDigestGenerator.to_compact_markdown
+  p10-->>-p9: return
+  p9->>+p6: parse_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check #91;loop x2#93;
+  p15-->>-p9: return
+  p9->>+p17: TopologicalInvariantGate.check
+  p17-->>-p9: return
+  p9->>+p2: LintReport.from_diagnostics
+  p2-->>-p9: return
+  p9->>+p2: LintReport._validate_passed_invariant
+  p2-->>-p9: return
+  p9->>+p0: validate_non_blank
+  p0-->>-p9: return
+  p9->>+p3: EditGateReceipt.from_lint_report
+  p3-->>-p9: return
+  p9->>+p0: validate_non_blank #91;loop x2#93;
+  p0-->>-p9: return
+  p9->>+p3: AgentEditStep._validate_no_self_trigger
+  p3-->>-p9: return
+  p9->>+p6: parse_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: collect_observed_symbols
+  p15-->>-p9: return
+  p9->>+p6: DiagramViewSpec._validate_unique_view_rules
+  p6-->>-p9: return
+  p9->>+p6: CurationSpecV1._validate_spec_uniqueness
+  p6-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p17: TopologicalInvariantGate.check
+  p17-->>-p9: return
+  p9->>+p14: CognitiveBudgetAndOrphanGate.check
+  p14-->>-p9: return
+  p9->>+p12: MermaidEmitter.__init__
+  p12-->>-p9: return
+  p9->>+p12: MermaidEmitter.emit
+  p12-->>-p9: return
+  p9->>+p16: Gate5SyntaxHarness.validate
+  p16-->>-p9: return
+  p9->>+p2: LintReport.from_diagnostics
+  p2-->>-p9: return
+  p9->>+p2: LintReport._validate_passed_invariant
+  p2-->>-p9: return
+  p9->>+p6: dump_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p6: parse_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p18: StructuralTopologicalReducer.reduce
+  p18-->>-p9: return
+  p9->>+p15: GroundingAndBoundaryGate.check
+  p15-->>-p9: return
+  p9->>+p17: TopologicalInvariantGate.check
+  p17-->>-p9: return
+  p9->>+p14: CognitiveBudgetAndOrphanGate.check
+  p14-->>-p9: return
+  p9->>+p12: MermaidEmitter.__init__
+  p12-->>-p9: return
+  p9->>+p12: MermaidEmitter.emit
+  p12-->>-p9: return
+  p9->>+p16: Gate5SyntaxHarness.validate
+  p16-->>-p9: return
+  p9->>+p2: LintReport.from_diagnostics
+  p2-->>-p9: return
+  p9->>+p2: LintReport._validate_passed_invariant
+  p2-->>-p9: return
+  p9->>+p0: validate_non_blank #91;loop x2#93;
+  p0-->>-p9: return
+  p9->>+p3: EditGateReceipt.from_lint_report
+  p3-->>-p9: return
+  p9->>+p0: validate_non_blank #91;loop x3#93;
+  p0-->>-p9: return
+  p9->>+p3: AgentEditStep._validate_no_self_trigger
+  p3-->>-p9: return
+  p9->>+p6: dump_curation_spec_yaml
+  p6-->>-p9: return
+  p9->>+p15: collect_observed_symbols
+  p15-->>-p9: return
+  p9->>+p3: build_agent_edit_trace
+  p3-->>-p9: return
+  p9-->>-p9: return
 ```
 <!-- archigram:end l3_runtime_pipeline_mermaid -->
 
@@ -243,7 +266,19 @@ style.fill: transparent
 
 direction: right
 
+"archigram.domain": "domain" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.concurrency": "concurrency" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
 "archigram.domain.diagnostics": "diagnostics" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.edit_trace": "edit_trace" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
@@ -320,12 +355,12 @@ steps: {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_3: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.__init__ (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
+  }
+  step_3: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_topology.gate": "TopologicalInvariantGate.__init__ (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true
@@ -336,36 +371,34 @@ steps: {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_5: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_syntax.validators": "build_default_validators (x3)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_6: {
+  step_5: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.domain.diagnostics": "LintReport.from_diagnostics" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
+  }
+  step_6: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.digest.generator": "GraphDigestGenerator.to_compact_markdown" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_7: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "parse_curation_spec_yaml (x7)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_8: {
-    "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.check [loop x2] (x6)" {
+  step_7: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.check [loop x2] (x7)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_9: {
+  step_8: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_topology.gate": "TopologicalInvariantGate.check (x3)" {
       style.stroke: "#3b82f6"
       style.animated: true
@@ -375,7 +408,17 @@ steps: {
       style.animated: true
     }
   }
+  step_9: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank (x4)" {
+      style.stroke: "#3b82f6"
+      style.animated: true
+    }
+  }
   step_10: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report (x5)" {
+      style.stroke: "#3b82f6"
+      style.animated: true
+    }
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.reduce_structural.reducer": "StructuralTopologicalReducer.reduce (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true

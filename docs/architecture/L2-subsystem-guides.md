@@ -98,7 +98,7 @@ flowchart TD
       n2["glob"]
       n3["uml"]
       n11["domain.concurrency (SP-Poset & Overlap Clustering)"]
-      n12["domain.ir & domain.spec (Canonical IR & Spec)"]
+      n12["domain.ir, domain.spec & domain.edit_trace"]
     end
     subgraph n4["entrypoints"]
       n13["Driving Adapters (cli.pipeline & mcp.propose_loop)"]
@@ -129,14 +129,13 @@ flowchart TD
   style n9 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   n13 -.->|"imports"| n6
   n13 -.->|"imports"| n8
-  n3 -.->|"imports"| n11
-  n9 -.->|"imports"| n11
   n11 -.->|"imports"| n1
+  n12 -.->|"imports"| n11
   n3 -.->|"imports"| n12
+  n12 -.->|"imports"| n2
   n16 -->|"calls"| n12
   n7 -.->|"imports"| n12
   n9 -.->|"imports"| n12
-  n12 -.->|"imports"| n1
   n10 -.->|"imports"| n3
   n13 -.->|"imports"| n10
   n13 -->|"calls"| n14
@@ -145,10 +144,9 @@ flowchart TD
   n16 -->|"calls"| n17
   n9 -->|"calls"| n17
   n6 -.->|"imports"| n7
-  n7 -.->|"imports"| n2
   n8 -.->|"imports"| n9
-  linkStyle 0,1,2,3,4,5,7,8,9,10,11,17,18,19 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
-  linkStyle 6,12,13,14,15,16 stroke:#3b82f6,stroke-width:1.75px
+  linkStyle 0,1,2,3,4,5,7,8,9,10,16,17 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 6,11,12,13,14,15 stroke:#3b82f6,stroke-width:1.75px
 ```
 <!-- archigram:end l2b_reduction_engine_mermaid -->
 
@@ -208,22 +206,19 @@ flowchart TD
   style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  n10 -.->|"imports"| n6
-  n9 -.->|"imports"| n6
-  n8 -.->|"imports"| n6
   n7 -.->|"imports"| n1
   n9 -.->|"imports"| n7
   n8 -.->|"imports"| n7
   n10 -.->|"imports"| n7
-  n8 -.->|"imports"| n2
+  n7 -.->|"imports"| n6
+  n7 -.->|"imports"| n2
   n12 -.->|"imports"| n8
-  n9 -.->|"imports"| n2
   n12 -.->|"imports"| n9
   n12 -.->|"imports"| n10
   n12 -.->|"imports"| n11
   n5 -.->|"imports"| n12
   n11 -.->|"imports"| n13
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end l2c_five_gate_linter_mermaid -->
 
@@ -342,61 +337,55 @@ flowchart TD
   subgraph n0["archigram"]
     subgraph n1["entrypoints"]
       subgraph n2["cli"]
-        n3["curate_cli"]
-        n4["triage"]
-        n7["cli.app (Typer apply/lint/diff/propose)"]
-        n8["cli.diff_report (PR Regression Diff)"]
-        n9["cli.markdown_sync (--sync-md Inline Blocks)"]
-        n10["cli.pipeline (Zero-LLM Compile & Lint Orchestrator)"]
-        n11["cli.self_trace (Live Trace Snapshotter)"]
+        n5["cli.app (Typer apply/lint/diff/propose/curate/viewer)"]
+        n6["cli.diff_report (PR Regression Diff)"]
+        n7["cli.markdown_sync (--sync-md Inline Blocks)"]
+        n8["cli.pipeline (Zero-LLM Compile & Lint Orchestrator)"]
+        n9["cli.self_trace (Live Trace Snapshotter)"]
       end
-      subgraph n5["mcp"]
-        n17["mcp.propose_loop (Bounded 3-Turn Repair Loop)"]
-        n18["mcp.server (FastMCP Tools: digest, lint, preview)"]
+      subgraph n3["mcp"]
+        n15["mcp.propose_loop (Bounded 3-Turn Repair Loop)"]
+        n16["mcp.server (FastMCP Tools: digest, lint, preview)"]
       end
     end
-    subgraph n6["features"]
-      n12["features.digest (GraphDigestGenerator)"]
-      n13["Emitter Slices (Mermaid/D2/PUML/LikeC4)"]
-      n14["Ingestor Slices (DOT/SCIP/OTLP/Class/Python)"]
-      n15["5-Gate Linter Slices"]
-      n16["Reducer Slices (Structural & Trace)"]
+    subgraph n4["features"]
+      n10["features.digest (GraphDigestGenerator)"]
+      n11["Emitter Slices (Mermaid/D2/PUML/LikeC4)"]
+      n12["Ingestor Slices (DOT/SCIP/OTLP/Class/Python)"]
+      n13["5-Gate Linter Slices"]
+      n14["Reducer Slices (Structural & Trace)"]
     end
-    n19["Ports & Domain Core"]
+    n17["Ports & Domain Core"]
   end
   style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n2 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n5 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n6 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  n7 -.->|"imports"| n3
-  n7 -.->|"imports"| n4
-  n2 -.->|"imports"| n7
-  n7 -.->|"imports"| n0
-  n8 -.->|"imports"| n10
-  n7 -.->|"imports"| n8
-  n7 -.->|"imports"| n9
-  n4 -.->|"imports"| n10
-  n11 -.->|"imports"| n10
-  n17 -->|"calls"| n12
-  n17 -.->|"imports"| n12
-  n17 -.->|"imports"| n13
-  n17 -->|"calls"| n13
-  n10 -.->|"imports"| n14
-  n17 -->|"calls"| n15
-  n17 -.->|"imports"| n15
+  style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n2 -.->|"imports"| n5
+  n5 -.->|"imports"| n0
+  n6 -.->|"imports"| n8
+  n5 -.->|"imports"| n6
+  n5 -.->|"imports"| n7
+  n9 -.->|"imports"| n8
+  n15 -->|"calls"| n10
+  n15 -.->|"imports"| n10
+  n15 -.->|"imports"| n11
+  n15 -->|"calls"| n11
+  n8 -.->|"imports"| n12
+  n15 -->|"calls"| n13
+  n15 -.->|"imports"| n13
+  n8 -.->|"imports"| n15
+  n16 -.->|"imports"| n15
+  n3 -.->|"imports"| n16
   n10 -.->|"imports"| n17
-  n18 -.->|"imports"| n17
-  n5 -.->|"imports"| n18
-  n12 -.->|"imports"| n19
-  n15 -.->|"imports"| n19
-  n9 -.->|"imports"| n19
-  n13 -.->|"imports"| n19
-  n3 -.->|"imports"| n19
-  n16 -.->|"imports"| n19
-  n17 -->|"calls"| n16
-  n17 -.->|"imports"| n16
-  linkStyle 0,1,2,3,4,5,6,7,8,10,11,13,15,16,17,18,19,20,21,22,23,24,26 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
-  linkStyle 9,12,14,25 stroke:#3b82f6,stroke-width:1.75px
+  n13 -.->|"imports"| n17
+  n7 -.->|"imports"| n17
+  n11 -.->|"imports"| n17
+  n14 -.->|"imports"| n17
+  n15 -->|"calls"| n14
+  n15 -.->|"imports"| n14
+  linkStyle 0,1,2,3,4,5,7,8,10,12,13,14,15,16,17,18,19,20,22 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 6,9,11,21 stroke:#3b82f6,stroke-width:1.75px
 ```
 <!-- archigram:end l2d_cli_and_mcp_adapters_mermaid -->

@@ -9,7 +9,19 @@ style.fill: transparent
 
 direction: right
 
+"archigram.domain": "domain" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.concurrency": "concurrency" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
 "archigram.domain.diagnostics": "diagnostics" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.edit_trace": "edit_trace" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
@@ -86,12 +98,12 @@ steps: {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_3: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.__init__ (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
+  }
+  step_3: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_topology.gate": "TopologicalInvariantGate.__init__ (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true
@@ -102,36 +114,34 @@ steps: {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_5: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.features.lint_syntax.validators": "build_default_validators (x3)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_6: {
+  step_5: {
     "archigram.entrypoints.cli.pipeline" -> "archigram.domain.diagnostics": "LintReport.from_diagnostics" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
+  }
+  step_6: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.digest.generator": "GraphDigestGenerator.to_compact_markdown" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
-  }
-  step_7: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "parse_curation_spec_yaml (x7)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_8: {
-    "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.check [loop x2] (x6)" {
+  step_7: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "GroundingAndBoundaryGate.check [loop x2] (x7)" {
       style.stroke: "#3b82f6"
       style.animated: true
     }
   }
-  step_9: {
+  step_8: {
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_topology.gate": "TopologicalInvariantGate.check (x3)" {
       style.stroke: "#3b82f6"
       style.animated: true
@@ -141,7 +151,17 @@ steps: {
       style.animated: true
     }
   }
+  step_9: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank (x4)" {
+      style.stroke: "#3b82f6"
+      style.animated: true
+    }
+  }
   step_10: {
+    "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report (x5)" {
+      style.stroke: "#3b82f6"
+      style.animated: true
+    }
     "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.reduce_structural.reducer": "StructuralTopologicalReducer.reduce (x2)" {
       style.stroke: "#3b82f6"
       style.animated: true

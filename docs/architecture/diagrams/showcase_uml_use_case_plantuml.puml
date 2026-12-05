@@ -28,7 +28,7 @@ rectangle "System Subject Boundary" as sys_boundary {
   usecase "archigram" as u_2_archigram_983b03
   usecase "features" as u_6_archigram_featur_e6f01e
   usecase "Compile Views, Diff & Sync Markdown" as u_7_uc_compile_sync_659047
-  usecase "Curate Specs & Render 3-Stage Triage" as u_8_uc_curate_triage_e2d844
+  usecase "Curate Specs, Edit-Trace & 3-Stage Triage" as u_8_uc_curate_triage_e2d844
   usecase "Validate Canonical IR, Spec & Port Contracts" as u_9_uc_domain_contra_aeea6c
   usecase "Emit Dual-Mode UML & Architecture Views" as u_10_uc_emit_targets_a564a8
   usecase "Ingest Factual AST / SCIP / OTLP IR" as u_11_uc_ingest_ir_5b7061
@@ -63,6 +63,7 @@ u_12_uc_propose_repai_524d26 ..>[#3b82f6] u_10_uc_emit_targets_a564a8 : <<includ
 u_7_uc_compile_sync_659047 ..>[#3b82f6] u_11_uc_ingest_ir_5b7061 : <<include>>
 u_12_uc_propose_repai_524d26 ..>[#3b82f6] u_14_uc_verify_gates_a83ee9 : <<include>>
 u_12_uc_propose_repai_524d26 ..>[#3b82f6] u_14_uc_verify_gates_a83ee9 : <<include>>
+u_1_actor_mcp_agent_5a7a76 -->[#3b82f6] u_12_uc_propose_repai_524d26 : invokes
 u_7_uc_compile_sync_659047 ..>[#3b82f6] u_12_uc_propose_repai_524d26 : <<include>>
 u_1_actor_mcp_agent_5a7a76 -->[#3b82f6] u_12_uc_propose_repai_524d26 : invokes
 u_1_actor_mcp_agent_5a7a76 -->[#3b82f6] u_12_uc_propose_repai_524d26 : invokes

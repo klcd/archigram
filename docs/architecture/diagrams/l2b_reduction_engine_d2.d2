@@ -26,10 +26,10 @@ archigram: "archigram" {
       style.stroke: "#64748b"
       tooltip: "Derived via l2b_d2_concurrency (2 backing nodes: archigram.domain.concurrency, archigram.domain.concurrency.PosetCotreeNode)"
     }
-    domain_ir_and_spec: "domain.ir & domain.spec (Canonical IR & Spec)" {
+    domain_ir_and_spec: "domain.ir, domain.spec & domain.edit_trace" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l2b_d2_domain_ir_spec (3 backing nodes: archigram.domain.ir, archigram.domain.spec, archigram.domain.spec.TraceCompactionConfig)"
+      tooltip: "Derived via l2b_d2_domain_ir_spec (4 backing nodes: archigram.domain.edit_trace, archigram.domain.ir, archigram.domain.spec, archigram.domain.spec.TraceCompactionConfig)"
     }
   }
   "archigram.entrypoints": "entrypoints" {
@@ -38,7 +38,7 @@ archigram: "archigram" {
     driving_entrypoints: "Driving Adapters (cli.pipeline & mcp.propose_loop)" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l2b_d2_callers (5 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.pipeline, archigram.entrypoints.cli.pipeline.compile_and_lint_pipeline, archigram.entrypoints.mcp, archigram.entrypoints.mcp.propose_loop)"
+      tooltip: "Derived via l2b_d2_callers (6 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.edit_trace_viewer, archigram.entrypoints.cli.pipeline, archigram.entrypoints.cli.pipeline.compile_and_lint_pipeline, archigram.entrypoints.mcp, ...)"
     }
   }
   "archigram.features": "features" {
@@ -88,10 +88,6 @@ archigram: "archigram" {
   }
 }
 
-archigram."archigram.domain"."archigram.domain.uml" -> archigram."archigram.domain".domain_concurrency_poset: "imports" {
-  style.stroke: "#64748b"
-  style.stroke-dash: 5
-}
 archigram."archigram.domain"."archigram.domain.uml" -> archigram."archigram.domain".domain_ir_and_spec: "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -100,19 +96,11 @@ archigram."archigram.features"."archigram.features.reduce_structural" -> archigr
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
-archigram."archigram.features"."archigram.features.reduce_structural"."archigram.features.reduce_structural.reducer" -> archigram."archigram.domain"."archigram.domain.glob": "imports" {
-  style.stroke: "#64748b"
-  style.stroke-dash: 5
-}
 archigram."archigram.features"."archigram.features.reduce_structural"."archigram.features.reduce_structural.reducer" -> archigram."archigram.domain".domain_ir_and_spec: "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
 archigram."archigram.features"."archigram.features.reduce_trace" -> archigram."archigram.features"."archigram.features.reduce_trace"."archigram.features.reduce_trace.compactor": "imports" {
-  style.stroke: "#64748b"
-  style.stroke-dash: 5
-}
-archigram."archigram.features"."archigram.features.reduce_trace"."archigram.features.reduce_trace.compactor" -> archigram."archigram.domain".domain_concurrency_poset: "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
@@ -132,7 +120,11 @@ archigram."archigram.domain".domain_concurrency_poset -> archigram."archigram.do
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
-archigram."archigram.domain".domain_ir_and_spec -> archigram."archigram.domain": "imports" {
+archigram."archigram.domain".domain_ir_and_spec -> archigram."archigram.domain"."archigram.domain.glob": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain".domain_ir_and_spec -> archigram."archigram.domain".domain_concurrency_poset: "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }

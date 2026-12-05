@@ -100,7 +100,10 @@ specification {
 }
 
 model {
+  archigram_domain = module 'domain'
+  archigram_domain_concurrency = module 'concurrency'
   archigram_domain_diagnostics = module 'diagnostics'
+  archigram_domain_edit_trace = module 'edit_trace'
   archigram_domain_glob = module 'glob'
   archigram_domain_ir = module 'ir'
   archigram_domain_spec = module 'spec'
@@ -145,6 +148,10 @@ views {
     archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_topology_gate 'TopologicalInvariantGate.check'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport.from_diagnostics'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport._validate_passed_invariant'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'EditGateReceipt.from_lint_report'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank [loop x2]'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'AgentEditStep._validate_no_self_trigger'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_spec 'parse_curation_spec_yaml'
     archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_grounding_gates 'collect_observed_symbols'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_spec 'DiagramViewSpec._validate_unique_view_rules'
@@ -171,6 +178,12 @@ views {
     archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_syntax_validators 'Gate5SyntaxHarness.validate'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport.from_diagnostics'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_diagnostics 'LintReport._validate_passed_invariant'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank [loop x2]'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'EditGateReceipt.from_lint_report'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain 'validate_non_blank [loop x3]'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'AgentEditStep._validate_no_self_trigger'
     archigram_entrypoints_mcp_propose_loop -> archigram_domain_spec 'dump_curation_spec_yaml'
+    archigram_entrypoints_mcp_propose_loop -> archigram_features_lint_grounding_gates 'collect_observed_symbols'
+    archigram_entrypoints_mcp_propose_loop -> archigram_domain_edit_trace 'build_agent_edit_trace'
   }
 }
