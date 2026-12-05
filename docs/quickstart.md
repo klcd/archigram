@@ -200,20 +200,73 @@ It does **not** mean the system has no other dependencies, that the declared pat
 3. `archigram apply src/mypkg --spec docs/diagram-views.yaml --out-dir docs/diagrams`, commit the spec and `.mmd`, and add the CI job from section 3.
 4. To compare two snapshots in a PR: `archigram diff --base base.ir.json --head head.ir.json --spec docs/diagram-views.yaml`.
 
-## 7. Optional: local MCP server (stdio)
+## 7. Isolated MCP workflow (stdio) & CI guardrails
 
-For an editor or agent on the same machine, ArchiGram ships a Model Context Protocol server over **stdio**: no hosted service, no network listener, no credentials. It exposes three deterministic tools:
-
-| Tool | Input | Returns |
-| --- | --- | --- |
-| `get_ir_digest` | `ir_json`, `max_tokens` | Compact Markdown digest of a Canonical IR |
-| `validate_curation_spec` | `ir_json`, `spec_yaml` | JSON `LintReport` (same diagnostics as the CLI) |
-| `preview_curated_views` | `ir_json`, `spec_yaml` | JSON per-view counts, lint report, and rendered diagram text |
-
-There is no `archigram-mcp` console script yet; start the server through its entrypoint function and register that command in your MCP client:
+For an editor or coding agent on the same machine, ArchiGram ships a Model Context Protocol server over **stdio**: no hosted service, no network listener, no credentials. Start it in the default **isolated** mode (`--isolated`) pinned to an allowlisted `--source-root` and optional default `--spec`:
 
 ```bash
-uv run --frozen python -c "from archigram.entrypoints.mcp import run_mcp_stdio_server; run_mcp_stdio_server()"
+uv run --frozen archigram mcp --source-root . --spec docs/diagram-views.yaml
 ```
 
-The tools take Canonical IR as JSON text (not a source path). The CLI is the CI interface; MCP is the interactive one, and both run the same five gates.
+Add `--include-edit-trace` if you want the agent or harness to inspect `get_session_edit_trace` (the session resource `archigram://session/{session_id}/edit-trace` is always registered). Pass `--no-isolated` only for stateless harnesses that supply pre-extracted `ir_json` and inline `spec_yaml` strings directly.
+
+Example MCP client JSON configuration (`.mcp.json` / `mcpServers`):
+
+```json
+{
+  "mcpServers": {
+    "archigram": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--frozen",
+        "archigram",
+        "mcp",
+        "--source-root",
+        ".",
+        "--spec",
+        "docs/diagram-views.yaml",
+        "--include-edit-trace"
+      ]
+    }
+  }
+}
+```
+
+### MCP-only agent permission model
+
+Run curation agents with **MCP-only permissions**: disable shell execution tools and raw file-write/edit tools so the LLM cannot run arbitrary commands, hand-edit `.dot`/`.mmd`/`.svg` artifacts, or rewrite `invariants` in `*-views.yaml`.
+
+| Mode | Tool | Role |
+| --- | --- | --- |
+| `--isolated` (default) | `inspect_source_digest` | Extract Canonical IR server-side from an allowlisted source path and return bounded `<4,000`-token `SourceDigestResponse` JSON |
+| `--isolated` (default) | `mutate_curation_spec` | Execute `apply_curation_rule_op` for one closed-world rule/scope op, enforcing invariant immutability and Gates 1–5 before persistence |
+| `--include-edit-trace` | `get_session_edit_trace` | Export recorded SP-Poset `AgentEditTraceIR` JSON (rejected + repaired turns and causal links) |
+| `--no-isolated` | `get_ir_digest`, `validate_curation_spec`, `preview_curated_views` | Stateless tools operating on caller-supplied `ir_json` and `spec_yaml` strings |
+
+Prefer direct source/AST (Python directory or `.py`), SCIP (`.scip`), or OTLP trace (`.json`) extraction through `inspect_source_digest` and `archigram apply` instead of committed `.dot` topology sources. Path traversal (`..`), escaping symlinks, and non-YAML targets on `mutate_curation_spec` are rejected by the allowlist.
+
+### Closed-world mutations & Gate 1–5 persistence guard
+
+`mutate_curation_spec` (backed by `apply_curation_rule_op`) accepts only closed-world Pydantic payloads (`extra="forbid"`) for these `op` values: `prune_leaves`, `bypass_vertices` (`bypass_intermediate`), `collapse_partition` (`collapse_subgraphs`), `delete_rule`, `set_scope`, `set_trace_compaction`, and `set_simplify`. Any attempt to alter `global_abstractions`, add/remove/reorder views, or include invariant fields (`invariants`, `protected_nodes`, `preserve_reachability`, `require_reachability`, `preserve_partial_order`, `forbid_new_cycles`, `node_budget`, `edge_budget_max`, `overflow_strategy`) is rejected with `FORBIDDEN_INVARIANT_MUTATION`.
+
+Use `dry_run=True` to preview rendered views and inspect Gate 1–5 diagnostics, then call `dry_run=False` with `source_path` to persist. When `source_path` is provided, failed gates (`passed=False`) never overwrite the spec on disk (`persisted=False`).
+
+### Guardrails and CI contract enforcement
+
+Once an isolated agent updates `docs/diagram-views.yaml` (or a human authors it), enforce human-owned contracts and generated diagrams deterministically in hooks and CI:
+
+```bash
+# 1. Human-owned invariant lock: create once, then fail CI on any weakening (override only with --allow-weaken)
+uv run --frozen archigram invariants lock docs/diagram-views.yaml --out docs/diagram-views.invariants.lock.json
+uv run --frozen archigram invariants check docs/diagram-views.yaml --lock docs/diagram-views.invariants.lock.json
+
+# 2. Block direct .dot / compiled-diagram / SVG tampering in staged commits or PR diffs
+uv run --frozen archigram guardrails check-paths --base origin/main --head HEAD --allow-contract-edit
+uv run --frozen archigram guardrails check-svg-hashes docs/diagrams
+
+# 3. Verify Gates 1-5 and byte-for-byte diagram parity (exits 1 on lint failure or drift)
+uv run --frozen archigram apply src/mypkg --spec docs/diagram-views.yaml --out-dir docs/diagrams --check
+```
+
+Add `--sync-md docs/` to `archigram apply ... --check` when Markdown files contain `<!-- archigram:start <view_id> -->` blocks. The CLI is the deterministic CI enforcement plane; MCP is the bounded interactive control plane, and both execute the same five gates.
