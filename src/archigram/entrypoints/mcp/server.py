@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import importlib
+import json
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal, cast
 
+import yaml
 from mcp.server.mcpserver import MCPServer as FastMCP
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
 from archigram.domain.diagnostics import (
     DiagnosticSeverity,
@@ -16,11 +21,28 @@ from archigram.domain.diagnostics import (
 from archigram.domain.edit_trace import (
     AgentEditStep,
     AgentEditTraceIR,
+    EditFootprint,
+    EditGateReceipt,
+    EditOperation,
     build_agent_edit_trace,
     dump_edit_trace_json,
 )
-from archigram.domain.spec import CurationSpecV1, parse_curation_spec_yaml
+from archigram.domain.spec import (
+    BypassVerticesRule,
+    CollapsePartitionRule,
+    CurationSpecV1,
+    DiagramViewSpec,
+    NonBlankStr,
+    PruneLeavesRule,
+    SimplifyConfig,
+    TraceCompactionConfig,
+    ViewRule,
+    ViewScope,
+    dump_curation_spec_yaml,
+    parse_curation_spec_yaml,
+)
 from archigram.entrypoints.mcp.propose_loop import (
+    CompiledViewPreview,
     CuratedViewsPreviewReport,
     EditFailureIndex,
     diff_specs_to_edit_steps,
@@ -29,16 +51,33 @@ from archigram.entrypoints.mcp.propose_loop import (
     parse_canonical_ir_json,
     record_schema_error_step,
 )
-from archigram.features.digest import GraphDigestGenerator
+from archigram.features.digest import GraphDigestGenerator, StructuralDigest, TraceDigest
 from archigram.features.lint_grounding import collect_observed_symbols
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
     from archigram.domain.ir import CanonicalIR
 
 _DIGEST_GENERATOR = GraphDigestGenerator()
 _CHARS_PER_TOKEN = 3
 _MIN_TOKEN_BUDGET = 64
 _MAX_TOKEN_BUDGET = 4_000
+_SPEC_ALLOWED_SUFFIXES: frozenset[str] = frozenset({".yaml", ".yml"})
+_FORBIDDEN_INVARIANT_FIELDS: frozenset[str] = frozenset(
+    {
+        "invariants",
+        "protected_nodes",
+        "preserve_reachability",
+        "require_reachability",
+        "preserve_partial_order",
+        "forbid_new_cycles",
+        "node_budget",
+        "edge_budget_max",
+        "overflow_strategy",
+    }
+)
+_VIEW_SCOPE_ADAPTER: TypeAdapter[ViewScope] = TypeAdapter(ViewScope)
 
 
 @dataclass(slots=True)
@@ -69,6 +108,43 @@ class McpSessionTraceRecorder:
         """Capture observed symbols from an inspected CanonicalIR payload."""
         state = self._state_for(session_id)
         state.observed_symbols.update(collect_observed_symbols(ir))
+
+    def seed_prior_spec(self, spec: CurationSpecV1, session_id: str = "default") -> None:
+        """Initialize baseline spec for diffing if no prior spec was recorded yet."""
+        state = self._state_for(session_id)
+        if state.prior_spec is None:
+            state.prior_spec = spec
+
+    def record_rejected_step(
+        self,
+        view_id: str,
+        report: LintReport,
+        *,
+        session_id: str = "default",
+        summary: str = "",
+    ) -> None:
+        """Record a rejected mutation step preserving view_id and failed gate receipt."""
+        state = self._state_for(session_id)
+        state.turn += 1
+        idx = state.step_counter[0]
+        state.step_counter[0] += 1
+        trig = (
+            state.failure_index.match_trigger(view_id, None)
+            if state.failure_index is not None
+            else None
+        )
+        step = AgentEditStep(
+            step_id=f"t{state.turn}_s{idx}_{view_id}_rejected",
+            turn=state.turn,
+            view_id=view_id,
+            operation=EditOperation.REPAIR_OVERRIDE,
+            footprint=EditFootprint(invariants_touched=("curation_mutation",)),
+            gate_report=EditGateReceipt.from_lint_report(report, accepted=False),
+            triggered_by_step_id=trig,
+            summary=summary or f"Turn {state.turn} rejected curation mutation on '{view_id}'",
+        )
+        state.steps.append(step)
+        state.failure_index = EditFailureIndex.from_steps([step])
 
     def record_evaluation(
         self,
@@ -242,16 +318,671 @@ def get_session_edit_trace(
     return active_recorder.dump_trace_json(session_id)
 
 
-def create_mcp_server(
-    name: str = "archigram",
-    *,
-    include_edit_trace_tool: bool = False,
-    recorder: McpSessionTraceRecorder | None = None,
-) -> FastMCP:
-    """Construct the deterministic ArchiGram MCP server exposing digest, lint, and preview tools."""
-    active_recorder = recorder if recorder is not None else McpSessionTraceRecorder()
-    server = FastMCP(name)
+class PruneLeavesParams(BaseModel):
+    """Closed-world parameters for the `prune_leaves` MCP mutation op."""
 
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: NonBlankStr
+    node_id_globs: tuple[NonBlankStr, ...] = Field(min_length=1)
+    direction: Literal["sink", "root", "both"] = "sink"
+
+
+class BypassVerticesParams(BaseModel):
+    """Closed-world parameters for `bypass_vertices` / `bypass_intermediate` MCP ops."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: NonBlankStr
+    node_id_globs: tuple[NonBlankStr, ...] = Field(min_length=1)
+    preserve_edge_relations: tuple[NonBlankStr, ...] = Field(default_factory=tuple)
+    preserve_concurrency_kind: bool = True
+    max_fanout_product: int = Field(default=25, ge=1)
+
+
+class CollapsePartitionParams(BaseModel):
+    """Closed-world parameters for `collapse_partition` / `collapse_subgraphs` MCP ops."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: NonBlankStr
+    target_node_id: NonBlankStr
+    label: NonBlankStr
+    summary: str = ""
+    member_globs: tuple[NonBlankStr, ...] = Field(min_length=1)
+    exclude_ids: tuple[NonBlankStr, ...] = Field(default_factory=tuple)
+
+
+class DeleteRuleParams(BaseModel):
+    """Closed-world parameters for deleting a single view rule by ID."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    id: NonBlankStr
+
+
+class SourceDigestResponse(BaseModel):
+    """Bounded JSON response returned by `inspect_source_digest`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    passed: Literal[True] = True
+    source_path: str
+    ir_mode: str
+    digest: StructuralDigest | TraceDigest
+    digest_markdown: str
+    truncated: bool = False
+
+
+class SourceDigestErrorResponse(BaseModel):
+    """Structured diagnostic error returned by `inspect_source_digest` on rejection."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    passed: Literal[False] = False
+    error_code: str
+    message: str
+    repair_hint: str
+
+
+class CurationMutationRequest(BaseModel):
+    """Closed-world mutation request payload for `apply_curation_rule_op`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    spec_path: str
+    view_id: NonBlankStr
+    op: NonBlankStr
+    params_json: str
+    source_path: str | None = None
+    dry_run: bool = True
+
+
+class CurationMutationReport(BaseModel):
+    """Structured JSON outcome returned by `mutate_curation_spec`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    passed: bool
+    persisted: bool
+    dry_run: bool
+    spec_path: str
+    view_id: str
+    op: str
+    lint_report: LintReport
+    views: tuple[CompiledViewPreview, ...] = Field(default_factory=tuple)
+
+
+@dataclass(frozen=True, slots=True)
+class IsolatedMcpConfig:
+    """Server-side allowlist, recorder, and IR loader settings for isolated MCP mode."""
+
+    allowed_roots: tuple[Path, ...] | None = None
+    default_spec_path: Path | None = None
+    recorder: McpSessionTraceRecorder | None = None
+    session_id: str = "default"
+    ir_loader: Callable[[Path], CanonicalIR] | None = None
+
+
+def normalize_allowed_roots(
+    allowed_roots: Sequence[Path | str] | None = None,
+) -> tuple[Path, ...]:
+    """Resolve and validate non-empty allowlisted directory roots (defaults to CWD)."""
+    if allowed_roots is None:
+        return (Path.cwd().resolve(),)
+    if not allowed_roots:
+        msg = "At least one allowlisted root directory is required."
+        raise ValueError(msg)
+    resolved_roots: list[Path] = []
+    for root in allowed_roots:
+        resolved = Path(root).resolve()
+        if not resolved.exists() or not resolved.is_dir():
+            msg = f"Allowlisted root must be an existing directory: {root}"
+            raise ValueError(msg)
+        resolved_roots.append(resolved)
+    return tuple(resolved_roots)
+
+
+def resolve_allowlisted_path(
+    candidate: str | Path,
+    allowed_roots: Sequence[Path | str] | None = None,
+    *,
+    must_exist: bool = True,
+    allowed_suffixes: Sequence[str] | None = None,
+) -> Path:
+    """Resolve `candidate` strictly inside `allowed_roots`, rejecting traversal & symlink escape."""
+    raw_str = str(candidate)
+    if not raw_str.strip() or "\x00" in raw_str:
+        msg = "Path must be a non-empty string without null bytes."
+        raise ValueError(msg)
+
+    raw_path = Path(raw_str)
+    if ".." in raw_path.parts:
+        msg = f"Path traversal ('..') is forbidden outside allowlist: {raw_str!r}"
+        raise ValueError(msg)
+
+    roots = normalize_allowed_roots(allowed_roots)
+    target = raw_path if raw_path.is_absolute() else roots[0] / raw_path
+    resolved = target.resolve(strict=False)
+    if not any(resolved.is_relative_to(root) for root in roots):
+        msg = f"Path escapes allowlisted root(s): {raw_str!r}"
+        raise ValueError(msg)
+
+    if allowed_suffixes is not None:
+        suffix_set = {s.lower() for s in allowed_suffixes}
+        if raw_path.suffix.lower() not in suffix_set or resolved.suffix.lower() not in suffix_set:
+            msg = (
+                f"Disallowed file extension {resolved.suffix!r} for {raw_str!r}; "
+                f"allowed extensions: {sorted(suffix_set)}"
+            )
+            raise ValueError(msg)
+
+    if must_exist and not resolved.exists():
+        msg = f"Allowlisted path does not exist: {raw_str!r}"
+        raise FileNotFoundError(msg)
+    return resolved
+
+
+def _display_relative_path(resolved: Path, roots: tuple[Path, ...]) -> str:
+    for root in roots:
+        if resolved.is_relative_to(root):
+            rel = resolved.relative_to(root).as_posix()
+            return rel or "."
+    return resolved.name
+
+
+def _default_ir_loader(source_path: Path) -> CanonicalIR:
+    pipeline_mod = importlib.import_module("archigram.entrypoints.cli.pipeline")
+    loader = cast("Callable[[Path], CanonicalIR]", pipeline_mod.load_canonical_ir)
+    return loader(source_path)
+
+
+def _slice_structural_digest(digest: StructuralDigest, limit: int) -> StructuralDigest:
+    return digest.model_copy(
+        update={
+            "containment_summary": digest.containment_summary[:limit],
+            "top_hubs": digest.top_hubs[:limit],
+            "communities": digest.communities[:limit],
+            "community_couplings": digest.community_couplings[:limit],
+            "candidate_leaf_sinks": digest.candidate_leaf_sinks[:limit],
+            "candidate_wrappers": digest.candidate_wrappers[:limit],
+        }
+    )
+
+
+def _slice_trace_digest(digest: TraceDigest, limit: int) -> TraceDigest:
+    return digest.model_copy(
+        update={
+            "participants": digest.participants[:limit],
+            "concurrent_fanout_hotspots": digest.concurrent_fanout_hotspots[:limit],
+            "repeating_loop_hotspots": digest.repeating_loop_hotspots[:limit],
+            "recursive_call_hotspots": digest.recursive_call_hotspots[:limit],
+        }
+    )
+
+
+def _slice_digest(
+    digest: StructuralDigest | TraceDigest,
+    limit: int,
+) -> StructuralDigest | TraceDigest:
+    if isinstance(digest, StructuralDigest):
+        return _slice_structural_digest(digest, limit)
+    return _slice_trace_digest(digest, limit)
+
+
+def _fit_digest_response_to_budget(
+    display_path: str,
+    ir_mode: str,
+    raw_digest: StructuralDigest | TraceDigest,
+    clamped_tokens: int,
+) -> str:
+    max_chars = min(12_000, clamped_tokens * _CHARS_PER_TOKEN)
+    max_items = max(3, min(25, clamped_tokens // 180))
+    bounded = _slice_digest(raw_digest, max_items)
+    md = _clamp_digest_to_tokens(
+        _DIGEST_GENERATOR.to_compact_markdown(bounded, max_items_per_section=max_items),
+        clamped_tokens,
+    )
+    initial = SourceDigestResponse(
+        source_path=display_path,
+        ir_mode=ir_mode,
+        digest=bounded,
+        digest_markdown=md,
+        truncated=False,
+    ).model_dump_json(indent=2)
+    if len(initial) <= max_chars:
+        return initial
+
+    for cap in (5, 2, 0):
+        sliced = _slice_digest(raw_digest, cap)
+        md_cap = (
+            ""
+            if cap == 0
+            else _clamp_digest_to_tokens(
+                _DIGEST_GENERATOR.to_compact_markdown(sliced, max_items_per_section=cap),
+                max(_MIN_TOKEN_BUDGET, clamped_tokens // 2),
+            )
+        )
+        candidate = SourceDigestResponse(
+            source_path=display_path,
+            ir_mode=ir_mode,
+            digest=sliced,
+            digest_markdown=md_cap,
+            truncated=True,
+        )
+        for indent_val in (2, None):
+            rendered = candidate.model_dump_json(indent=indent_val)
+            if len(rendered) <= max_chars:
+                return rendered
+
+    return SourceDigestResponse(
+        source_path=display_path,
+        ir_mode=ir_mode,
+        digest=_slice_digest(raw_digest, 0),
+        digest_markdown="",
+        truncated=True,
+    ).model_dump_json()
+
+
+def _inspect_source_digest_with_config(
+    source_path: str,
+    max_tokens: int,
+    config: IsolatedMcpConfig,
+    session_id: str,
+) -> str:
+    recorder = config.recorder if config.recorder is not None else _DEFAULT_SESSION_RECORDER
+    loader = config.ir_loader if config.ir_loader is not None else _default_ir_loader
+    try:
+        roots = normalize_allowed_roots(config.allowed_roots)
+        resolved = resolve_allowlisted_path(source_path, roots, must_exist=True)
+        ir = loader(resolved)
+    except FileNotFoundError as exc:
+        return SourceDigestErrorResponse(
+            error_code="SOURCE_NOT_FOUND",
+            message=str(exc),
+            repair_hint="Provide an existing source file or directory inside the allowlisted root.",
+        ).model_dump_json(indent=2)
+    except (ValueError, OSError, SyntaxError, ValidationError) as exc:
+        return SourceDigestErrorResponse(
+            error_code="SOURCE_EXTRACTION_REJECTED",
+            message=str(exc),
+            repair_hint=(
+                "Pass a valid source path strictly inside the allowlisted root "
+                "(no '..' traversal or escaping symlinks)."
+            ),
+        ).model_dump_json(indent=2)
+
+    recorder.record_digest(ir, session_id=session_id)
+    clamped_tokens = max(_MIN_TOKEN_BUDGET, min(max_tokens, _MAX_TOKEN_BUDGET))
+    raw_digest = _DIGEST_GENERATOR.digest(ir)
+    display_path = _display_relative_path(resolved, roots)
+    return _fit_digest_response_to_budget(display_path, ir.ir_mode, raw_digest, clamped_tokens)
+
+
+def inspect_source_digest(
+    source_path: str,
+    max_tokens: int = 3800,
+    *,
+    allowed_roots: Sequence[Path | str] | None = None,
+    recorder: McpSessionTraceRecorder | None = None,
+    session_id: str = "default",
+    ir_loader: Callable[[Path], CanonicalIR] | None = None,
+) -> str:
+    """Resolve `source_path` in `allowed_roots`, extract CanonicalIR, and return bounded JSON."""
+    roots = tuple(Path(r) for r in allowed_roots) if allowed_roots is not None else None
+    config = IsolatedMcpConfig(
+        allowed_roots=roots,
+        recorder=recorder,
+        session_id=session_id,
+        ir_loader=ir_loader,
+    )
+    return _inspect_source_digest_with_config(source_path, max_tokens, config, session_id)
+
+
+def _upsert_view_rule(view: DiagramViewSpec, rule: ViewRule) -> DiagramViewSpec:
+    updated_rules: list[ViewRule] = []
+    replaced = False
+    for existing in view.rules:
+        if existing.id == rule.id:
+            updated_rules.append(rule)
+            replaced = True
+        else:
+            updated_rules.append(existing)
+    if not replaced:
+        updated_rules.append(rule)
+    return view.model_copy(update={"rules": tuple(updated_rules)})
+
+
+def _op_prune_leaves(view: DiagramViewSpec, payload: dict[str, object]) -> DiagramViewSpec:
+    params = PruneLeavesParams.model_validate(payload)
+    rule = PruneLeavesRule(
+        id=params.id,
+        node_id_globs=params.node_id_globs,
+        direction=params.direction,
+    )
+    return _upsert_view_rule(view, rule)
+
+
+def _op_bypass_vertices(view: DiagramViewSpec, payload: dict[str, object]) -> DiagramViewSpec:
+    params = BypassVerticesParams.model_validate(payload)
+    rule = BypassVerticesRule(
+        id=params.id,
+        node_id_globs=params.node_id_globs,
+        preserve_edge_relations=params.preserve_edge_relations,
+        preserve_concurrency_kind=params.preserve_concurrency_kind,
+        max_fanout_product=params.max_fanout_product,
+    )
+    return _upsert_view_rule(view, rule)
+
+
+def _op_collapse_partition(view: DiagramViewSpec, payload: dict[str, object]) -> DiagramViewSpec:
+    params = CollapsePartitionParams.model_validate(payload)
+    rule = CollapsePartitionRule(
+        id=params.id,
+        target_node_id=params.target_node_id,
+        label=params.label,
+        summary=params.summary,
+        member_globs=params.member_globs,
+        exclude_ids=params.exclude_ids,
+    )
+    return _upsert_view_rule(view, rule)
+
+
+def _op_delete_rule(view: DiagramViewSpec, payload: dict[str, object]) -> DiagramViewSpec:
+    params = DeleteRuleParams.model_validate(payload)
+    remaining = tuple(r for r in view.rules if r.id != params.id)
+    if len(remaining) == len(view.rules):
+        msg = f"Rule '{params.id}' not found in view '{view.id}'."
+        raise ValueError(msg)
+    return view.model_copy(update={"rules": remaining})
+
+
+def _op_set_scope(view: DiagramViewSpec, payload: dict[str, object]) -> DiagramViewSpec:
+    scope = _VIEW_SCOPE_ADAPTER.validate_python(payload)
+    return view.model_copy(update={"scope": scope})
+
+
+def _op_set_trace_compaction(view: DiagramViewSpec, payload: dict[str, object]) -> DiagramViewSpec:
+    cfg = TraceCompactionConfig.model_validate(payload)
+    return view.model_copy(update={"trace_compaction": cfg})
+
+
+def _op_set_simplify(view: DiagramViewSpec, payload: dict[str, object]) -> DiagramViewSpec:
+    cfg = SimplifyConfig.model_validate(payload)
+    return view.model_copy(update={"simplify": cfg})
+
+
+_MUTATION_HANDLERS: dict[str, Callable[[DiagramViewSpec, dict[str, object]], DiagramViewSpec]] = {
+    "prune_leaves": _op_prune_leaves,
+    "bypass_vertices": _op_bypass_vertices,
+    "bypass_intermediate": _op_bypass_vertices,
+    "collapse_partition": _op_collapse_partition,
+    "collapse_subgraphs": _op_collapse_partition,
+    "delete_rule": _op_delete_rule,
+    "set_scope": _op_set_scope,
+    "set_trace_compaction": _op_set_trace_compaction,
+    "set_simplify": _op_set_simplify,
+}
+
+
+def _parse_params_dict(params_json: str) -> dict[str, object]:
+    loaded: object = json.loads(params_json)
+    if not isinstance(loaded, dict):
+        msg = "params_json must decode to a JSON object."
+        raise ValueError(msg)
+    return {str(k): v for k, v in loaded.items()}
+
+
+def _verify_invariants_unchanged(
+    original_spec: CurationSpecV1,
+    updated_spec: CurationSpecV1,
+) -> None:
+    if original_spec.global_abstractions != updated_spec.global_abstractions:
+        msg = "MCP mutation cannot alter global_abstractions."
+        raise ValueError(msg)
+    if [v.id for v in original_spec.views] != [v.id for v in updated_spec.views]:
+        msg = "MCP mutation cannot add, remove, or reorder views."
+        raise ValueError(msg)
+    for orig_view, next_view in zip(original_spec.views, updated_spec.views, strict=True):
+        if orig_view.invariants != next_view.invariants:
+            msg = f"MCP mutation cannot modify view.invariants on '{orig_view.id}'."
+            raise ValueError(msg)
+
+
+def _mutation_error_report(
+    request: CurationMutationRequest,
+    *,
+    code: str,
+    message: str,
+    repair_hint: str,
+    recorder: McpSessionTraceRecorder,
+    session_id: str,
+) -> CurationMutationReport:
+    diag = LintDiagnostic(
+        gate=GateId.GATE_1_GROUNDING,
+        severity=DiagnosticSeverity.ERROR,
+        code=code,
+        view_id=request.view_id,
+        offending_symbols=(request.view_id,),
+        message=message,
+        repair_hint=repair_hint,
+    )
+    report = LintReport.from_diagnostics((diag,))
+    recorder.record_rejected_step(
+        request.view_id,
+        report,
+        session_id=session_id,
+        summary=f"Rejected {request.op} on '{request.view_id}': {code}",
+    )
+    return CurationMutationReport(
+        passed=False,
+        persisted=False,
+        dry_run=request.dry_run,
+        spec_path=request.spec_path,
+        view_id=request.view_id,
+        op=request.op,
+        lint_report=report,
+        views=(),
+    )
+
+
+def _mutate_spec_object(
+    original_spec: CurationSpecV1,
+    request: CurationMutationRequest,
+) -> CurationSpecV1:
+    handler = _MUTATION_HANDLERS.get(request.op)
+    if handler is None:
+        allowed = ", ".join(sorted(_MUTATION_HANDLERS))
+        msg = f"Unsupported or forbidden mutation op {request.op!r}; allowed ops: {allowed}."
+        raise ValueError(msg)
+
+    payload = _parse_params_dict(request.params_json)
+    forbidden_keys = sorted(_FORBIDDEN_INVARIANT_FIELDS.intersection(payload))
+    if forbidden_keys:
+        msg = (
+            f"Forbidden invariant field(s) {forbidden_keys} in params_json: "
+            "MCP tools cannot mutate view invariants."
+        )
+        raise ValueError(msg)
+
+    target_view = next((v for v in original_spec.views if v.id == request.view_id), None)
+    if target_view is None:
+        msg = f"View '{request.view_id}' not found in spec."
+        raise ValueError(msg)
+
+    updated_view = handler(target_view, payload)
+    new_views = tuple(updated_view if v.id == request.view_id else v for v in original_spec.views)
+    candidate = original_spec.model_copy(update={"views": new_views})
+    validated = CurationSpecV1.model_validate(candidate.model_dump(mode="python"))
+    _verify_invariants_unchanged(original_spec, validated)
+    return validated
+
+
+def _persist_if_allowed(
+    resolved_spec: Path,
+    updated_spec: CurationSpecV1,
+    *,
+    dry_run: bool,
+    gates_passed: bool,
+) -> bool:
+    if dry_run or not gates_passed:
+        return False
+    resolved_spec.write_text(dump_curation_spec_yaml(updated_spec), encoding="utf-8")
+    return True
+
+
+def _finalize_mutation_with_source(
+    request: CurationMutationRequest,
+    source_path: str,
+    resolved_spec: Path,
+    updated_spec: CurationSpecV1,
+    roots: tuple[Path, ...],
+    cfg: IsolatedMcpConfig,
+) -> CurationMutationReport:
+    recorder = cfg.recorder if cfg.recorder is not None else _DEFAULT_SESSION_RECORDER
+    loader = cfg.ir_loader if cfg.ir_loader is not None else _default_ir_loader
+    try:
+        resolved_source = resolve_allowlisted_path(source_path, roots, must_exist=True)
+        observed_ir = loader(resolved_source)
+    except (FileNotFoundError, ValueError, OSError, SyntaxError, ValidationError) as exc:
+        return _mutation_error_report(
+            request,
+            code="SOURCE_EXTRACTION_REJECTED",
+            message=str(exc),
+            repair_hint="Provide an existing, valid source path strictly inside allowlisted root.",
+            recorder=recorder,
+            session_id=cfg.session_id,
+        )
+
+    preview_report = evaluate_curation_spec(observed_ir, updated_spec)
+    dumped_yaml = dump_curation_spec_yaml(updated_spec)
+    recorder.record_evaluation(
+        observed_ir,
+        updated_spec,
+        preview_report.lint_report,
+        session_id=cfg.session_id,
+        raw_yaml_len=len(dumped_yaml),
+    )
+    persisted = _persist_if_allowed(
+        resolved_spec,
+        updated_spec,
+        dry_run=request.dry_run,
+        gates_passed=preview_report.passed,
+    )
+    return CurationMutationReport(
+        passed=preview_report.passed,
+        persisted=persisted,
+        dry_run=request.dry_run,
+        spec_path=_display_relative_path(resolved_spec, roots),
+        view_id=request.view_id,
+        op=request.op,
+        lint_report=preview_report.lint_report,
+        views=preview_report.views,
+    )
+
+
+def apply_curation_rule_op(
+    request: CurationMutationRequest,
+    *,
+    config: IsolatedMcpConfig | None = None,
+) -> CurationMutationReport:
+    """Apply a closed-world view rule/scope mutation with invariant lock and Gate 1-5 checks."""
+    cfg = config if config is not None else IsolatedMcpConfig()
+    recorder = cfg.recorder if cfg.recorder is not None else _DEFAULT_SESSION_RECORDER
+    raw_spec = request.spec_path.strip() or (
+        str(cfg.default_spec_path) if cfg.default_spec_path is not None else ""
+    )
+
+    try:
+        roots = normalize_allowed_roots(cfg.allowed_roots)
+        resolved_spec = resolve_allowlisted_path(
+            raw_spec,
+            roots,
+            must_exist=True,
+            allowed_suffixes=sorted(_SPEC_ALLOWED_SUFFIXES),
+        )
+        original_spec = parse_curation_spec_yaml(resolved_spec.read_text(encoding="utf-8"))
+        updated_spec = _mutate_spec_object(original_spec, request)
+    except (
+        FileNotFoundError,
+        ValueError,
+        OSError,
+        json.JSONDecodeError,
+        yaml.YAMLError,
+        ValidationError,
+    ) as exc:
+        err_msg = str(exc)
+        err_code = (
+            "FORBIDDEN_INVARIANT_MUTATION"
+            if "invariant" in err_msg.lower()
+            else "CURATION_MUTATION_REJECTED"
+        )
+        return _mutation_error_report(
+            request,
+            code=err_code,
+            message=err_msg,
+            repair_hint=(
+                "Provide a valid allowlisted .yaml spec path, existing view_id, closed-world "
+                "op, and schema-valid params_json without extra or invariant fields."
+            ),
+            recorder=recorder,
+            session_id=cfg.session_id,
+        )
+
+    recorder.seed_prior_spec(original_spec, session_id=cfg.session_id)
+    if request.source_path is not None:
+        return _finalize_mutation_with_source(
+            request, request.source_path, resolved_spec, updated_spec, roots, cfg
+        )
+
+    report = LintReport(passed=True)
+    dumped_yaml = dump_curation_spec_yaml(updated_spec)
+    recorder.record_evaluation(
+        None,
+        updated_spec,
+        report,
+        session_id=cfg.session_id,
+        raw_yaml_len=len(dumped_yaml),
+    )
+    persisted = _persist_if_allowed(
+        resolved_spec,
+        updated_spec,
+        dry_run=request.dry_run,
+        gates_passed=True,
+    )
+    return CurationMutationReport(
+        passed=True,
+        persisted=persisted,
+        dry_run=request.dry_run,
+        spec_path=_display_relative_path(resolved_spec, roots),
+        view_id=request.view_id,
+        op=request.op,
+        lint_report=report,
+        views=(),
+    )
+
+
+def mutate_curation_spec(
+    spec_path: str,
+    view_id: str,
+    op: str,
+    params_json: str,
+    source_path: str | None = None,
+    dry_run: bool = True,
+) -> str:
+    """Apply a closed-world view rule/scope mutation and return JSON CurationMutationReport."""
+    request = CurationMutationRequest(
+        spec_path=spec_path,
+        view_id=view_id,
+        op=op,
+        params_json=params_json,
+        source_path=source_path,
+        dry_run=dry_run,
+    )
+    return apply_curation_rule_op(request).model_dump_json(indent=2)
+
+
+def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceRecorder) -> None:
     def _tool_get_ir_digest(
         ir_json: str, max_tokens: int = 3800, session_id: str = "default"
     ) -> str:
@@ -272,9 +1003,6 @@ def create_mcp_server(
         return _evaluate_for_mcp(
             ir_json, spec_yaml, active_recorder, session_id=session_id
         ).model_dump_json(indent=2)
-
-    def _tool_get_session_edit_trace(session_id: str = "default") -> str:
-        return active_recorder.dump_trace_json(session_id)
 
     server.add_tool(
         _tool_get_ir_digest,
@@ -303,6 +1031,81 @@ def create_mcp_server(
             ".mmd / .d2 / .puml / .c4 / .dot diagram text."
         ),
     )
+
+
+def _register_isolated_tools(
+    server: FastMCP,
+    config: IsolatedMcpConfig,
+) -> None:
+    def _tool_inspect_source_digest(
+        source_path: str, max_tokens: int = 3800, session_id: str = "default"
+    ) -> str:
+        return _inspect_source_digest_with_config(source_path, max_tokens, config, session_id)
+
+    def _tool_mutate_curation_spec(
+        spec_path: str,
+        view_id: str,
+        op: str,
+        params_json: str,
+        source_path: str | None = None,
+        dry_run: bool = True,
+    ) -> str:
+        try:
+            request = CurationMutationRequest(
+                spec_path=spec_path,
+                view_id=view_id,
+                op=op,
+                params_json=params_json,
+                source_path=source_path,
+                dry_run=dry_run,
+            )
+        except ValidationError as exc:
+            recorder = config.recorder if config.recorder is not None else _DEFAULT_SESSION_RECORDER
+            return _mutation_error_report(
+                CurationMutationRequest.model_construct(
+                    spec_path=spec_path,
+                    view_id=view_id or "__unknown__",
+                    op=op or "__unknown__",
+                    params_json=params_json,
+                    source_path=source_path,
+                    dry_run=dry_run,
+                ),
+                code="INVALID_MUTATION_REQUEST",
+                message=str(exc),
+                repair_hint="Provide non-blank view_id and op with valid JSON params_json.",
+                recorder=recorder,
+                session_id=config.session_id,
+            ).model_dump_json(indent=2)
+        return apply_curation_rule_op(request, config=config).model_dump_json(indent=2)
+
+    server.add_tool(
+        _tool_inspect_source_digest,
+        name="inspect_source_digest",
+        description=(
+            "Extract CanonicalIR deterministically server-side from an allowlisted source path "
+            "and return bounded GraphDigestGenerator JSON (no raw .dot reads)."
+        ),
+    )
+    server.add_tool(
+        _tool_mutate_curation_spec,
+        name="mutate_curation_spec",
+        description=(
+            "Apply a closed-world view rule/scope/compaction mutation to an allowlisted "
+            "*-views.yaml spec without modifying view invariants, enforcing Gates 1-5 "
+            "before persisting when source_path is provided."
+        ),
+    )
+
+
+def _register_trace_tool_and_resource(
+    server: FastMCP,
+    active_recorder: McpSessionTraceRecorder,
+    *,
+    include_edit_trace_tool: bool,
+) -> None:
+    def _tool_get_session_edit_trace(session_id: str = "default") -> str:
+        return active_recorder.dump_trace_json(session_id)
+
     if include_edit_trace_tool:
         server.add_tool(
             _tool_get_session_edit_trace,
@@ -322,10 +1125,90 @@ def create_mcp_server(
     def _resource_session_edit_trace(session_id: str = "default") -> str:
         return active_recorder.dump_trace_json(session_id)
 
+
+def create_mcp_server(
+    name: str = "archigram",
+    *,
+    include_edit_trace_tool: bool = False,
+    include_isolated_tools: bool = False,
+    recorder: McpSessionTraceRecorder | None = None,
+    isolated_config: IsolatedMcpConfig | None = None,
+) -> FastMCP:
+    """Construct the deterministic ArchiGram MCP server exposing digest, lint, and preview tools."""
+    active_recorder = recorder if recorder is not None else McpSessionTraceRecorder()
+    server = FastMCP(name)
+    _register_legacy_tools(server, active_recorder)
+    if include_isolated_tools:
+        effective_cfg = (
+            IsolatedMcpConfig(
+                allowed_roots=isolated_config.allowed_roots,
+                default_spec_path=isolated_config.default_spec_path,
+                recorder=isolated_config.recorder or active_recorder,
+                session_id=isolated_config.session_id,
+                ir_loader=isolated_config.ir_loader,
+            )
+            if isolated_config is not None
+            else IsolatedMcpConfig(recorder=active_recorder)
+        )
+        _register_isolated_tools(server, effective_cfg)
+    _register_trace_tool_and_resource(
+        server, active_recorder, include_edit_trace_tool=include_edit_trace_tool
+    )
     return server
 
 
-def run_mcp_stdio_server() -> None:
+def create_isolated_mcp_server(
+    name: str = "archigram",
+    *,
+    allowed_roots: Sequence[Path | str] | None = None,
+    default_spec_path: Path | str | None = None,
+    include_edit_trace_tool: bool = True,
+    recorder: McpSessionTraceRecorder | None = None,
+    ir_loader: Callable[[Path], CanonicalIR] | None = None,
+) -> FastMCP:
+    """Construct an isolated ArchiGram MCP server exposing ONLY server-side IR & rule tools."""
+    active_recorder = recorder if recorder is not None else McpSessionTraceRecorder()
+    roots = normalize_allowed_roots(allowed_roots)
+    spec_default = (
+        resolve_allowlisted_path(
+            default_spec_path,
+            roots,
+            must_exist=True,
+            allowed_suffixes=sorted(_SPEC_ALLOWED_SUFFIXES),
+        )
+        if default_spec_path is not None
+        else None
+    )
+    config = IsolatedMcpConfig(
+        allowed_roots=roots,
+        default_spec_path=spec_default,
+        recorder=active_recorder,
+        ir_loader=ir_loader,
+    )
+    server = FastMCP(name)
+    _register_isolated_tools(server, config)
+    _register_trace_tool_and_resource(
+        server, active_recorder, include_edit_trace_tool=include_edit_trace_tool
+    )
+    return server
+
+
+def run_mcp_stdio_server(
+    *,
+    isolated: bool = True,
+    include_edit_trace_tool: bool = True,
+    allowed_roots: Sequence[Path | str] | None = None,
+    default_spec_path: Path | str | None = None,
+    ir_loader: Callable[[Path], CanonicalIR] | None = None,
+) -> None:
     """Run the ArchiGram MCP server over stdio."""
-    server = create_mcp_server(include_edit_trace_tool=True)
+    if isolated:
+        server = create_isolated_mcp_server(
+            allowed_roots=allowed_roots,
+            default_spec_path=default_spec_path,
+            include_edit_trace_tool=include_edit_trace_tool,
+            ir_loader=ir_loader,
+        )
+    else:
+        server = create_mcp_server(include_edit_trace_tool=include_edit_trace_tool)
     server.run(transport="stdio")
