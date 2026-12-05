@@ -252,7 +252,14 @@ def test_curate_cli_mutations_roundtrip_deterministically(
             invariants=ViewInvariants(),
         )
         upsert_view(spec_file, view)
-        set_view_budget(spec_file, "v_struct", min_nodes, min_nodes + extra_nodes, 50)
+        set_view_budget(
+            spec_file,
+            "v_struct",
+            min_nodes,
+            min_nodes + extra_nodes,
+            50,
+            allow_weaken=True,
+        )
         set_view_scope(
             spec_file,
             "v_struct",

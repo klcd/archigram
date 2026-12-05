@@ -596,6 +596,7 @@ def test_curate_cli_records_multistep_sp_poset_edit_trace(
             min_nodes + extra_nodes + 1,
             50,
             edit_trace_out=trace_path,
+            allow_weaken=True,
         )
 
         trace = parse_edit_trace_json(trace_path.read_text(encoding="utf-8"))

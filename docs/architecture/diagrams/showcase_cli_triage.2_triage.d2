@@ -789,6 +789,8 @@ archigram: "archigram" {
           "+summary": "str"
           "+accepted": "bool"
           "+error_message": "str | None"
+          "+error_code": "str"
+          "+error_gate": "GateId"
         }
         "archigram.entrypoints.cli.curate_cli.budget_cmd": "budget_cmd" {
           style.fill: transparent
@@ -987,6 +989,121 @@ archigram: "archigram" {
           style.stroke: "#64748b"
         }
         "archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html": "write_edit_trace_html" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
+      "archigram.entrypoints.cli.invariant_lock": "invariant_lock" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.entrypoints.cli.invariant_lock.InvariantCheckReport": "InvariantCheckReport" {
+          shape: class
+          "+passed": "bool"
+          "+checked_view_count": "int"
+          "+baseline_digest": "str | None"
+          "+candidate_digest": "str | None"
+          "+violations": "tuple[InvariantViolation, ...]"
+          "-_validate_passed_flag()": "InvariantCheckReport"
+        }
+        "archigram.entrypoints.cli.invariant_lock.InvariantLockEntry": "InvariantLockEntry" {
+          shape: class
+          "+view_id": "SafeViewId"
+          "+invariants": "ViewInvariants"
+          "+invariants_sha256": "Annotated[str, Field(pattern=_SHA256_HEX_RE)]"
+          "-_verify_entry_digest()": "InvariantLockEntry"
+          "+classmethod from_view_invariants(view_id: str, invariants: ViewInvariants)": "InvariantLockEntry"
+        }
+        "archigram.entrypoints.cli.invariant_lock.InvariantLockFile": "InvariantLockFile" {
+          shape: class
+          "+schema_version": "Literal['1.0']"
+          "+views": "tuple[InvariantLockEntry, ...]"
+          "+contract_sha256": "Annotated[str, Field(pattern=_SHA256_HEX_RE)]"
+          "-_verify_contract_integrity()": "InvariantLockFile"
+          "+views_by_id()": "dict[str, InvariantLockEntry]"
+          "+get_view_invariants(view_id: str)": "ViewInvariants | None"
+        }
+        "archigram.entrypoints.cli.invariant_lock.InvariantViolation": "InvariantViolation" {
+          shape: class
+          "+kind": "InvariantViolationKind"
+          "+view_id": "NonBlankStr"
+          "+field": "NonBlankStr"
+          "+message": "NonBlankStr"
+          "+baseline_value": "str | None"
+          "+candidate_value": "str | None"
+        }
+        "archigram.entrypoints.cli.invariant_lock.InvariantViolationKind": "InvariantViolationKind" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.InvariantWeakeningError": "InvariantWeakeningError" {
+          shape: class
+          "+__init__(report: InvariantCheckReport)": "None"
+        }
+        "archigram.entrypoints.cli.invariant_lock.build_invariant_lock": "build_invariant_lock" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.check_cmd": "check_cmd" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened": "check_invariants_not_weakened" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.check_spec_against_baseline_spec": "check_spec_against_baseline_spec" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile": "check_spec_against_lockfile" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.compare_view_invariants": "compare_view_invariants" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.compute_contract_digest": "compute_contract_digest" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.compute_view_invariants_digest": "compute_view_invariants_digest" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_json": "dump_invariant_lock_json" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_yaml": "dump_invariant_lock_yaml" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.format_invariant_check_report": "format_invariant_check_report" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.load_invariant_lock": "load_invariant_lock" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.lock_cmd": "lock_cmd" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.main": "main" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json": "parse_invariant_lock_json" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml": "parse_invariant_lock_yaml" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.invariant_lock.write_invariant_lock": "write_invariant_lock" {
           style.fill: transparent
           style.stroke: "#64748b"
         }
@@ -3226,6 +3343,17 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli"."archigram.entrypoints.cli.curate_cli._CurateStepSpec" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.GateId": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli"."archigram.entrypoints.cli.curate_cli._CurateStepSpec" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint": "composes" {
   style.stroke: "#14b8a6"
   source-arrowhead: {
@@ -3482,6 +3610,126 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock" -> archigram."archigram.domain"."archigram.domain.spec": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.main": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry" -> archigram."archigram.domain"."archigram.domain.spec"."archigram.domain.spec.ViewInvariants": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_view_invariants_digest": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolationKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.format_invariant_check_report": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compare_view_invariants": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_baseline_spec" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.lock_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_json": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_yaml": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -6273,6 +6521,73 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html".style.stroke: "#ef4444"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html".style.stroke-dash: 5
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolationKind".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolationKind".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolationKind".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantWeakeningError".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantWeakeningError".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_cmd".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_cmd".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_cmd".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_baseline_spec".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_baseline_spec".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_baseline_spec".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compare_view_invariants".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compare_view_invariants".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compare_view_invariants".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_view_invariants_digest".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_view_invariants_digest".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_view_invariants_digest".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_json".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_json".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_json".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_yaml".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_yaml".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_yaml".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.format_invariant_check_report".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.format_invariant_check_report".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.format_invariant_check_report".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.lock_cmd".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.lock_cmd".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.lock_cmd".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.main".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.main".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.main".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock".tooltip: "[REMOVE]"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync".style.stroke: "#ef4444"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync".style.stroke-dash: 5
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync".tooltip: "[REMOVE]"
@@ -7205,6 +7520,10 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli" -> archigram."archigram.domain"."archigram.domain.edit_trace")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli"."archigram.entrypoints.cli.curate_cli._CurateStepSpec" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.GateId")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli"."archigram.entrypoints.cli.curate_cli._CurateStepSpec" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.GateId")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli"."archigram.entrypoints.cli.curate_cli._CurateStepSpec" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli"."archigram.entrypoints.cli.curate_cli._CurateStepSpec" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditFootprint")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli"."archigram.entrypoints.cli.curate_cli._CurateStepSpec" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.EditOperation")[0].style.stroke: "#ef4444"
@@ -7315,6 +7634,60 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html" -> archigram."archigram.domain"."archigram.domain.edit_trace"."archigram.domain.edit_trace.format_edit_group_summary")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.write_edit_trace_html" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.edit_trace_viewer"."archigram.entrypoints.cli.edit_trace_viewer.render_edit_trace_html")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.main")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.main")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry" -> archigram."archigram.domain"."archigram.domain.spec"."archigram.domain.spec.ViewInvariants")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry" -> archigram."archigram.domain"."archigram.domain.spec"."archigram.domain.spec.ViewInvariants")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_view_invariants_digest")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_view_invariants_digest")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolationKind")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolationKind")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockEntry")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compute_contract_digest")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.format_invariant_check_report")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.format_invariant_check_report")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantCheckReport")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantViolation")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compare_view_invariants")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.compare_view_invariants")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_baseline_spec" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_baseline_spec" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_invariants_not_weakened")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.check_spec_against_lockfile" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.load_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.lock_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.lock_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_json" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.parse_invariant_lock_yaml" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.InvariantLockFile")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.build_invariant_lock")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_json")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_json")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_yaml")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.write_invariant_lock" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.invariant_lock"."archigram.entrypoints.cli.invariant_lock.dump_invariant_lock_yaml")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync" -> archigram."archigram.domain"."archigram.domain.spec")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync"."archigram.entrypoints.cli.markdown_sync._MarkdownRenderState" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync"."archigram.entrypoints.cli.markdown_sync.format_fenced_diagram_block")[0].style.stroke: "#ef4444"
