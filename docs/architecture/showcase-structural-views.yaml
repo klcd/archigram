@@ -1012,6 +1012,7 @@ views:
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
     exclude_ids: []
@@ -1142,6 +1143,7 @@ views:
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
     exclude_ids: []
@@ -1272,6 +1274,7 @@ views:
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
     exclude_ids: []

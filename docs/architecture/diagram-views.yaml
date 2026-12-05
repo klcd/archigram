@@ -1857,6 +1857,8 @@ views:
     - archigram.entrypoints.cli.app.*
     - archigram.entrypoints.cli.curate_cli
     - archigram.entrypoints.cli.curate_cli.*
+    - archigram.entrypoints.cli.invariant_lock
+    - archigram.entrypoints.cli.invariant_lock.*
     - archigram.entrypoints.cli.triage
     - archigram.entrypoints.cli.triage.*
     - archigram.entrypoints.cli.edit_trace_viewer
