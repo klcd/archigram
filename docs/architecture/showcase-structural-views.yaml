@@ -124,6 +124,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -254,6 +255,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -371,6 +373,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -488,6 +491,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -605,6 +609,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -722,6 +727,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -839,6 +845,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -956,6 +963,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -1000,11 +1008,12 @@ views:
   - op: collapse_partition
     id: showcase_uml_use_case_mermaid_uc_curate
     target_node_id: uc_curate_triage
-    label: Curate Specs & Render 3-Stage Triage
+    label: Curate Specs, Edit-Trace & 3-Stage Triage
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
     - archigram.entrypoints.cli.triage*
+    - archigram.entrypoints.cli.edit_trace_viewer*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_mermaid_uc_compile
@@ -1084,6 +1093,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -1128,11 +1138,12 @@ views:
   - op: collapse_partition
     id: showcase_uml_use_case_d2_uc_curate
     target_node_id: uc_curate_triage
-    label: Curate Specs & Render 3-Stage Triage
+    label: Curate Specs, Edit-Trace & 3-Stage Triage
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
     - archigram.entrypoints.cli.triage*
+    - archigram.entrypoints.cli.edit_trace_viewer*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_d2_uc_compile
@@ -1212,6 +1223,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:
@@ -1256,11 +1268,12 @@ views:
   - op: collapse_partition
     id: showcase_uml_use_case_plantuml_uc_curate
     target_node_id: uc_curate_triage
-    label: Curate Specs & Render 3-Stage Triage
+    label: Curate Specs, Edit-Trace & 3-Stage Triage
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
     - archigram.entrypoints.cli.triage*
+    - archigram.entrypoints.cli.edit_trace_viewer*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_plantuml_uc_compile
@@ -1340,6 +1353,7 @@ views:
   invariants:
     protected_nodes: []
     preserve_reachability: []
+    require_reachability: []
     preserve_partial_order: true
     forbid_new_cycles: true
     node_budget:

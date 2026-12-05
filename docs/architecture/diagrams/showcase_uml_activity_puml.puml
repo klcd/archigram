@@ -37,6 +37,6 @@ start
 :diagnostics: LintReport.from_diagnostics;
 :propose_loop: run_propose_loop;
 :generator: GraphDigestGenerator.to_compact_mark;
-:+32 compacted actions;
+:+42 compacted actions;
 stop
 @enduml

@@ -9,7 +9,19 @@ style.fill: transparent
 
 shape: sequence_diagram
 
+"archigram.domain": "domain" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.concurrency": "concurrency" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
 "archigram.domain.diagnostics": "diagnostics" {
+  style.fill: transparent
+  style.stroke: "#64748b"
+}
+"archigram.domain.edit_trace": "edit_trace" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
@@ -166,6 +178,22 @@ shape: sequence_diagram
   style.stroke: "#3b82f6"
   style.animated: true
 }
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank [loop x2]" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "AgentEditStep._validate_no_self_trigger" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "parse_curation_spec_yaml" {
   style.stroke: "#3b82f6"
   style.animated: true
@@ -270,7 +298,31 @@ shape: sequence_diagram
   style.stroke: "#3b82f6"
   style.animated: true
 }
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank [loop x2]" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "EditGateReceipt.from_lint_report" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "validate_non_blank [loop x3]" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "AgentEditStep._validate_no_self_trigger" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "dump_curation_spec_yaml" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "collect_observed_symbols" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "build_agent_edit_trace" {
   style.stroke: "#3b82f6"
   style.animated: true
 }

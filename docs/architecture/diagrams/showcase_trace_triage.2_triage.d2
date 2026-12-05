@@ -32,7 +32,20 @@ triage_legend: "Triage Disposition Legend" {
     style.stroke-dash: 5
   }
 }
+"archigram.domain": "[KEEP] domain" {
+  style.fill: transparent
+  style.stroke: "#10b981"
+}
+"archigram.domain.concurrency": "[REMOVE] concurrency" {
+  style.fill: transparent
+  style.stroke: "#ef4444"
+  style.stroke-dash: 5
+}
 "archigram.domain.diagnostics": "[KEEP] diagnostics" {
+  style.fill: transparent
+  style.stroke: "#10b981"
+}
+"archigram.domain.edit_trace": "[KEEP] edit_trace" {
   style.fill: transparent
   style.stroke: "#10b981"
 }
@@ -101,6 +114,26 @@ triage_legend: "Triage Disposition Legend" {
   style.fill: transparent
   style.stroke: "#10b981"
 }
+"archigram.domain.concurrency" -> "archigram.domain": "[REMOVE 4 spans]" {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 5
+}
+"archigram.domain.edit_trace" -> "archigram.domain": "[REMOVE 28 spans]" {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 5
+}
+"archigram.domain.edit_trace" -> "archigram.domain.concurrency": "[REMOVE 3 spans]" {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 5
+}
+"archigram.domain.edit_trace" -> "archigram.domain.diagnostics": "[REMOVE 12 spans]" {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 5
+}
+"archigram.domain.edit_trace" -> "archigram.domain.glob": "[REMOVE 5 spans]" {
+  style.stroke: "#ef4444"
+  style.stroke-dash: 5
+}
 "archigram.entrypoints.cli.pipeline" -> "archigram.domain.diagnostics": "[KEEP 1 spans]" {
   style.stroke: "#10b981"
 }
@@ -126,7 +159,14 @@ triage_legend: "Triage Disposition Legend" {
 "archigram.entrypoints.cli.pipeline" -> "archigram.features.reduce_structural.reducer": "[KEEP 3 spans]" {
   style.stroke: "#10b981"
 }
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain": "[FOLD 8 -> 4 spans]" {
+  style.stroke: "#8b5cf6"
+  style.stroke-dash: 5
+}
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.diagnostics": "[KEEP 6 spans]" {
+  style.stroke: "#10b981"
+}
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.edit_trace": "[KEEP 5 spans]" {
   style.stroke: "#10b981"
 }
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.domain.spec": "[KEEP 7 spans]" {
@@ -153,7 +193,7 @@ triage_legend: "Triage Disposition Legend" {
 "archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_budget.gate": "[KEEP 2 spans]" {
   style.stroke: "#10b981"
 }
-"archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "[FOLD 7 -> 6 spans]" {
+"archigram.entrypoints.mcp.propose_loop" -> "archigram.features.lint_grounding.gates": "[FOLD 8 -> 7 spans]" {
   style.stroke: "#8b5cf6"
   style.stroke-dash: 5
 }
