@@ -50,8 +50,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -158,8 +158,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/entrypoints/cli/pipeline.py",
         "line_span": [
-          457,
-          516
+          461,
+          532
         ],
         "rule_id": null,
         "backing_ids": []
@@ -176,8 +176,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/entrypoints/mcp/propose_loop.py",
         "line_span": [
-          320,
-          344
+          333,
+          357
         ],
         "rule_id": null,
         "backing_ids": []
@@ -266,8 +266,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/features/lint_budget/gate.py",
         "line_span": [
-          472,
-          485
+          681,
+          696
         ],
         "rule_id": null,
         "backing_ids": []
@@ -370,8 +370,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/entrypoints/cli/pipeline.py",
         "line_span": [
-          457,
-          516
+          461,
+          532
         ],
         "rule_id": null,
         "backing_ids": []
@@ -1300,8 +1300,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/entrypoints/mcp/propose_loop.py",
         "line_span": [
-          320,
-          344
+          333,
+          357
         ],
         "rule_id": null,
         "backing_ids": []
@@ -2470,8 +2470,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/entrypoints/mcp/propose_loop.py",
         "line_span": [
-          320,
-          344
+          333,
+          357
         ],
         "rule_id": null,
         "backing_ids": []
@@ -3610,8 +3610,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/entrypoints/mcp/propose_loop.py",
         "line_span": [
-          320,
-          344
+          333,
+          357
         ],
         "rule_id": null,
         "backing_ids": []
@@ -4510,8 +4510,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -5650,8 +5650,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -5680,8 +5680,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/features/lint_budget/gate.py",
         "line_span": [
-          472,
-          485
+          681,
+          696
         ],
         "rule_id": null,
         "backing_ids": []
@@ -5710,8 +5710,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -5890,8 +5890,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -5920,8 +5920,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/entrypoints/mcp/propose_loop.py",
         "line_span": [
-          1691,
-          1738
+          2084,
+          2176
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6040,8 +6040,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6070,8 +6070,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6100,8 +6100,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6130,8 +6130,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6160,8 +6160,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6190,8 +6190,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6250,8 +6250,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6280,8 +6280,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6310,8 +6310,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6340,8 +6340,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6370,8 +6370,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          14,
-          18
+          21,
+          25
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6400,8 +6400,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6460,8 +6460,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6490,8 +6490,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6520,8 +6520,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          65,
-          74
+          407,
+          416
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6610,8 +6610,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6640,8 +6640,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6670,8 +6670,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6700,8 +6700,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6730,8 +6730,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -6760,8 +6760,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          65,
-          74
+          407,
+          416
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7030,8 +7030,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7330,8 +7330,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7390,8 +7390,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7420,8 +7420,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/features/lint_budget/gate.py",
         "line_span": [
-          472,
-          485
+          681,
+          696
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7450,8 +7450,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7810,8 +7810,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7840,8 +7840,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          65,
-          74
+          407,
+          416
         ],
         "rule_id": null,
         "backing_ids": []
@@ -7960,8 +7960,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8260,8 +8260,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8320,8 +8320,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8350,8 +8350,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/features/lint_budget/gate.py",
         "line_span": [
-          472,
-          485
+          681,
+          696
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8380,8 +8380,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8740,8 +8740,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          76,
-          81
+          418,
+          434
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8770,8 +8770,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          65,
-          74
+          407,
+          416
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8890,8 +8890,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8920,8 +8920,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8950,8 +8950,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -8980,8 +8980,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -9010,8 +9010,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          97,
-          99
+          460,
+          462
         ],
         "rule_id": null,
         "backing_ids": []
@@ -9040,8 +9040,8 @@
         "input_sha256": "4ce35137450c33613d8a92355da8a206b59dbe903c172b697d97e7094d584901",
         "file_path": "src/archigram/domain/diagnostics.py",
         "line_span": [
-          65,
-          74
+          407,
+          416
         ],
         "rule_id": null,
         "backing_ids": []
