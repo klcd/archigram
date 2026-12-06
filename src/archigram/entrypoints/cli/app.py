@@ -1,4 +1,4 @@
-"""CLI Driving Adapter entrypoint (`apply`, `lint`, `diff`, `propose`, `version`)."""
+"""CLI Driving Adapter (`apply`, `lint`, `diff`, `propose`, `mcp`, `invariants`, `guardrails`)."""
 
 from __future__ import annotations
 
@@ -13,6 +13,8 @@ from pydantic import ValidationError
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
 from archigram.entrypoints.cli.edit_trace_viewer import viewer_app
+from archigram.entrypoints.cli.guardrails import guardrails_app
+from archigram.entrypoints.cli.invariant_lock import invariants_app
 from archigram.entrypoints.cli.markdown_sync import sync_markdown_views
 from archigram.entrypoints.cli.pipeline import (
     ApplyCheckReport,
@@ -45,6 +47,8 @@ app = typer.Typer(
 )
 app.add_typer(curate_app, name="curate")
 app.add_typer(viewer_app, name="edit-trace-viewer")
+app.add_typer(invariants_app, name="invariants")
+app.add_typer(guardrails_app, name="guardrails")
 
 
 @dataclass(frozen=True, slots=True)
@@ -551,6 +555,83 @@ def triage_cmd(
     _emit_triage_summary(outcome, options)
     if not outcome.is_clean:
         raise typer.Exit(code=EXIT_LINT_OR_DRIFT)
+
+
+@app.command("mcp")
+def mcp_cmd(
+    source_root: Annotated[
+        Path | None,
+        typer.Option(
+            "--source-root",
+            "--allowed-root",
+            help="Allowlisted root directory for server-side IR extraction and spec resolution.",
+        ),
+    ] = None,
+    spec: Annotated[
+        Path | None,
+        typer.Option(
+            "--spec",
+            "-s",
+            help="Optional default CurationSpecV1 YAML path inside the allowlisted root.",
+        ),
+    ] = None,
+    isolated: Annotated[
+        bool,
+        typer.Option(
+            "--isolated/--no-isolated",
+            help="Expose server-side IR extraction and closed-world spec mutation tools.",
+        ),
+    ] = True,
+    include_edit_trace: Annotated[
+        bool,
+        typer.Option(
+            "--include-edit-trace/--no-include-edit-trace",
+            help="Expose get_session_edit_trace tool in the stdio MCP session.",
+        ),
+    ] = False,
+) -> None:
+    """Start the ArchiGram MCP server over stdio (isolated server-side mode by default)."""
+    try:
+        mcp_mod = importlib.import_module("archigram.entrypoints.mcp")
+        normalize_roots = getattr(mcp_mod, "normalize_allowed_roots", None)
+        resolve_path = getattr(mcp_mod, "resolve_allowlisted_path", None)
+        runner = getattr(mcp_mod, "run_mcp_stdio_server", None)
+    except ImportError:
+        normalize_roots = None
+        resolve_path = None
+        runner = None
+
+    if not callable(normalize_roots) or not callable(resolve_path) or not callable(runner):
+        typer.echo(
+            "Control-plane 'mcp' handler (archigram.entrypoints.mcp.run_mcp_stdio_server) "
+            "is not installed in this environment.",
+            err=True,
+        )
+        raise typer.Exit(code=EXIT_USAGE_ERROR)
+
+    try:
+        roots = normalize_roots((source_root,) if source_root is not None else None)
+        resolved_spec = (
+            resolve_path(
+                str(spec),
+                roots,
+                must_exist=True,
+                allowed_suffixes=[".yaml", ".yml"],
+            )
+            if spec is not None
+            else None
+        )
+    except (FileNotFoundError, OSError, ValueError) as exc:
+        typer.echo(f"MCP Allowlist Error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
+
+    runner(
+        isolated=isolated,
+        include_edit_trace_tool=include_edit_trace,
+        allowed_roots=roots,
+        default_spec_path=resolved_spec,
+        ir_loader=load_canonical_ir,
+    )
 
 
 def main() -> None:

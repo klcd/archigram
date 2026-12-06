@@ -109,6 +109,7 @@ docs-check:
       --view showcase_trace_triage \
       --out-dir docs/architecture/diagrams \
       --check
+    {{nix_exec}}uv run archigram guardrails check-svg-hashes docs/architecture/diagrams
 
 # Compile a single .d2 file to <file>.svg (auto-enabling --animate-interval when `steps:` is present)
 [group('diagrams')]

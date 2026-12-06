@@ -47,6 +47,14 @@ from archigram.domain.spec import (
     dump_curation_spec_yaml,
     parse_curation_spec_yaml,
 )
+from archigram.entrypoints.cli.invariant_lock import (
+    InvariantCheckReport,
+    InvariantWeakeningError,
+    build_invariant_lock,
+    check_invariants_not_weakened,
+    compare_view_invariants,
+    load_invariant_lock,
+)
 
 EXIT_USAGE_ERROR = 2
 _TYPER_RUNTIME_TYPES = (Path,)
@@ -126,6 +134,8 @@ class _CurateStepSpec:
     summary: str = ""
     accepted: bool = True
     error_message: str | None = None
+    error_code: str = "CURATE_MUTATION_ERROR"
+    error_gate: GateId = GateId.GATE_1_GROUNDING
 
 
 def _find_prior_failed_step_id(
@@ -151,9 +161,9 @@ def _build_curate_receipt(step_spec: _CurateStepSpec) -> EditGateReceipt:
     if step_spec.accepted:
         return EditGateReceipt.from_lint_report(LintReport(passed=True), accepted=True)
     diag = LintDiagnostic(
-        gate=GateId.GATE_1_GROUNDING,
+        gate=step_spec.error_gate,
         severity=DiagnosticSeverity.ERROR,
-        code="CURATE_MUTATION_ERROR",
+        code=step_spec.error_code,
         message=step_spec.error_message or "Curate mutation failed.",
         view_id=step_spec.view_id,
         rule_id=step_spec.rule_id,
@@ -244,24 +254,111 @@ def _try_record_curate_error(
         return
 
 
+def _check_view_invariant_lock(
+    baseline_spec: CurationSpecV1,
+    candidate_spec: CurationSpecV1,
+    target_view: DiagramViewSpec,
+    lock_path: Path | None,
+) -> InvariantCheckReport | None:
+    if baseline_spec.views:
+        spec_report = check_invariants_not_weakened(baseline_spec, candidate_spec)
+        if not spec_report.passed:
+            return spec_report
+    if lock_path is not None:
+        lock = load_invariant_lock(lock_path)
+        locked_inv = lock.get_view_invariants(target_view.id)
+        if locked_inv is not None:
+            violations = compare_view_invariants(target_view.id, locked_inv, target_view.invariants)
+            if violations:
+                candidate_lock = build_invariant_lock(candidate_spec)
+                return InvariantCheckReport(
+                    passed=False,
+                    checked_view_count=1,
+                    baseline_digest=lock.contract_sha256,
+                    candidate_digest=candidate_lock.contract_sha256,
+                    violations=violations,
+                )
+    return None
+
+
+def _enforce_or_record_invariant_lock(  # noqa: PLR0913
+    baseline_spec: CurationSpecV1,
+    candidate_spec: CurationSpecV1,
+    target_view: DiagramViewSpec,
+    *,
+    spec_path: Path,
+    operation: EditOperation,
+    rule_before: dict[str, JsonValue] | None,
+    rule_after: dict[str, JsonValue] | None,
+    edit_trace_out: Path | None,
+    lock_path: Path | None,
+    allow_weaken: bool,
+) -> None:
+    if allow_weaken:
+        return
+    failed_report = _check_view_invariant_lock(
+        baseline_spec, candidate_spec, target_view, lock_path
+    )
+    if failed_report is None:
+        return
+    exc = InvariantWeakeningError(failed_report)
+    if edit_trace_out is not None:
+        touched = tuple(sorted({v.field for v in failed_report.violations}))
+        _record_curate_step(
+            edit_trace_out,
+            spec_path,
+            _CurateStepSpec(
+                view_id=target_view.id,
+                operation=operation,
+                rule_before=rule_before,
+                rule_after=rule_after,
+                footprint=EditFootprint(invariants_touched=touched or ("invariants",)),
+                summary=f"Rejected {operation.value} on '{target_view.id}': {exc}",
+                accepted=False,
+                error_message=str(exc),
+                error_code="INVARIANT_LOCK_WEAKENING",
+                error_gate=GateId.GATE_3_TOPOLOGY_POSET,
+            ),
+        )
+        exc.recorded_to_trace = True
+    raise exc
+
+
 def upsert_view(
     spec_path: Path,
     view: DiagramViewSpec,
     *,
     edit_trace_out: Path | None = None,
+    lock_path: Path | None = None,
+    allow_weaken: bool = False,
 ) -> CurationSpecV1:
     """Insert or replace a DiagramViewSpec in `spec_path` and persist validated YAML."""
     spec = _load_or_empty_spec(spec_path)
     prior_view = next((v for v in spec.views if v.id == view.id), None)
-    saved = _save_spec(spec_path, _replace_view(spec, view))
+    candidate = _replace_view(spec, view)
+    rule_before = prior_view.model_dump(mode="json") if prior_view is not None else None
+    rule_after = view.model_dump(mode="json")
+    _enforce_or_record_invariant_lock(
+        spec,
+        candidate,
+        view,
+        spec_path=spec_path,
+        operation=EditOperation.INIT_VIEW,
+        rule_before=rule_before,
+        rule_after=rule_after,
+        edit_trace_out=edit_trace_out,
+        lock_path=lock_path,
+        allow_weaken=allow_weaken,
+    )
+    saved = _save_spec(spec_path, candidate)
     _record_curate_step(
         edit_trace_out,
         spec_path,
         _CurateStepSpec(
             view_id=view.id,
             operation=EditOperation.INIT_VIEW,
-            rule_before=prior_view.model_dump(mode="json") if prior_view is not None else None,
-            rule_after=view.model_dump(mode="json"),
+            rule_before=rule_before,
+            rule_after=rule_after,
             footprint=EditFootprint(invariants_touched=("view",)),
             summary=(
                 f"Initialized view '{view.id}' ({view.ir_mode.value}, {view.target_renderer.value})"
@@ -380,6 +477,8 @@ def set_view_budget(  # noqa: PLR0913
     overflow: Literal["fail", "spanning_tree_table"] = "fail",
     *,
     edit_trace_out: Path | None = None,
+    lock_path: Path | None = None,
+    allow_weaken: bool = False,
 ) -> CurationSpecV1:
     """Update cognitive node/edge budget invariants on `view_id` in `spec_path`."""
     spec = _load_or_empty_spec(spec_path)
@@ -392,25 +491,39 @@ def set_view_budget(  # noqa: PLR0913
             "overflow_strategy": overflow,
         }
     )
-    saved = _save_spec(
-        spec_path, _replace_view(spec, view.model_copy(update={"invariants": updated_inv}))
+    updated_view = view.model_copy(update={"invariants": updated_inv})
+    candidate = _replace_view(spec, updated_view)
+    rule_before: dict[str, JsonValue] = {
+        "node_budget": prior_inv.node_budget.model_dump(mode="json"),
+        "edge_budget_max": prior_inv.edge_budget_max,
+        "overflow_strategy": prior_inv.overflow_strategy,
+    }
+    rule_after: dict[str, JsonValue] = {
+        "node_budget": updated_inv.node_budget.model_dump(mode="json"),
+        "edge_budget_max": updated_inv.edge_budget_max,
+        "overflow_strategy": updated_inv.overflow_strategy,
+    }
+    _enforce_or_record_invariant_lock(
+        spec,
+        candidate,
+        updated_view,
+        spec_path=spec_path,
+        operation=EditOperation.BUDGET_CHANGE,
+        rule_before=rule_before,
+        rule_after=rule_after,
+        edit_trace_out=edit_trace_out,
+        lock_path=lock_path,
+        allow_weaken=allow_weaken,
     )
+    saved = _save_spec(spec_path, candidate)
     _record_curate_step(
         edit_trace_out,
         spec_path,
         _CurateStepSpec(
             view_id=view_id,
             operation=EditOperation.BUDGET_CHANGE,
-            rule_before={
-                "node_budget": prior_inv.node_budget.model_dump(mode="json"),
-                "edge_budget_max": prior_inv.edge_budget_max,
-                "overflow_strategy": prior_inv.overflow_strategy,
-            },
-            rule_after={
-                "node_budget": updated_inv.node_budget.model_dump(mode="json"),
-                "edge_budget_max": updated_inv.edge_budget_max,
-                "overflow_strategy": updated_inv.overflow_strategy,
-            },
+            rule_before=rule_before,
+            rule_after=rule_after,
             footprint=EditFootprint(
                 invariants_touched=("node_budget", "edge_budget_max", "overflow_strategy")
             ),
@@ -463,7 +576,8 @@ def _run_curate_mutation(
     try:
         action()
     except (OSError, ValueError, ValidationError) as exc:
-        if edit_trace_out is not None and error_context is not None:
+        already_recorded = isinstance(exc, InvariantWeakeningError) and exc.recorded_to_trace
+        if edit_trace_out is not None and error_context is not None and not already_recorded:
             spec_path, view_id, operation, rule_id = error_context
             _try_record_curate_error(
                 edit_trace_out, spec_path, view_id, operation, rule_id, str(exc)
@@ -496,6 +610,17 @@ def init_cmd(  # noqa: PLR0913, PLR0917
         Path | None,
         typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
     ] = None,
+    lock: Annotated[
+        Path | None,
+        typer.Option("--lock", "-l", help="Optional invariant lockfile (.json or .yaml)."),
+    ] = None,
+    allow_weaken: Annotated[
+        bool,
+        typer.Option(
+            "--allow-weaken",
+            help="Explicitly authorize weakening existing/locked view invariants.",
+        ),
+    ] = False,
 ) -> None:
     """Create or reset a view in a CurationSpecV1 YAML file."""
     new_view = DiagramViewSpec(
@@ -510,7 +635,13 @@ def init_cmd(  # noqa: PLR0913, PLR0917
     )
     _run_curate_mutation(
         f"Initialized view '{view}' in {spec_path}",
-        lambda: upsert_view(spec_path, new_view, edit_trace_out=edit_trace_out),
+        lambda: upsert_view(
+            spec_path,
+            new_view,
+            edit_trace_out=edit_trace_out,
+            lock_path=lock,
+            allow_weaken=allow_weaken,
+        ),
         edit_trace_out=edit_trace_out,
         error_context=(spec_path, view, EditOperation.INIT_VIEW, None),
     )
@@ -537,6 +668,17 @@ def budget_cmd(  # noqa: PLR0913, PLR0917
         Path | None,
         typer.Option("--edit-trace-out", help="Optional AgentEditTraceIR JSON output path."),
     ] = None,
+    lock: Annotated[
+        Path | None,
+        typer.Option("--lock", "-l", help="Optional invariant lockfile (.json or .yaml)."),
+    ] = None,
+    allow_weaken: Annotated[
+        bool,
+        typer.Option(
+            "--allow-weaken",
+            help="Explicitly authorize weakening existing/locked view invariants.",
+        ),
+    ] = False,
 ) -> None:
     """Set Gate 4 cognitive node/edge budgets on a view."""
     if overflow not in {"fail", "spanning_tree_table"}:
@@ -564,6 +706,8 @@ def budget_cmd(  # noqa: PLR0913, PLR0917
             max_edges,
             lit_overflow,
             edit_trace_out=edit_trace_out,
+            lock_path=lock,
+            allow_weaken=allow_weaken,
         ),
         edit_trace_out=edit_trace_out,
         error_context=(spec_path, view, EditOperation.BUDGET_CHANGE, None),
