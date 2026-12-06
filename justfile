@@ -22,6 +22,7 @@ lint:
     {{nix_exec}}uv run pyright
     {{nix_exec}}uv run lint-imports
     {{nix_exec}}uv run python scripts/check-test-discipline.py
+    {{nix_exec}}uv run archigram schema-xref
     {{nix_exec}}uv run archigram lint src/archigram --spec docs/architecture/diagram-views.yaml
     {{nix_exec}}uv run archigram lint docs/architecture/traces/pipeline-and-repair.ir.json --spec docs/architecture/trace-views.yaml
     {{nix_exec}}uv run archigram lint src/archigram --spec docs/architecture/showcase-structural-views.yaml
