@@ -1015,6 +1015,7 @@ views:
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
     exclude_ids: []
   - op: collapse_partition
@@ -1147,6 +1148,7 @@ views:
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
     exclude_ids: []
   - op: collapse_partition
@@ -1279,6 +1281,7 @@ views:
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
     exclude_ids: []
   - op: collapse_partition
