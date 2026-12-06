@@ -97,17 +97,21 @@ uv run --offline --frozen archigram apply examples/python-quickstart/shop \
 
 ## Install & Developer Quickstart
 
-Run directly with [`uv`](https://docs.astral.sh/uv/) (Python 3.12+) or enter the reproducible Nix `devShell` (includes `python312`, `uv`, `d2`, `graphviz`, `just`, `ruff`, and `pyright`):
+ArchiGram's canonical runtime is **Python 3.12+** (`archigram` on PyPI, powered by `rustworkx` and Pydantic v2). Run directly with [`uv`](https://docs.astral.sh/uv/) / `uvx` or enter the reproducible Nix `devShell` (includes `python312`, `uv`, `d2`, `graphviz`, `just`, `ruff`, and `pyright`):
 
 ```bash
 # Run one-off without installing, or install globally as a CLI tool
 uvx --from git+https://github.com/klcd/archigram archigram --help
 uv tool install git+https://github.com/klcd/archigram
+# Once published to PyPI:
+# uvx archigram --help
 
 # Contributor setup (Nix + uv)
 git clone https://github.com/klcd/archigram.git && cd archigram
 nix develop --command uv sync --frozen
 ```
+
+> **Packaging & Schema Alignment ([ADR-002](docs/adr/0002-packaging-runtime-and-license-reconciliation.md)):** Python (`uvx archigram`) + native `tree-sitter` wheels are the single canonical compiler/linter engine, with Pydantic v2 as the single source of truth for deterministic JSON Schema exports. An optional `@klcd/archigram` npm CLI wrapper (`npx @klcd/archigram`) is scoped strictly as a thin launcher delegating to `uvx` / stdio MCP with zero duplicated graph or gate logic.
 
 Run `just` to list all grouped quality and diagram recipes:
 
@@ -166,3 +170,12 @@ Run all 8 gates locally:
 ```bash
 just verify   # or: ./scripts/verify.sh
 ```
+
+## Architecture Decision Records
+
+- [ADR-001: Hexagonal Feature-Sliced Stack, Nix/Direnv DevShell, and Fuzz/Perf Git Hooks](docs/adr/0001-hexagonal-stack-and-guardrails.md)
+- [ADR-002: Packaging, Runtime Engine, Schema-Xref SSOT, and License Reconciliation](docs/adr/0002-packaging-runtime-and-license-reconciliation.md)
+
+## License
+
+ArchiGram is licensed under the **[MIT License](LICENSE)** across the canonical Python package (`archigram`), documentation, and optional `@klcd/archigram` npm wrapper metadata (see [ADR-002](docs/adr/0002-packaging-runtime-and-license-reconciliation.md)).
