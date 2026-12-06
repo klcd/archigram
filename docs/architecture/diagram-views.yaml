@@ -1992,6 +1992,8 @@ views:
     - archigram.entrypoints.cli.html_target.*
     - archigram.entrypoints.cli.guardrails
     - archigram.entrypoints.cli.guardrails.*
+    - archigram.entrypoints.cli.schema_xref
+    - archigram.entrypoints.cli.schema_xref.*
     exclude_ids: []
   - op: collapse_partition
     id: l2d_mmd_cli_pipeline
@@ -2037,6 +2039,8 @@ views:
     member_globs:
     - archigram.entrypoints.mcp.server
     - archigram.entrypoints.mcp.server.*
+    - archigram.entrypoints.mcp.stateful
+    - archigram.entrypoints.mcp.stateful.*
     exclude_ids: []
   - op: collapse_partition
     id: l2d_mmd_mcp_propose

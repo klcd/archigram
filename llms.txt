@@ -1,0 +1,512 @@
+# ArchiGram
+
+> Deterministic graph projection, SP-Poset concurrency trace compaction (`R1-R6`), 5-Gate semantic/topological linter, and stateful stdio/HTTP MCP server (`Python >= 3.12`, `rustworkx`, Pydantic v2).
+
+ArchiGram enforces an **artifact-first composition workflow**: agents project bounded `8–12` node views via `archigram_project(scope, depth, max_nodes=12)`, inspect `inspect_source_digest` and Node Cards, mutate YAML specs strictly via closed-world `apply_curation_rule_op` / `mutate_curation_spec`, validate with `--quality draft|strict`, and compile via `archigram apply` / `archigram html`. Direct `.dot` or raw diagram edits are forbidden.
+
+## Documentation & Guides
+
+- [Agent Skill Instructions (Artifact-First Workflow)](SKILL.md): Step-by-step MCP workflow, search disambiguation (`scope`, `KHopNeighborhoodScope`, globs, `protected_nodes`), and closed-world rule ops.
+- [Full Agent & Schema Reference](llms-full.txt): Complete CLI, stateful MCP (`stdio` / `streamable-http` / `sse`), `LayoutDiagnosticReceipt` (`supportedFixes`), and Pydantic v2 JSON Schema reference.
+- [ADR-002: Packaging, Schema-Xref SSOT & MIT License](docs/adr/0002-packaging-runtime-and-license-reconciliation.md): Canonical `uvx archigram` runtime and Pydantic v2 schema single source of truth.
+- [Python Quickstart](docs/quickstart.md): Offline `archigram apply --check` and CI gate workflow.
+- [Architecture Zoom Map (L0-L3)](docs/architecture/README.md): Self-hosted zero-drift architecture documentation.
+
+## Quick Reference
+
+- **MCP Tools (`create_isolated_mcp_server`):** `archigram_project` (`max_nodes=12`, `depth=2`), `inspect_source_digest` (`max_tokens=3800`), `mutate_curation_spec` (`dry_run=true`), `get_session_edit_trace` (`session_id="default"`).
+- **MCP Transports (`McpTransport`):** `stdio` (default), `streamable-http` (`--serve`, default `127.0.0.1:8765`), `sse`.
+- **Quality Profiles (`QualityProfile`):** `draft`, `strict`.
+- **Renderers (`TargetRenderer`):** `mermaid`, `d2`, `plantuml`, `likec4`, `dot`, `html`.
+- **IR Modes (`IRMode`):** `structural_graph`, `interaction_trace`.
+- **CLI Gates & Targets:** `archigram apply`, `archigram lint --quality draft|strict`, `archigram html render`, `archigram schema-xref --root .`.
+
+## Canonical Schema Contract
+
+<!-- archigram-schema-contract:start -->
+```json
+{
+  "enums": {
+    "EdgeRelation": [
+      "imports",
+      "calls",
+      "writes_data",
+      "reads_data",
+      "inherits",
+      "implements",
+      "composes",
+      "aggregates",
+      "associates",
+      "async_spawn",
+      "fork_join"
+    ],
+    "IRMode": [
+      "structural_graph",
+      "interaction_trace"
+    ],
+    "McpTransport": [
+      "stdio",
+      "streamable-http",
+      "sse"
+    ],
+    "QualityProfile": [
+      "draft",
+      "strict"
+    ],
+    "TargetRenderer": [
+      "mermaid",
+      "d2",
+      "plantuml",
+      "likec4",
+      "dot",
+      "html"
+    ]
+  },
+  "mcp_tools": {
+    "archigram_project": {
+      "params": {
+        "depth": {
+          "alias": null,
+          "default": 2,
+          "has_default": true,
+          "required": false,
+          "type": "integer"
+        },
+        "include_edge_rollups": {
+          "alias": null,
+          "default": true,
+          "has_default": true,
+          "required": false,
+          "type": "boolean"
+        },
+        "max_nodes": {
+          "alias": null,
+          "default": 12,
+          "has_default": true,
+          "required": false,
+          "type": "integer"
+        },
+        "quality": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "QualityProfile | null"
+        },
+        "scope": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "string | null"
+        },
+        "session_id": {
+          "alias": null,
+          "default": "default",
+          "has_default": true,
+          "required": false,
+          "type": "string"
+        },
+        "source_path": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_path"
+      ]
+    },
+    "get_session_edit_trace": {
+      "params": {
+        "session_id": {
+          "alias": null,
+          "default": "default",
+          "has_default": true,
+          "required": false,
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "inspect_source_digest": {
+      "params": {
+        "max_tokens": {
+          "alias": null,
+          "default": 3800,
+          "has_default": true,
+          "required": false,
+          "type": "integer"
+        },
+        "session_id": {
+          "alias": null,
+          "default": "default",
+          "has_default": true,
+          "required": false,
+          "type": "string"
+        },
+        "source_path": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_path"
+      ]
+    },
+    "mutate_curation_spec": {
+      "params": {
+        "dry_run": {
+          "alias": null,
+          "default": true,
+          "has_default": true,
+          "required": false,
+          "type": "boolean"
+        },
+        "op": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "params_json": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "quality": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "string | null"
+        },
+        "source_path": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "string | null"
+        },
+        "spec_path": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "view_id": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        }
+      },
+      "required": [
+        "op",
+        "params_json",
+        "spec_path",
+        "view_id"
+      ]
+    }
+  },
+  "models": {
+    "CurationMutationRequest": {
+      "fields": {
+        "dry_run": {
+          "alias": null,
+          "default": true,
+          "has_default": true,
+          "required": false,
+          "type": "boolean"
+        },
+        "op": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "params_json": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "quality": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "QualityProfile | string | null"
+        },
+        "source_path": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "string | null"
+        },
+        "spec_path": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "view_id": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        }
+      }
+    },
+    "CurationSpecV1": {
+      "fields": {
+        "global_abstractions": {
+          "alias": null,
+          "default": [],
+          "has_default": true,
+          "required": false,
+          "type": "array[any]"
+        },
+        "metadata": {
+          "alias": null,
+          "default": {},
+          "has_default": true,
+          "required": false,
+          "type": "object"
+        },
+        "schema_version": {
+          "alias": null,
+          "default": "1.0",
+          "has_default": true,
+          "required": false,
+          "type": "literal['1.0']"
+        },
+        "views": {
+          "alias": null,
+          "default": [],
+          "has_default": true,
+          "required": false,
+          "type": "array[DiagramViewSpec]"
+        }
+      }
+    },
+    "LayoutDiagnosticReceipt": {
+      "fields": {
+        "code": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "evidence": {
+          "alias": null,
+          "default": {},
+          "has_default": true,
+          "required": false,
+          "type": "object"
+        },
+        "gate_id": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "GateId"
+        },
+        "message": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "repair_hint": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "severity": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "DiagnosticSeverity"
+        },
+        "subject": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "DiagnosticSubject"
+        },
+        "supported_fixes": {
+          "alias": "supportedFixes",
+          "default": [],
+          "has_default": true,
+          "required": false,
+          "type": "array[SupportedFixAction]"
+        }
+      }
+    },
+    "LintDiagnostic": {
+      "fields": {
+        "code": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "evidence": {
+          "alias": null,
+          "default": {},
+          "has_default": true,
+          "required": false,
+          "type": "object"
+        },
+        "gate": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "GateId"
+        },
+        "message": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "offending_symbols": {
+          "alias": null,
+          "default": [],
+          "has_default": true,
+          "required": false,
+          "type": "array[string]"
+        },
+        "repair_hint": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        },
+        "rule_id": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "string | null"
+        },
+        "severity": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "DiagnosticSeverity"
+        },
+        "subject": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "DiagnosticSubject | null"
+        },
+        "supported_fixes": {
+          "alias": null,
+          "default": [],
+          "has_default": true,
+          "required": false,
+          "type": "array[SupportedFixAction]"
+        },
+        "view_id": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "string | null"
+        },
+        "witness_path": {
+          "alias": null,
+          "default": [],
+          "has_default": true,
+          "required": false,
+          "type": "array[string]"
+        }
+      }
+    },
+    "ProjectRequest": {
+      "fields": {
+        "depth": {
+          "alias": null,
+          "default": 2,
+          "has_default": true,
+          "required": false,
+          "type": "integer"
+        },
+        "include_edge_rollups": {
+          "alias": null,
+          "default": true,
+          "has_default": true,
+          "required": false,
+          "type": "boolean"
+        },
+        "max_nodes": {
+          "alias": null,
+          "default": 12,
+          "has_default": true,
+          "required": false,
+          "type": "integer"
+        },
+        "quality": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "QualityProfile | null"
+        },
+        "scope": {
+          "alias": null,
+          "default": null,
+          "has_default": true,
+          "required": false,
+          "type": "string | null"
+        },
+        "session_id": {
+          "alias": null,
+          "default": "default",
+          "has_default": true,
+          "required": false,
+          "type": "string"
+        },
+        "source_path": {
+          "alias": null,
+          "default": null,
+          "has_default": false,
+          "required": true,
+          "type": "string"
+        }
+      }
+    }
+  }
+}
+```
+<!-- archigram-schema-contract:end -->

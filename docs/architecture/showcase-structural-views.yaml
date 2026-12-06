@@ -989,7 +989,6 @@ views:
     - archigram
     - archigram.entrypoints
     - archigram.entrypoints.cli
-    - archigram.entrypoints.mcp
     - archigram.features
     direction: both
   - op: collapse_partition
@@ -1007,7 +1006,9 @@ views:
     label: LLM Agent Client (MCP)
     summary: ''
     member_globs:
+    - archigram.entrypoints.mcp
     - archigram.entrypoints.mcp.server*
+    - archigram.entrypoints.mcp.stateful*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_mermaid_uc_curate
@@ -1021,6 +1022,7 @@ views:
     - archigram.entrypoints.cli.edit_trace_viewer*
     - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
+    - archigram.entrypoints.cli.schema_xref*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_mermaid_uc_compile
@@ -1122,7 +1124,6 @@ views:
     - archigram
     - archigram.entrypoints
     - archigram.entrypoints.cli
-    - archigram.entrypoints.mcp
     - archigram.features
     direction: both
   - op: collapse_partition
@@ -1140,7 +1141,9 @@ views:
     label: LLM Agent Client (MCP)
     summary: ''
     member_globs:
+    - archigram.entrypoints.mcp
     - archigram.entrypoints.mcp.server*
+    - archigram.entrypoints.mcp.stateful*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_d2_uc_curate
@@ -1154,6 +1157,7 @@ views:
     - archigram.entrypoints.cli.edit_trace_viewer*
     - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
+    - archigram.entrypoints.cli.schema_xref*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_d2_uc_compile
@@ -1255,7 +1259,6 @@ views:
     - archigram
     - archigram.entrypoints
     - archigram.entrypoints.cli
-    - archigram.entrypoints.mcp
     - archigram.features
     direction: both
   - op: collapse_partition
@@ -1273,7 +1276,9 @@ views:
     label: LLM Agent Client (MCP)
     summary: ''
     member_globs:
+    - archigram.entrypoints.mcp
     - archigram.entrypoints.mcp.server*
+    - archigram.entrypoints.mcp.stateful*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_plantuml_uc_curate
@@ -1287,6 +1292,7 @@ views:
     - archigram.entrypoints.cli.edit_trace_viewer*
     - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
+    - archigram.entrypoints.cli.schema_xref*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_plantuml_uc_compile

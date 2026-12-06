@@ -365,6 +365,7 @@ flowchart TD
   style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   n2 -.->|"imports"| n5
   n5 -.->|"imports"| n0
+  n5 -.->|"imports"| n3
   n6 -.->|"imports"| n8
   n5 -.->|"imports"| n6
   n5 -.->|"imports"| n7
@@ -386,7 +387,7 @@ flowchart TD
   n14 -.->|"imports"| n17
   n15 -->|"calls"| n14
   n15 -.->|"imports"| n14
-  linkStyle 0,1,2,3,4,5,7,8,10,12,13,14,15,16,17,18,19,20,22 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
-  linkStyle 6,9,11,21 stroke:#3b82f6,stroke-width:1.75px
+  linkStyle 0,1,2,3,4,5,6,8,9,11,13,14,15,16,17,18,19,20,21,23 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 7,10,12,22 stroke:#3b82f6,stroke-width:1.75px
 ```
 <!-- archigram:end l2d_cli_and_mcp_adapters_mermaid -->

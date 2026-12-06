@@ -32,7 +32,13 @@ from archigram.entrypoints.cli.pipeline import (
     load_mermaid_theme,
     sync_compiled_artifacts,
 )
+from archigram.entrypoints.cli.schema_xref import schema_xref_cmd
 from archigram.entrypoints.cli.triage import TriageOptions, TriageOutcome, execute_triage
+from archigram.entrypoints.mcp.stateful import (
+    DEFAULT_MCP_HOST,
+    DEFAULT_MCP_PORT,
+    McpTransport,
+)
 
 if TYPE_CHECKING:
     from archigram.domain.ir import CanonicalIR
@@ -636,8 +642,84 @@ def triage_cmd(
         raise typer.Exit(code=EXIT_LINT_OR_DRIFT)
 
 
+def _dispatch_mcp_server(  # noqa: PLR0913
+    *,
+    isolated: bool,
+    include_edit_trace: bool,
+    effective_transport: McpTransport,
+    host: str,
+    port: int,
+    source_root: Path | None,
+    spec: Path | None,
+) -> None:
+    try:
+        mcp_mod = importlib.import_module("archigram.entrypoints.mcp")
+        normalize_roots = getattr(mcp_mod, "normalize_allowed_roots", None)
+        resolve_path = getattr(mcp_mod, "resolve_allowlisted_path", None)
+        stdio_runner = getattr(mcp_mod, "run_mcp_stdio_server", None)
+        http_runner = getattr(mcp_mod, "run_mcp_server", None)
+        cfg_cls = getattr(mcp_mod, "IsolatedMcpConfig", None)
+    except ImportError:
+        normalize_roots = resolve_path = stdio_runner = http_runner = cfg_cls = None
+
+    if not callable(normalize_roots) or not callable(resolve_path) or not callable(stdio_runner):
+        typer.echo(
+            "Control-plane 'mcp' handler (archigram.entrypoints.mcp.run_mcp_stdio_server) "
+            "is not installed in this environment.",
+            err=True,
+        )
+        raise typer.Exit(code=EXIT_USAGE_ERROR)
+
+    try:
+        roots = normalize_roots((source_root,) if source_root is not None else None)
+        resolved_spec = (
+            resolve_path(
+                str(spec),
+                roots,
+                must_exist=True,
+                allowed_suffixes=[".yaml", ".yml"],
+            )
+            if spec is not None
+            else None
+        )
+    except (FileNotFoundError, OSError, ValueError) as exc:
+        typer.echo(f"MCP Allowlist Error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
+
+    if effective_transport is McpTransport.STDIO:
+        stdio_runner(
+            isolated=isolated,
+            include_edit_trace_tool=include_edit_trace,
+            allowed_roots=roots,
+            default_spec_path=resolved_spec,
+            ir_loader=load_canonical_ir,
+        )
+        return
+
+    if not callable(http_runner) or not callable(cfg_cls):
+        typer.echo(
+            "Control-plane HTTP handler (archigram.entrypoints.mcp.run_mcp_server) "
+            "is not installed in this environment.",
+            err=True,
+        )
+        raise typer.Exit(code=EXIT_USAGE_ERROR)
+
+    http_runner(
+        isolated=isolated,
+        include_edit_trace_tool=include_edit_trace,
+        transport=effective_transport,
+        host=host,
+        port=port,
+        config=cfg_cls(
+            allowed_roots=roots,
+            default_spec_path=resolved_spec,
+            ir_loader=load_canonical_ir,
+        ),
+    )
+
+
 @app.command("mcp")
-def mcp_cmd(
+def mcp_cmd(  # noqa: PLR0913, PLR0917
     source_root: Annotated[
         Path | None,
         typer.Option(
@@ -665,52 +747,68 @@ def mcp_cmd(
         bool,
         typer.Option(
             "--include-edit-trace/--no-include-edit-trace",
-            help="Expose get_session_edit_trace tool in the stdio MCP session.",
+            help="Expose get_session_edit_trace tool in the MCP session.",
         ),
     ] = False,
+    serve: Annotated[
+        bool,
+        typer.Option(
+            "--serve",
+            help="Serve MCP over opt-in HTTP (streamable-http by default) instead of stdio.",
+        ),
+    ] = False,
+    transport: Annotated[
+        McpTransport,
+        typer.Option(
+            "--transport",
+            help="MCP transport protocol: stdio, streamable-http, or sse.",
+        ),
+    ] = McpTransport.STDIO,
+    host: Annotated[
+        str,
+        typer.Option(
+            "--host",
+            help="Bind host for opt-in HTTP MCP serving (default: 127.0.0.1).",
+        ),
+    ] = DEFAULT_MCP_HOST,
+    port: Annotated[
+        int,
+        typer.Option(
+            "--port",
+            min=1,
+            max=65535,
+            help="Bind port for opt-in HTTP MCP serving (default: 8765).",
+        ),
+    ] = DEFAULT_MCP_PORT,
 ) -> None:
-    """Start the ArchiGram MCP server over stdio (isolated server-side mode by default)."""
-    try:
-        mcp_mod = importlib.import_module("archigram.entrypoints.mcp")
-        normalize_roots = getattr(mcp_mod, "normalize_allowed_roots", None)
-        resolve_path = getattr(mcp_mod, "resolve_allowlisted_path", None)
-        runner = getattr(mcp_mod, "run_mcp_stdio_server", None)
-    except ImportError:
-        normalize_roots = None
-        resolve_path = None
-        runner = None
-
-    if not callable(normalize_roots) or not callable(resolve_path) or not callable(runner):
-        typer.echo(
-            "Control-plane 'mcp' handler (archigram.entrypoints.mcp.run_mcp_stdio_server) "
-            "is not installed in this environment.",
-            err=True,
-        )
-        raise typer.Exit(code=EXIT_USAGE_ERROR)
-
-    try:
-        roots = normalize_roots((source_root,) if source_root is not None else None)
-        resolved_spec = (
-            resolve_path(
-                str(spec),
-                roots,
-                must_exist=True,
-                allowed_suffixes=[".yaml", ".yml"],
-            )
-            if spec is not None
-            else None
-        )
-    except (FileNotFoundError, OSError, ValueError) as exc:
-        typer.echo(f"MCP Allowlist Error: {exc}", err=True)
-        raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
-
-    runner(
-        isolated=isolated,
-        include_edit_trace_tool=include_edit_trace,
-        allowed_roots=roots,
-        default_spec_path=resolved_spec,
-        ir_loader=load_canonical_ir,
+    """Start the ArchiGram MCP server over stdio or opt-in HTTP (`--serve`)."""
+    effective_transport = (
+        McpTransport.STREAMABLE_HTTP if serve and transport is McpTransport.STDIO else transport
     )
+    _dispatch_mcp_server(
+        isolated=isolated,
+        include_edit_trace=include_edit_trace,
+        effective_transport=effective_transport,
+        host=host,
+        port=port,
+        source_root=source_root,
+        spec=spec,
+    )
+
+
+@app.command("schema-xref")
+def schema_xref_subcmd(
+    root: Annotated[
+        Path,
+        typer.Option("--root", "-r", help="Repository root containing SKILL.md and llms*.txt."),
+    ] = Path("."),
+    output_json: Annotated[
+        bool,
+        typer.Option("--json", help="Emit structured SchemaXrefReport JSON."),
+    ] = False,
+) -> None:
+    """Cross-check Pydantic v2 schemas, FastMCP tools, SKILL.md, llms.txt, and llms-full.txt."""
+    schema_xref_cmd(root=root, output_json=output_json)
 
 
 def main() -> None:

@@ -54,6 +54,18 @@ from archigram.entrypoints.mcp.propose_loop import (
     parse_canonical_ir_json,
     record_schema_error_step,
 )
+from archigram.entrypoints.mcp.stateful import (
+    DEFAULT_MCP_HOST,
+    DEFAULT_MCP_PORT,
+    McpTransport,
+    ProjectedGraphResponse,
+    StatefulMcpSessionStore,
+    display_relative_path,
+    normalize_allowed_roots,
+    project_allowlisted_graph,
+    resolve_allowlisted_path,
+    validate_project_inputs,
+)
 from archigram.features.digest import GraphDigestGenerator, StructuralDigest, TraceDigest
 from archigram.features.lint_grounding import collect_observed_symbols
 
@@ -472,80 +484,17 @@ class CurationMutationReport(BaseModel):
 
 @dataclass(frozen=True, slots=True)
 class IsolatedMcpConfig:
-    """Server-side allowlist, recorder, and IR loader settings for isolated MCP mode."""
+    """Server-side allowlist, recorder, session store, and IR loader settings for isolated MCP."""
 
     allowed_roots: tuple[Path, ...] | None = None
     default_spec_path: Path | None = None
     recorder: McpSessionTraceRecorder | None = None
     session_id: str = "default"
     ir_loader: Callable[[Path], CanonicalIR] | None = None
+    session_store: StatefulMcpSessionStore | None = None
 
 
-def normalize_allowed_roots(
-    allowed_roots: Sequence[Path | str] | None = None,
-) -> tuple[Path, ...]:
-    """Resolve and validate non-empty allowlisted directory roots (defaults to CWD)."""
-    if allowed_roots is None:
-        return (Path.cwd().resolve(),)
-    if not allowed_roots:
-        msg = "At least one allowlisted root directory is required."
-        raise ValueError(msg)
-    resolved_roots: list[Path] = []
-    for root in allowed_roots:
-        resolved = Path(root).resolve()
-        if not resolved.exists() or not resolved.is_dir():
-            msg = f"Allowlisted root must be an existing directory: {root}"
-            raise ValueError(msg)
-        resolved_roots.append(resolved)
-    return tuple(resolved_roots)
-
-
-def resolve_allowlisted_path(
-    candidate: str | Path,
-    allowed_roots: Sequence[Path | str] | None = None,
-    *,
-    must_exist: bool = True,
-    allowed_suffixes: Sequence[str] | None = None,
-) -> Path:
-    """Resolve `candidate` strictly inside `allowed_roots`, rejecting traversal & symlink escape."""
-    raw_str = str(candidate)
-    if not raw_str.strip() or "\x00" in raw_str:
-        msg = "Path must be a non-empty string without null bytes."
-        raise ValueError(msg)
-
-    raw_path = Path(raw_str)
-    if ".." in raw_path.parts:
-        msg = f"Path traversal ('..') is forbidden outside allowlist: {raw_str!r}"
-        raise ValueError(msg)
-
-    roots = normalize_allowed_roots(allowed_roots)
-    target = raw_path if raw_path.is_absolute() else roots[0] / raw_path
-    resolved = target.resolve(strict=False)
-    if not any(resolved.is_relative_to(root) for root in roots):
-        msg = f"Path escapes allowlisted root(s): {raw_str!r}"
-        raise ValueError(msg)
-
-    if allowed_suffixes is not None:
-        suffix_set = {s.lower() for s in allowed_suffixes}
-        if raw_path.suffix.lower() not in suffix_set or resolved.suffix.lower() not in suffix_set:
-            msg = (
-                f"Disallowed file extension {resolved.suffix!r} for {raw_str!r}; "
-                f"allowed extensions: {sorted(suffix_set)}"
-            )
-            raise ValueError(msg)
-
-    if must_exist and not resolved.exists():
-        msg = f"Allowlisted path does not exist: {raw_str!r}"
-        raise FileNotFoundError(msg)
-    return resolved
-
-
-def _display_relative_path(resolved: Path, roots: tuple[Path, ...]) -> str:
-    for root in roots:
-        if resolved.is_relative_to(root):
-            rel = resolved.relative_to(root).as_posix()
-            return rel or "."
-    return resolved.name
+_display_relative_path = display_relative_path
 
 
 def _default_ir_loader(source_path: Path) -> CanonicalIR:
@@ -1114,10 +1063,72 @@ def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceReco
     )
 
 
+def archigram_project(  # noqa: PLR0913, PLR0917
+    source_path: str,
+    scope: str | None = None,
+    depth: int = 2,
+    max_nodes: int = 12,
+    session_id: str = "default",
+    include_edge_rollups: bool = True,
+    quality: QualityProfile | str | None = None,
+    *,
+    allowed_roots: Sequence[Path | str] | None = None,
+    session_store: StatefulMcpSessionStore | None = None,
+    ir_loader: Callable[[Path], CanonicalIR] | None = None,
+) -> str:
+    """Project a bounded 8-12 node focus subgraph from an allowlisted source path."""
+    validated = validate_project_inputs(
+        source_path=source_path,
+        scope=scope,
+        depth=depth,
+        max_nodes=max_nodes,
+        session_id=session_id,
+        include_edge_rollups=include_edge_rollups,
+        quality=quality,
+    )
+    if isinstance(validated, ProjectedGraphResponse):
+        return validated.model_dump_json(indent=2)
+    loader = ir_loader if ir_loader is not None else _default_ir_loader
+    return project_allowlisted_graph(
+        validated,
+        allowed_roots=allowed_roots,
+        session_store=session_store,
+        ir_loader=loader,
+    ).model_dump_json(indent=2)
+
+
 def _register_isolated_tools(
     server: FastMCP,
     config: IsolatedMcpConfig,
 ) -> None:
+    def _tool_archigram_project(  # noqa: PLR0913, PLR0917
+        source_path: str,
+        scope: str | None = None,
+        depth: int = 2,
+        max_nodes: int = 12,
+        session_id: str = "default",
+        include_edge_rollups: bool = True,
+        quality: QualityProfile | None = None,
+    ) -> str:
+        validated = validate_project_inputs(
+            source_path=source_path,
+            scope=scope,
+            depth=depth,
+            max_nodes=max_nodes,
+            session_id=session_id,
+            include_edge_rollups=include_edge_rollups,
+            quality=quality,
+        )
+        if isinstance(validated, ProjectedGraphResponse):
+            return validated.model_dump_json(indent=2)
+        loader = config.ir_loader if config.ir_loader is not None else _default_ir_loader
+        return project_allowlisted_graph(
+            validated,
+            allowed_roots=config.allowed_roots,
+            session_store=config.session_store,
+            ir_loader=loader,
+        ).model_dump_json(indent=2)
+
     def _tool_inspect_source_digest(
         source_path: str, max_tokens: int = 3800, session_id: str = "default"
     ) -> str:
@@ -1164,6 +1175,15 @@ def _register_isolated_tools(
             indent=2, by_alias=True
         )
 
+    server.add_tool(
+        _tool_archigram_project,
+        name="archigram_project",
+        description=(
+            "Project a bounded 8-12 node focus subgraph from an allowlisted source path using "
+            "cached CanonicalIR, PageRank/degree scoring, k-hop scope expansion, Node Card "
+            "container rollups, and SP-Poset concurrency stats."
+        ),
+    )
     server.add_tool(
         _tool_inspect_source_digest,
         name="inspect_source_digest",
@@ -1219,12 +1239,14 @@ def create_mcp_server(
     include_isolated_tools: bool = False,
     recorder: McpSessionTraceRecorder | None = None,
     isolated_config: IsolatedMcpConfig | None = None,
+    session_store: StatefulMcpSessionStore | None = None,
 ) -> FastMCP:
     """Construct the deterministic ArchiGram MCP server exposing digest, lint, and preview tools."""
     active_recorder = recorder if recorder is not None else McpSessionTraceRecorder()
     server = FastMCP(name)
     _register_legacy_tools(server, active_recorder)
     if include_isolated_tools:
+        active_store = session_store if session_store is not None else StatefulMcpSessionStore()
         effective_cfg = (
             IsolatedMcpConfig(
                 allowed_roots=isolated_config.allowed_roots,
@@ -1232,9 +1254,10 @@ def create_mcp_server(
                 recorder=isolated_config.recorder or active_recorder,
                 session_id=isolated_config.session_id,
                 ir_loader=isolated_config.ir_loader,
+                session_store=isolated_config.session_store or active_store,
             )
             if isolated_config is not None
-            else IsolatedMcpConfig(recorder=active_recorder)
+            else IsolatedMcpConfig(recorder=active_recorder, session_store=active_store)
         )
         _register_isolated_tools(server, effective_cfg)
     _register_trace_tool_and_resource(
@@ -1243,7 +1266,7 @@ def create_mcp_server(
     return server
 
 
-def create_isolated_mcp_server(
+def create_isolated_mcp_server(  # noqa: PLR0913
     name: str = "archigram",
     *,
     allowed_roots: Sequence[Path | str] | None = None,
@@ -1251,9 +1274,11 @@ def create_isolated_mcp_server(
     include_edit_trace_tool: bool = True,
     recorder: McpSessionTraceRecorder | None = None,
     ir_loader: Callable[[Path], CanonicalIR] | None = None,
+    session_store: StatefulMcpSessionStore | None = None,
 ) -> FastMCP:
     """Construct an isolated ArchiGram MCP server exposing ONLY server-side IR & rule tools."""
     active_recorder = recorder if recorder is not None else McpSessionTraceRecorder()
+    active_store = session_store if session_store is not None else StatefulMcpSessionStore()
     roots = normalize_allowed_roots(allowed_roots)
     spec_default = (
         resolve_allowlisted_path(
@@ -1270,6 +1295,7 @@ def create_isolated_mcp_server(
         default_spec_path=spec_default,
         recorder=active_recorder,
         ir_loader=ir_loader,
+        session_store=active_store,
     )
     server = FastMCP(name)
     _register_isolated_tools(server, config)
@@ -1277,6 +1303,68 @@ def create_isolated_mcp_server(
         server, active_recorder, include_edit_trace_tool=include_edit_trace_tool
     )
     return server
+
+
+def build_mcp_server(
+    *,
+    isolated: bool = True,
+    include_edit_trace_tool: bool = True,
+    config: IsolatedMcpConfig | None = None,
+) -> FastMCP:
+    """Build either an isolated or legacy FastMCP server from optional `IsolatedMcpConfig`."""
+    if isolated:
+        cfg = config if config is not None else IsolatedMcpConfig()
+        return create_isolated_mcp_server(
+            allowed_roots=cfg.allowed_roots,
+            default_spec_path=cfg.default_spec_path,
+            include_edit_trace_tool=include_edit_trace_tool,
+            recorder=cfg.recorder,
+            ir_loader=cfg.ir_loader,
+            session_store=cfg.session_store,
+        )
+    return create_mcp_server(
+        include_edit_trace_tool=include_edit_trace_tool,
+        recorder=config.recorder if config is not None else None,
+        isolated_config=config,
+    )
+
+
+def build_mcp_http_app(
+    server: FastMCP,
+    *,
+    transport: McpTransport | str = McpTransport.STREAMABLE_HTTP,
+    host: str = DEFAULT_MCP_HOST,
+) -> object:
+    """Return the Starlette ASGI app for opt-in `streamable-http` or `sse` MCP serving."""
+    resolved = McpTransport(transport)
+    if resolved is McpTransport.STREAMABLE_HTTP:
+        return server.streamable_http_app(host=host)
+    if resolved is McpTransport.SSE:
+        return server.sse_app(host=host)
+    msg = f"HTTP ASGI app requires 'streamable-http' or 'sse' transport, got {resolved.value!r}."
+    raise ValueError(msg)
+
+
+def run_mcp_server(
+    *,
+    isolated: bool = True,
+    include_edit_trace_tool: bool = True,
+    transport: McpTransport | str = McpTransport.STDIO,
+    host: str = DEFAULT_MCP_HOST,
+    port: int = DEFAULT_MCP_PORT,
+    config: IsolatedMcpConfig | None = None,
+) -> None:
+    """Run the ArchiGram MCP server over `stdio` or opt-in HTTP (`streamable-http` / `sse`)."""
+    resolved_transport = McpTransport(transport)
+    server = build_mcp_server(
+        isolated=isolated,
+        include_edit_trace_tool=include_edit_trace_tool,
+        config=config,
+    )
+    if resolved_transport is McpTransport.STDIO:
+        server.run(transport="stdio")
+        return
+    server.run(transport=resolved_transport.value, host=host, port=port)
 
 
 def run_mcp_stdio_server(
@@ -1288,13 +1376,24 @@ def run_mcp_stdio_server(
     ir_loader: Callable[[Path], CanonicalIR] | None = None,
 ) -> None:
     """Run the ArchiGram MCP server over stdio."""
-    if isolated:
-        server = create_isolated_mcp_server(
-            allowed_roots=allowed_roots,
-            default_spec_path=default_spec_path,
-            include_edit_trace_tool=include_edit_trace_tool,
-            ir_loader=ir_loader,
+    roots = normalize_allowed_roots(allowed_roots) if allowed_roots is not None else None
+    spec_path = (
+        resolve_allowlisted_path(
+            default_spec_path,
+            roots,
+            must_exist=True,
+            allowed_suffixes=sorted(_SPEC_ALLOWED_SUFFIXES),
         )
-    else:
-        server = create_mcp_server(include_edit_trace_tool=include_edit_trace_tool)
-    server.run(transport="stdio")
+        if default_spec_path is not None
+        else None
+    )
+    run_mcp_server(
+        isolated=isolated,
+        include_edit_trace_tool=include_edit_trace_tool,
+        transport=McpTransport.STDIO,
+        config=IsolatedMcpConfig(
+            allowed_roots=roots,
+            default_spec_path=spec_path,
+            ir_loader=ir_loader,
+        ),
+    )

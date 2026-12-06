@@ -227,7 +227,7 @@ def test_server_factory_tool_registration_modes(include_trace: bool) -> None:
             include_edit_trace_tool=include_trace,
         )
         iso_tools = {t.name for t in asyncio.run(iso_server.list_tools())}
-        expected_iso = {"inspect_source_digest", "mutate_curation_spec"}
+        expected_iso = {"archigram_project", "inspect_source_digest", "mutate_curation_spec"}
         if include_trace:
             expected_iso.add("get_session_edit_trace")
         assert iso_tools == expected_iso
