@@ -127,6 +127,7 @@ modules = [
     "archigram.features.emit_d2",
     "archigram.features.emit_plantuml",
     "archigram.features.emit_likec4",
+    "archigram.features.emit_html",
     "archigram.features.digest",
 ]
 

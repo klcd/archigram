@@ -15,8 +15,11 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 from archigram.domain.diagnostics import (
     DiagnosticSeverity,
     GateId,
+    LayoutDiagnosticReceipt,
     LintDiagnostic,
     LintReport,
+    QualityProfile,
+    resolve_quality_profile,
 )
 from archigram.domain.edit_trace import (
     AgentEditStep,
@@ -256,31 +259,70 @@ def _get_ir_digest_with_recorder(
     return _clamp_digest_to_tokens(digest_md, clamped_tokens)
 
 
+def _make_quality_error_diagnostic(exc: Exception) -> LintDiagnostic:
+    return LintDiagnostic(
+        gate=GateId.GATE_1_GROUNDING,
+        severity=DiagnosticSeverity.ERROR,
+        code="INVALID_QUALITY_PROFILE",
+        message=str(exc).strip() or "Invalid quality profile.",
+        offending_symbols=("quality",),
+        repair_hint="Pass quality='draft', quality='strict', or omit quality (None).",
+    )
+
+
 def _evaluate_for_mcp(
     ir_json: str,
     spec_yaml: str,
     recorder: McpSessionTraceRecorder,
     session_id: str = "default",
+    quality: QualityProfile | str | None = None,
 ) -> CuratedViewsPreviewReport:
     try:
-        ir = parse_canonical_ir_json(ir_json)
-    except Exception as exc:
-        report = LintReport.from_diagnostics((_make_ir_error_diagnostic(exc),))
+        resolved_quality = resolve_quality_profile(quality)
+    except ValueError as exc:
+        report = LintReport.from_diagnostics((_make_quality_error_diagnostic(exc),))
         recorder.record_evaluation(
             None, None, report, session_id=session_id, raw_yaml_len=len(spec_yaml)
         )
-        return CuratedViewsPreviewReport(passed=False, lint_report=report, views=())
+        return CuratedViewsPreviewReport(
+            passed=False, lint_report=report, views=(), receipts=report.receipts
+        )
+
+    try:
+        ir = parse_canonical_ir_json(ir_json)
+    except Exception as exc:
+        report = LintReport.from_diagnostics(
+            (_make_ir_error_diagnostic(exc),), quality=resolved_quality
+        )
+        recorder.record_evaluation(
+            None, None, report, session_id=session_id, raw_yaml_len=len(spec_yaml)
+        )
+        return CuratedViewsPreviewReport(
+            passed=False,
+            lint_report=report,
+            views=(),
+            quality=resolved_quality,
+            receipts=report.receipts,
+        )
 
     try:
         spec = parse_curation_spec_yaml(spec_yaml)
     except Exception as exc:
-        report = LintReport.from_diagnostics((make_schema_error_diagnostic(exc),))
+        report = LintReport.from_diagnostics(
+            (make_schema_error_diagnostic(exc),), quality=resolved_quality
+        )
         recorder.record_evaluation(
             ir, None, report, session_id=session_id, raw_yaml_len=len(spec_yaml)
         )
-        return CuratedViewsPreviewReport(passed=False, lint_report=report, views=())
+        return CuratedViewsPreviewReport(
+            passed=False,
+            lint_report=report,
+            views=(),
+            quality=resolved_quality,
+            receipts=report.receipts,
+        )
 
-    preview_report = evaluate_curation_spec(ir, spec)
+    preview_report = evaluate_curation_spec(ir, spec, quality=resolved_quality)
     recorder.record_evaluation(
         ir,
         spec,
@@ -296,16 +338,28 @@ def get_ir_digest(ir_json: str, max_tokens: int = 3800) -> str:
     return _get_ir_digest_with_recorder(ir_json, max_tokens, _DEFAULT_SESSION_RECORDER)
 
 
-def validate_curation_spec(ir_json: str, spec_yaml: str) -> str:
+def validate_curation_spec(
+    ir_json: str,
+    spec_yaml: str,
+    quality: QualityProfile | str | None = None,
+) -> str:
     """Parse CurationSpecV1 YAML, run reductions + Gates 1-5, and return JSON LintReport."""
-    preview_report = _evaluate_for_mcp(ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER)
-    return preview_report.lint_report.model_dump_json(indent=2)
+    preview_report = _evaluate_for_mcp(
+        ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER, quality=quality
+    )
+    return preview_report.lint_report.model_dump_json(indent=2, by_alias=True)
 
 
-def preview_curated_views(ir_json: str, spec_yaml: str) -> str:
+def preview_curated_views(
+    ir_json: str,
+    spec_yaml: str,
+    quality: QualityProfile | str | None = None,
+) -> str:
     """Compile every view in CurationSpecV1 and return JSON counts, lint report, and diagrams."""
-    preview_report = _evaluate_for_mcp(ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER)
-    return preview_report.model_dump_json(indent=2)
+    preview_report = _evaluate_for_mcp(
+        ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER, quality=quality
+    )
+    return preview_report.model_dump_json(indent=2, by_alias=True)
 
 
 def get_session_edit_trace(
@@ -396,12 +450,13 @@ class CurationMutationRequest(BaseModel):
     params_json: str
     source_path: str | None = None
     dry_run: bool = True
+    quality: QualityProfile | str | None = None
 
 
 class CurationMutationReport(BaseModel):
     """Structured JSON outcome returned by `mutate_curation_spec`."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
 
     passed: bool
     persisted: bool
@@ -411,6 +466,8 @@ class CurationMutationReport(BaseModel):
     op: str
     lint_report: LintReport
     views: tuple[CompiledViewPreview, ...] = Field(default_factory=tuple)
+    quality: QualityProfile | None = None
+    receipts: tuple[LayoutDiagnosticReceipt, ...] = Field(default_factory=tuple)
 
 
 @dataclass(frozen=True, slots=True)
@@ -749,6 +806,13 @@ def _verify_invariants_unchanged(
             raise ValueError(msg)
 
 
+def _safe_quality_for_error(raw_quality: QualityProfile | str | None) -> QualityProfile | None:
+    try:
+        return resolve_quality_profile(raw_quality)
+    except ValueError:
+        return None
+
+
 def _mutation_error_report(
     request: CurationMutationRequest,
     *,
@@ -758,6 +822,7 @@ def _mutation_error_report(
     recorder: McpSessionTraceRecorder,
     session_id: str,
 ) -> CurationMutationReport:
+    resolved_quality = _safe_quality_for_error(request.quality)
     diag = LintDiagnostic(
         gate=GateId.GATE_1_GROUNDING,
         severity=DiagnosticSeverity.ERROR,
@@ -767,7 +832,7 @@ def _mutation_error_report(
         message=message,
         repair_hint=repair_hint,
     )
-    report = LintReport.from_diagnostics((diag,))
+    report = LintReport.from_diagnostics((diag,), quality=resolved_quality)
     recorder.record_rejected_step(
         request.view_id,
         report,
@@ -783,6 +848,8 @@ def _mutation_error_report(
         op=request.op,
         lint_report=report,
         views=(),
+        quality=resolved_quality,
+        receipts=report.receipts,
     )
 
 
@@ -841,6 +908,7 @@ def _finalize_mutation_with_source(
 ) -> CurationMutationReport:
     recorder = cfg.recorder if cfg.recorder is not None else _DEFAULT_SESSION_RECORDER
     loader = cfg.ir_loader if cfg.ir_loader is not None else _default_ir_loader
+    resolved_quality = resolve_quality_profile(request.quality)
     try:
         resolved_source = resolve_allowlisted_path(source_path, roots, must_exist=True)
         observed_ir = loader(resolved_source)
@@ -854,7 +922,7 @@ def _finalize_mutation_with_source(
             session_id=cfg.session_id,
         )
 
-    preview_report = evaluate_curation_spec(observed_ir, updated_spec)
+    preview_report = evaluate_curation_spec(observed_ir, updated_spec, quality=resolved_quality)
     dumped_yaml = dump_curation_spec_yaml(updated_spec)
     recorder.record_evaluation(
         observed_ir,
@@ -878,6 +946,8 @@ def _finalize_mutation_with_source(
         op=request.op,
         lint_report=preview_report.lint_report,
         views=preview_report.views,
+        quality=preview_report.quality,
+        receipts=preview_report.receipts,
     )
 
 
@@ -894,6 +964,7 @@ def apply_curation_rule_op(
     )
 
     try:
+        resolved_quality = resolve_quality_profile(request.quality)
         roots = normalize_allowed_roots(cfg.allowed_roots)
         resolved_spec = resolve_allowlisted_path(
             raw_spec,
@@ -935,7 +1006,7 @@ def apply_curation_rule_op(
             request, request.source_path, resolved_spec, updated_spec, roots, cfg
         )
 
-    report = LintReport(passed=True)
+    report = LintReport(passed=True, quality=resolved_quality)
     dumped_yaml = dump_curation_spec_yaml(updated_spec)
     recorder.record_evaluation(
         None,
@@ -959,16 +1030,19 @@ def apply_curation_rule_op(
         op=request.op,
         lint_report=report,
         views=(),
+        quality=resolved_quality,
+        receipts=report.receipts,
     )
 
 
-def mutate_curation_spec(
+def mutate_curation_spec(  # noqa: PLR0913, PLR0917
     spec_path: str,
     view_id: str,
     op: str,
     params_json: str,
     source_path: str | None = None,
     dry_run: bool = True,
+    quality: QualityProfile | str | None = None,
 ) -> str:
     """Apply a closed-world view rule/scope mutation and return JSON CurationMutationReport."""
     request = CurationMutationRequest(
@@ -978,8 +1052,9 @@ def mutate_curation_spec(
         params_json=params_json,
         source_path=source_path,
         dry_run=dry_run,
+        quality=quality,
     )
-    return apply_curation_rule_op(request).model_dump_json(indent=2)
+    return apply_curation_rule_op(request).model_dump_json(indent=2, by_alias=True)
 
 
 def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceRecorder) -> None:
@@ -991,18 +1066,24 @@ def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceReco
         )
 
     def _tool_validate_curation_spec(
-        ir_json: str, spec_yaml: str, session_id: str = "default"
+        ir_json: str,
+        spec_yaml: str,
+        session_id: str = "default",
+        quality: str | None = None,
     ) -> str:
         return _evaluate_for_mcp(
-            ir_json, spec_yaml, active_recorder, session_id=session_id
-        ).lint_report.model_dump_json(indent=2)
+            ir_json, spec_yaml, active_recorder, session_id=session_id, quality=quality
+        ).lint_report.model_dump_json(indent=2, by_alias=True)
 
     def _tool_preview_curated_views(
-        ir_json: str, spec_yaml: str, session_id: str = "default"
+        ir_json: str,
+        spec_yaml: str,
+        session_id: str = "default",
+        quality: str | None = None,
     ) -> str:
         return _evaluate_for_mcp(
-            ir_json, spec_yaml, active_recorder, session_id=session_id
-        ).model_dump_json(indent=2)
+            ir_json, spec_yaml, active_recorder, session_id=session_id, quality=quality
+        ).model_dump_json(indent=2, by_alias=True)
 
     server.add_tool(
         _tool_get_ir_digest,
@@ -1019,7 +1100,7 @@ def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceReco
         description=(
             "Parse CurationSpecV1 YAML, execute reductions + Gates 1-5, and return a "
             "structured JSON LintReport with passed, offending_symbols, witness_path, "
-            "and actionable repair_hints."
+            "repair_hints, and canonical receipts with supportedFixes."
         ),
     )
     server.add_tool(
@@ -1027,8 +1108,8 @@ def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceReco
         name="preview_curated_views",
         description=(
             "Compile every view in CurationSpecV1, returning JSON with per-view "
-            "node/edge/branch counts, LintReport summary, and deterministically emitted "
-            ".mmd / .d2 / .puml / .c4 / .dot diagram text."
+            "node/edge/branch counts, LintReport + receipts summary, and deterministically "
+            "emitted .mmd / .d2 / .puml / .c4 / .dot diagram text."
         ),
     )
 
@@ -1042,13 +1123,14 @@ def _register_isolated_tools(
     ) -> str:
         return _inspect_source_digest_with_config(source_path, max_tokens, config, session_id)
 
-    def _tool_mutate_curation_spec(
+    def _tool_mutate_curation_spec(  # noqa: PLR0913, PLR0917
         spec_path: str,
         view_id: str,
         op: str,
         params_json: str,
         source_path: str | None = None,
         dry_run: bool = True,
+        quality: str | None = None,
     ) -> str:
         try:
             request = CurationMutationRequest(
@@ -1058,6 +1140,7 @@ def _register_isolated_tools(
                 params_json=params_json,
                 source_path=source_path,
                 dry_run=dry_run,
+                quality=quality,
             )
         except ValidationError as exc:
             recorder = config.recorder if config.recorder is not None else _DEFAULT_SESSION_RECORDER
@@ -1069,14 +1152,17 @@ def _register_isolated_tools(
                     params_json=params_json,
                     source_path=source_path,
                     dry_run=dry_run,
+                    quality=quality,
                 ),
                 code="INVALID_MUTATION_REQUEST",
                 message=str(exc),
                 repair_hint="Provide non-blank view_id and op with valid JSON params_json.",
                 recorder=recorder,
                 session_id=config.session_id,
-            ).model_dump_json(indent=2)
-        return apply_curation_rule_op(request, config=config).model_dump_json(indent=2)
+            ).model_dump_json(indent=2, by_alias=True)
+        return apply_curation_rule_op(request, config=config).model_dump_json(
+            indent=2, by_alias=True
+        )
 
     server.add_tool(
         _tool_inspect_source_digest,

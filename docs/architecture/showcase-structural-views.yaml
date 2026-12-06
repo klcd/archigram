@@ -27,6 +27,8 @@ views:
     - archigram.features.emit_d2
     - archigram.features.emit_plantuml
     - archigram.features.emit_likec4
+    - archigram.features.emit_html
+    - archigram.features.emit_html.*
     preserve_edge_relations: []
     preserve_concurrency_kind: true
     max_fanout_product: 250
@@ -158,6 +160,8 @@ views:
     - archigram.features.emit_d2
     - archigram.features.emit_plantuml
     - archigram.features.emit_likec4
+    - archigram.features.emit_html
+    - archigram.features.emit_html.*
     preserve_edge_relations: []
     preserve_concurrency_kind: true
     max_fanout_product: 250

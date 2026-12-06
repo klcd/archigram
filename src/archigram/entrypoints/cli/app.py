@@ -10,10 +10,12 @@ from typing import TYPE_CHECKING, Annotated
 import typer
 from pydantic import ValidationError
 
+from archigram.domain.diagnostics import QualityProfile, resolve_quality_profile
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
 from archigram.entrypoints.cli.edit_trace_viewer import viewer_app
 from archigram.entrypoints.cli.guardrails import guardrails_app
+from archigram.entrypoints.cli.html_target import html_app
 from archigram.entrypoints.cli.invariant_lock import invariants_app
 from archigram.entrypoints.cli.markdown_sync import sync_markdown_views
 from archigram.entrypoints.cli.pipeline import (
@@ -49,6 +51,7 @@ app.add_typer(curate_app, name="curate")
 app.add_typer(viewer_app, name="edit-trace-viewer")
 app.add_typer(invariants_app, name="invariants")
 app.add_typer(guardrails_app, name="guardrails")
+app.add_typer(html_app, name="html")
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +65,9 @@ class ApplyOptions:
     check_only: bool = False
     sync_md: Path | None = None
     mermaid_theme: Path | None = None
+    quality: QualityProfile | None = None
+    output_json: bool = False
+    layout_json: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,7 +78,9 @@ class LintOptions:
     spec_path: Path
     input_format: InputFormat = InputFormat.AUTO
     output_json: bool = False
+    layout_json: bool = False
     mermaid_theme: Path | None = None
+    quality: QualityProfile | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +115,8 @@ def apply_regeneration_command(options: ApplyOptions) -> str:
         flags.append(("--sync-md", str(options.sync_md)))
     if options.mermaid_theme is not None:
         flags.append(("--mermaid-theme", str(options.mermaid_theme)))
+    if options.quality is not None:
+        flags.append(("--quality", options.quality.value))
     return format_regeneration_command("apply", options.input_path, flags)
 
 
@@ -148,12 +158,30 @@ def _emit_apply_summary(outcome: ApplySyncOutcome, options: ApplyOptions) -> Non
         typer.echo(f"  [WROTE] {path}")
 
 
+def _emit_apply_output(outcome: ApplySyncOutcome, options: ApplyOptions) -> None:
+    if options.layout_json:
+        typer.echo(outcome.compilation.lint_report.model_dump_receipt_json(quality=options.quality))
+        return
+    if options.output_json:
+        typer.echo(
+            build_apply_check_report(outcome, options).model_dump_json(indent=2, by_alias=True)
+        )
+        return
+    _emit_apply_summary(outcome, options)
+
+
 def execute_apply(options: ApplyOptions) -> ApplySyncOutcome:
     """Run deterministic `apply` (or `apply --check`) pipeline without Typer framing."""
+    resolved_quality = resolve_quality_profile(options.quality)
     observed_ir = load_canonical_ir(options.input_path, options.input_format)
     spec = load_curation_spec(options.spec_path)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
-    compilation = compile_and_lint_pipeline(observed_ir, spec, mermaid_theme=theme)
+    compilation = compile_and_lint_pipeline(
+        observed_ir,
+        spec,
+        mermaid_theme=theme,
+        quality=resolved_quality,
+    )
     return sync_compiled_artifacts(
         compilation,
         options.out_dir,
@@ -165,10 +193,16 @@ def execute_apply(options: ApplyOptions) -> ApplySyncOutcome:
 
 def execute_lint(options: LintOptions) -> PipelineCompilationResult:
     """Run deterministic 5-Gate `lint` pipeline without Typer framing."""
+    resolved_quality = resolve_quality_profile(options.quality)
     observed_ir = load_canonical_ir(options.input_path, options.input_format)
     spec = load_curation_spec(options.spec_path)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
-    return compile_and_lint_pipeline(observed_ir, spec, mermaid_theme=theme)
+    return compile_and_lint_pipeline(
+        observed_ir,
+        spec,
+        mermaid_theme=theme,
+        quality=resolved_quality,
+    )
 
 
 def _load_optional_base(
@@ -248,6 +282,24 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
             help="Optional path to mermaid-theme.yaml (defaults to sibling of --spec).",
         ),
     ] = None,
+    quality: Annotated[
+        QualityProfile | None,
+        typer.Option(
+            "--quality",
+            help="Quality gate profile: 'draft' (Gates 1-3) or 'strict' (0 errors & warnings).",
+        ),
+    ] = None,
+    output_json: Annotated[
+        bool,
+        typer.Option("--json", help="Emit structured ApplyCheckReport JSON with receipts."),
+    ] = False,
+    layout_json: Annotated[
+        bool,
+        typer.Option(
+            "--layout-json",
+            help="Emit structured diagnostic receipt JSON (with supportedFixes).",
+        ),
+    ] = False,
 ) -> None:
     """Compile Canonical IR + CurationSpecV1 into deterministic diagram files (or --check)."""
     options = ApplyOptions(
@@ -258,6 +310,9 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
         check_only=check,
         sync_md=sync_md,
         mermaid_theme=mermaid_theme,
+        quality=quality,
+        output_json=output_json,
+        layout_json=layout_json,
     )
     try:
         outcome = execute_apply(options)
@@ -265,13 +320,13 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
         typer.echo(f"Input/Usage Error: {exc}", err=True)
         raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
 
-    _emit_apply_summary(outcome, options)
+    _emit_apply_output(outcome, options)
     if not outcome.is_clean:
         raise typer.Exit(code=EXIT_LINT_OR_DRIFT)
 
 
 @app.command("lint")
-def lint_cmd(
+def lint_cmd(  # noqa: PLR0913, PLR0917
     input_path: Annotated[
         Path,
         typer.Argument(help="Path to input topology/trace file (.dot, .json, .scip, .puml)."),
@@ -290,11 +345,25 @@ def lint_cmd(
         bool,
         typer.Option("--json", help="Emit structured LintReport JSON instead of human text."),
     ] = False,
+    layout_json: Annotated[
+        bool,
+        typer.Option(
+            "--layout-json",
+            help="Emit structured diagnostic receipt JSON (with supportedFixes).",
+        ),
+    ] = False,
     mermaid_theme: Annotated[
         Path | None,
         typer.Option(
             "--mermaid-theme",
             help="Optional path to mermaid-theme.yaml (defaults to sibling of --spec).",
+        ),
+    ] = None,
+    quality: Annotated[
+        QualityProfile | None,
+        typer.Option(
+            "--quality",
+            help="Quality gate profile: 'draft' (Gates 1-3) or 'strict' (0 errors & warnings).",
         ),
     ] = None,
 ) -> None:
@@ -306,7 +375,9 @@ def lint_cmd(
                 spec_path=spec,
                 input_format=input_format,
                 output_json=output_json,
+                layout_json=layout_json,
                 mermaid_theme=mermaid_theme,
+                quality=quality,
             )
         )
     except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:
@@ -314,8 +385,16 @@ def lint_cmd(
         raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
 
     report = compilation.lint_report
-    if output_json:
-        typer.echo(report.model_dump_json(indent=2))
+    if layout_json:
+        typer.echo(report.model_dump_receipt_json(quality=quality))
+    elif output_json:
+        typer.echo(
+            report.model_dump_json(
+                indent=2,
+                by_alias=True,
+                exclude={"diagnostics": {"__all__": {"subject", "evidence", "supported_fixes"}}},
+            )
+        )
     else:
         typer.echo(format_lint_report_text(report))
 

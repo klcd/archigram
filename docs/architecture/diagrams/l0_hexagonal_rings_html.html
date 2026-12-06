@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L0: ArchiGram Hexagonal Rings &amp; Capability Groups (Interactive HTML)</title>
+  <style id="ag-style">:root{color-scheme:light dark;--bg:#ffffff;--bg-el:#f8fafc;--bg-sub:#f1f5f9;
+--ink:#0f172a;--ink-m:#475569;--ink-f:#64748b;--bd:#cbd5e1;--bd-s:#94a3b8;
+--acc:#0f766e;--acc-s:rgba(15,118,110,.12);--up:#2563eb;--up-s:rgba(37,99,235,.14);
+--dn:#d97706;--dn-s:rgba(217,119,6,.14);--par:#059669;--par-s:rgba(5,150,105,.12);
+--ser:#d97706;--ser-s:rgba(217,119,6,.12);--pri:#7c3aed;--pri-s:rgba(124,58,237,.12);
+--err:#dc2626;--err-s:rgba(220,38,38,.12);
+--sans:ui-sans-serif,system-ui,-apple-system,sans-serif;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
+--bg:#0b0f19;--bg-el:#111827;--bg-sub:#172136;--ink:#f1f5f9;--ink-m:#94a3b8;
+--ink-f:#64748b;--bd:#1e293b;--bd-s:#334155;--acc:#2dd4bf;--acc-s:rgba(45,212,191,.15);
+--up:#60a5fa;--up-s:rgba(96,165,250,.18);--dn:#fbbf24;--dn-s:rgba(251,191,36,.18);
+--par:#34d399;--par-s:rgba(52,211,153,.14);--ser:#fbbf24;--ser-s:rgba(251,191,36,.14);
+--pri:#a78bfa;--pri-s:rgba(167,139,250,.14);--err:#f87171;--err-s:rgba(248,113,113,.16)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0b0f19;--bg-el:#111827;--bg-sub:#172136;
+--ink:#f1f5f9;--ink-m:#94a3b8;--ink-f:#64748b;--bd:#1e293b;--bd-s:#334155;
+--acc:#2dd4bf;--acc-s:rgba(45,212,191,.15);--up:#60a5fa;--up-s:rgba(96,165,250,.18);
+--dn:#fbbf24;--dn-s:rgba(251,191,36,.18);--par:#34d399;--par-s:rgba(52,211,153,.14);
+--ser:#fbbf24;--ser-s:rgba(251,191,36,.14);--pri:#a78bfa;--pri-s:rgba(167,139,250,.14);
+--err:#f87171;--err-s:rgba(248,113,113,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45}
+.ag-hd{border-bottom:1px solid var(--bd);background:var(--bg-el);padding:.75rem 1.2rem}
+.ag-hd-row{max-width:1480px;margin:0 auto;display:flex;flex-wrap:wrap;gap:.7rem;
+justify-content:space-between;align-items:center}
+.ag-title{margin:0;font-size:1.15rem;letter-spacing:-.01em}
+.ag-pills{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.3rem}
+.ag-pill{display:inline-flex;align-items:center;padding:.12rem .5rem;border-radius:999px;
+border:1px solid var(--bd);background:var(--bg-sub);font-family:var(--mono);font-size:.71rem;
+color:var(--ink-m)}
+.ag-bar{max-width:1480px;margin:.6rem auto 0;display:flex;flex-wrap:wrap;gap:.5rem;
+justify-content:space-between;align-items:center}
+.ag-btns{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.ag-btn{border:1px solid var(--bd-s);background:var(--bg);color:var(--ink);border-radius:6px;
+padding:.28rem .6rem;font-family:var(--mono);font-size:.73rem;cursor:pointer}
+.ag-btn:hover{border-color:var(--acc)}
+.ag-btn[aria-pressed="true"]{background:var(--acc-s);border-color:var(--acc);
+color:var(--acc);font-weight:600}
+.ag-search{border:1px solid var(--bd-s);background:var(--bg);color:var(--ink);border-radius:6px;
+padding:.3rem .6rem;font-family:var(--mono);font-size:.75rem;min-width:230px}
+.ag-main{max-width:1480px;margin:0 auto;padding:.9rem 1.2rem;display:grid;
+grid-template-columns:minmax(0,1fr) 330px;gap:.9rem;align-items:start}
+.ag-panel{background:var(--bg-el);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.ag-panel-h{padding:.55rem .85rem;border-bottom:1px solid var(--bd);font-family:var(--mono);
+font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-f);
+display:flex;justify-content:space-between;align-items:center}
+.ag-canvas{background:var(--bg);overflow:auto;max-height:78vh;padding:.6rem}
+.ag-canvas svg{display:block;max-width:100%;height:auto}
+.ag-card{padding:.85rem;display:flex;flex-direction:column;gap:.75rem;max-height:78vh;
+overflow-y:auto}
+.ag-sec{font-family:var(--mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;
+color:var(--ink-f);margin:0 0 .3rem}
+.ag-kv{font-family:var(--mono);font-size:.75rem;background:var(--bg-sub);padding:.5rem .65rem;
+border-radius:7px;border:1px solid var(--bd);word-break:break-word}
+.ag-chip-btn{border:1px solid var(--bd-s);background:var(--bg);color:var(--ink);
+border-radius:999px;padding:.14rem .5rem;font-family:var(--mono);font-size:.69rem;cursor:pointer}
+.ag-chip-btn.up{border-color:var(--up);background:var(--up-s);color:var(--up)}
+.ag-chip-btn.dn{border-color:var(--dn);background:var(--dn-s);color:var(--dn)}
+.ag-lifeline{stroke:var(--bd-s);stroke-width:1;stroke-dasharray:4 4;opacity:.55}
+.ag-lane-box{fill:var(--bg-sub);stroke:var(--bd-s);stroke-width:1.2}
+.ag-lane-txt{font-family:var(--mono);font-size:10.5px;font-weight:600;fill:var(--ink);
+text-anchor:middle}
+.ag-gb{fill:var(--bg-el);fill-opacity:.7;stroke:var(--bd-s);stroke-width:1.4}
+.ag-g-parallel>.ag-gb{stroke:var(--par);stroke-dasharray:6 4;fill:var(--par-s);fill-opacity:.22}
+.ag-g-series>.ag-gb{stroke:var(--ser);fill:var(--ser-s);fill-opacity:.16}
+.ag-g-prime>.ag-gb{stroke:var(--pri);fill:var(--pri-s);fill-opacity:.18}
+.ag-g-container>.ag-gb{stroke:var(--acc);stroke-dasharray:5 3;fill:var(--acc-s);fill-opacity:.12}
+.ag-gh{cursor:pointer}.ag-gh-bg{fill:var(--bg-sub);opacity:.95}
+.ag-gt{font-family:var(--mono);font-size:10.5px;font-weight:700;fill:var(--ink);pointer-events:none}
+.ag-gs{font-family:var(--mono);font-size:9.5px;fill:var(--ink-m);text-anchor:end;
+pointer-events:none}
+.ag-sum-box{fill:var(--bg-el);stroke:var(--bd-s);stroke-width:1.2;stroke-dasharray:3 2}
+.ag-sum-t1{font-family:var(--mono);font-size:10.5px;font-weight:700;fill:var(--ink)}
+.ag-sum-t2{font-family:var(--mono);font-size:10px;fill:var(--acc)}
+.ag-poset-group[data-collapsed="true"]>.ag-poset-expanded{display:none}
+.ag-poset-group[data-collapsed="false"]>.ag-poset-summary{display:none}
+.ag-n{cursor:pointer;transition:opacity .12s ease}
+.ag-nb{fill:var(--bg-el);stroke:var(--bd-s);stroke-width:1.5}
+.ag-st-error>.ag-nb{stroke:var(--err);fill:var(--err-s)}
+.ag-st-ok>.ag-nb{stroke:var(--par)}
+.ag-nbadge{font-family:var(--mono);font-size:8.5px;font-weight:700;fill:var(--acc)}
+.ag-nt{font-family:var(--mono);font-size:11px;font-weight:700;fill:var(--ink)}
+.ag-ns{font-family:var(--mono);font-size:9.2px;fill:var(--ink-m)}
+.ag-eh{fill:none;stroke:var(--bg);stroke-width:5.5;stroke-linecap:round;opacity:.92}
+.ag-el{fill:none;stroke:var(--bd-s);stroke-width:1.6;marker-end:url(#ag-arrow)}
+.ag-e-async .ag-el{stroke-dasharray:5 3}
+.ag-ah{fill:var(--bd-s)}.ag-ah-up{fill:var(--up)}.ag-ah-dn{fill:var(--dn)}
+.ag-dimmed,.ag-unrelated{opacity:.18}
+.ag-n.ag-selected>.ag-nb{stroke:var(--acc);stroke-width:2.8}
+.ag-n.ag-upstream>.ag-nb{stroke:var(--up);stroke-width:2.4;fill:var(--up-s)}
+.ag-n.ag-downstream>.ag-nb{stroke:var(--dn);stroke-width:2.4;fill:var(--dn-s)}
+.ag-e.ag-upstream .ag-el{stroke:var(--up);stroke-width:2.2;marker-end:url(#ag-arrow-up)}
+.ag-e.ag-downstream .ag-el{stroke:var(--dn);stroke-width:2.2;marker-end:url(#ag-arrow-dn)}
+.ag-e-hidden{display:none}
+@media(max-width:1040px){.ag-main{grid-template-columns:1fr}.ag-canvas,.ag-card{max-height:none}}</style>
+</head>
+<body>
+  <header class="ag-hd">
+    <div class="ag-hd-row">
+      <div>
+        <h1 class="ag-title">L0: ArchiGram Hexagonal Rings &amp; Capability Groups (Interactive HTML)</h1>
+        <div class="ag-pills">
+          <span class="ag-pill">structural_graph: archigram</span><span class="ag-pill">nodes: 12</span><span class="ag-pill">edges: 34</span><span class="ag-pill">containers: 3</span>
+        </div>
+      </div>
+      <div class="ag-btns" role="group" aria-label="Theme and Export">
+        <button class="ag-btn" type="button" data-ag-theme="auto" aria-pressed="true">Auto</button>
+        <button class="ag-btn" type="button" data-ag-theme="light" aria-pressed="false">Light</button>
+        <button class="ag-btn" type="button" data-ag-theme="dark" aria-pressed="false">Dark</button>
+        <button id="ag-export-svg" class="ag-btn" type="button">Export SVG</button>
+        <button id="ag-export-png" class="ag-btn" type="button">Export PNG</button>
+      </div>
+    </div>
+    <div class="ag-bar">
+      <div class="ag-btns">
+        <input id="ag-search" class="ag-search" type="search" placeholder="Search ID, label, signature (/)" aria-label="Semantic search" />
+        <span id="ag-search-count" class="ag-pill">0 nodes</span>
+        <button id="ag-expand-all" class="ag-btn" type="button">Expand All</button><button id="ag-collapse-all" class="ag-btn" type="button">Collapse All</button>
+        <button id="ag-clear-sel" class="ag-btn" type="button">Clear</button>
+      </div>
+      <div class="ag-btns">
+        <span id="ag-reach-info" class="ag-pill">Causal Reach: click any node</span>
+        <button id="ag-zoom-out" class="ag-btn" type="button">-</button>
+        <button id="ag-zoom-fit" class="ag-btn" type="button">Fit</button>
+        <button id="ag-zoom-in" class="ag-btn" type="button">+</button>
+      </div>
+    </div>
+  </header>
+  <main class="ag-main">
+    <section class="ag-panel">
+      <div class="ag-panel-h"><span>Interactive SVG Canvas</span><span>Keys: / search · Esc clear</span></div>
+      <div id="ag-canvas" class="ag-canvas"><svg id="ag-svg" viewBox="0 0 1110 916" width="1110" height="916" role="img" aria-label="L0: ArchiGram Hexagonal Rings &amp; Capability Groups (Interactive HTML)"><defs><marker id="ag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="ag-ah" /></marker><marker id="ag-arrow-up" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="ag-ah-up" /></marker><marker id="ag-arrow-dn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0 1 L10 5 L0 9 z" class="ag-ah-dn" /></marker></defs><g id="ag-viewport"><g class="ag-edges"><g class="ag-e" data-src="cli_dataplane" data-dst="archigram"><path d="M549 164 C549 90 549 90 549 16" class="ag-eh"/><path d="M549 164 C549 90 549 90 549 16" class="ag-el"/></g><g class="ag-e" data-src="cli_dataplane" data-dst="feature_ingestors"><path d="M552 164 C552 259 552 259 552 354" class="ag-eh"/><path d="M552 164 C552 259 552 259 552 354" class="ag-el"/></g><g class="ag-e" data-src="cli_dataplane" data-dst="feature_ingestors"><path d="M555 164 C555 259 555 259 555 354" class="ag-eh"/><path d="M555 164 C555 259 555 259 555 354" class="ag-el"/></g><g class="ag-e" data-src="cli_dataplane" data-dst="mcp_controlplane"><path d="M558 164 C558 182 558 182 558 200" class="ag-eh"/><path d="M558 164 C558 182 558 182 558 200" class="ag-el"/></g><g class="ag-e" data-src="cli_dataplane" data-dst="mcp_controlplane"><path d="M561 164 C561 182 561 182 561 200" class="ag-eh"/><path d="M561 164 C561 182 561 182 561 200" class="ag-el"/></g><g class="ag-e" data-src="feature_digest" data-dst="domain_core"><path d="M133 414 C133 439 445 439 445 464" class="ag-eh"/><path d="M133 414 C133 439 445 439 445 464" class="ag-el"/></g><g class="ag-e" data-src="feature_digest" data-dst="domain_core"><path d="M136 414 C136 439 448 439 448 464" class="ag-eh"/><path d="M136 414 C136 439 448 439 448 464" class="ag-el"/></g><g class="ag-e" data-src="feature_emitters" data-dst="domain_core"><path d="M347 414 C347 439 451 439 451 464" class="ag-eh"/><path d="M347 414 C347 439 451 439 451 464" class="ag-el"/></g><g class="ag-e" data-src="feature_emitters" data-dst="domain_core"><path d="M350 414 C350 439 454 439 454 464" class="ag-eh"/><path d="M350 414 C350 439 454 439 454 464" class="ag-el"/></g><g class="ag-e" data-src="feature_emitters" data-dst="domain_core"><path d="M353 414 C353 439 457 439 457 464" class="ag-eh"/><path d="M353 414 C353 439 457 439 457 464" class="ag-el"/></g><g class="ag-e" data-src="feature_ingestors" data-dst="domain_core"><path d="M549 414 C549 439 445 439 445 464" class="ag-eh"/><path d="M549 414 C549 439 445 439 445 464" class="ag-el"/></g><g class="ag-e" data-src="feature_ingestors" data-dst="domain_core"><path d="M552 414 C552 439 448 439 448 464" class="ag-eh"/><path d="M552 414 C552 439 448 439 448 464" class="ag-el"/></g><g class="ag-e" data-src="feature_ingestors" data-dst="domain_core"><path d="M555 414 C555 439 451 439 451 464" class="ag-eh"/><path d="M555 414 C555 439 451 439 451 464" class="ag-el"/></g><g class="ag-e" data-src="feature_ingestors" data-dst="ports_contracts"><path d="M558 414 C558 439 662 439 662 464" class="ag-eh"/><path d="M558 414 C558 439 662 439 662 464" class="ag-el"/></g><g class="ag-e" data-src="feature_ingestors" data-dst="ports_contracts"><path d="M561 414 C561 439 665 439 665 464" class="ag-eh"/><path d="M561 414 C561 439 665 439 665 464" class="ag-el"/></g><g class="ag-e" data-src="feature_linters" data-dst="domain_core"><path d="M757 414 C757 439 445 439 445 464" class="ag-eh"/><path d="M757 414 C757 439 445 439 445 464" class="ag-el"/></g><g class="ag-e" data-src="feature_linters" data-dst="domain_core"><path d="M760 414 C760 439 448 439 448 464" class="ag-eh"/><path d="M760 414 C760 439 448 439 448 464" class="ag-el"/></g><g class="ag-e" data-src="feature_linters" data-dst="domain_core"><path d="M763 414 C763 439 451 439 451 464" class="ag-eh"/><path d="M763 414 C763 439 451 439 451 464" class="ag-el"/></g><g class="ag-e" data-src="feature_linters" data-dst="ports_contracts"><path d="M766 414 C766 439 662 439 662 464" class="ag-eh"/><path d="M766 414 C766 439 662 439 662 464" class="ag-el"/></g><g class="ag-e" data-src="feature_linters" data-dst="ports_contracts"><path d="M769 414 C769 439 665 439 665 464" class="ag-eh"/><path d="M769 414 C769 439 665 439 665 464" class="ag-el"/></g><g class="ag-e" data-src="feature_linters" data-dst="ports_contracts"><path d="M757 414 C757 439 653 439 653 464" class="ag-eh"/><path d="M757 414 C757 439 653 439 653 464" class="ag-el"/></g><g class="ag-e" data-src="feature_linters" data-dst="ports_contracts"><path d="M760 414 C760 439 656 439 656 464" class="ag-eh"/><path d="M760 414 C760 439 656 439 656 464" class="ag-el"/></g><g class="ag-e" data-src="feature_reducers" data-dst="domain_core"><path d="M971 414 C971 439 451 439 451 464" class="ag-eh"/><path d="M971 414 C971 439 451 439 451 464" class="ag-el"/></g><g class="ag-e" data-src="feature_reducers" data-dst="domain_core"><path d="M974 414 C974 439 454 439 454 464" class="ag-eh"/><path d="M974 414 C974 439 454 439 454 464" class="ag-el"/></g><g class="ag-e" data-src="feature_reducers" data-dst="domain_core"><path d="M977 414 C977 439 457 439 457 464" class="ag-eh"/><path d="M977 414 C977 439 457 439 457 464" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_digest"><path d="M549 260 C549 307 133 307 133 354" class="ag-eh"/><path d="M549 260 C549 307 133 307 133 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_digest"><path d="M552 260 C552 307 136 307 136 354" class="ag-eh"/><path d="M552 260 C552 307 136 307 136 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_digest"><path d="M555 260 C555 307 139 307 139 354" class="ag-eh"/><path d="M555 260 C555 307 139 307 139 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_emitters"><path d="M558 260 C558 307 350 307 350 354" class="ag-eh"/><path d="M558 260 C558 307 350 307 350 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_emitters"><path d="M561 260 C561 307 353 307 353 354" class="ag-eh"/><path d="M561 260 C561 307 353 307 353 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_linters"><path d="M549 260 C549 307 757 307 757 354" class="ag-eh"/><path d="M549 260 C549 307 757 307 757 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_linters"><path d="M552 260 C552 307 760 307 760 354" class="ag-eh"/><path d="M552 260 C552 307 760 307 760 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_reducers"><path d="M555 260 C555 307 971 307 971 354" class="ag-eh"/><path d="M555 260 C555 307 971 307 971 354" class="ag-el"/></g><g class="ag-e" data-src="mcp_controlplane" data-dst="feature_reducers"><path d="M558 260 C558 307 974 307 974 354" class="ag-eh"/><path d="M558 260 C558 307 974 307 974 354" class="ag-el"/></g></g><g class="ag-nodes-root"><g class="ag-poset-group ag-g-container" id="node-983b0390cb19" data-node-id="archigram" data-poset-group-id="archigram" data-poset-kind="container" data-collapsed="false" data-span-count="9" data-concurrency-width="1" data-p50-ns="0" data-p95-ns="0" data-p50="0ns" data-p95="0ns"><rect x="18" y="18" width="1074" height="520" rx="10" class="ag-gb" /><g class="ag-gh" data-toggle-poset="archigram" tabindex="0" role="button" aria-expanded="true" aria-label="Toggle archigram"><rect x="19" y="19" width="1072" height="26" rx="8" class="ag-gh-bg" /><text x="28" y="36" class="ag-gt"><tspan class="ag-g-chev">▾ </tspan>archigram</text><text x="1082" y="36" class="ag-gs">package · 9 nodes</text></g><g class="ag-poset-summary"><rect x="28" y="52" width="1054" height="68" rx="8" class="ag-sum-box" /><text x="38" y="73" class="ag-sum-t1">9 nodes · 33 internal edges</text><text x="38" y="92" class="ag-sum-t2">Click header to expand container</text></g><g class="ag-poset-expanded"><g class="ag-poset-group ag-g-container" id="node-6a8ce0970cb2" data-node-id="archigram.entrypoints" data-poset-group-id="archigram.entrypoints" data-poset-kind="container" data-collapsed="false" data-span-count="2" data-concurrency-width="1" data-p50-ns="0" data-p95-ns="0" data-p50="0ns" data-p95="0ns"><rect x="448" y="554" width="214" height="212" rx="10" class="ag-gb" /><g class="ag-gh" data-toggle-poset="archigram.entrypoints" tabindex="0" role="button" aria-expanded="true" aria-label="Toggle entrypoints"><rect x="449" y="555" width="212" height="26" rx="8" class="ag-gh-bg" /><text x="458" y="572" class="ag-gt"><tspan class="ag-g-chev">▾ </tspan>entrypoints</text><text x="652" y="572" class="ag-gs">package · 2 nodes</text></g><g class="ag-poset-summary"><rect x="458" y="588" width="194" height="68" rx="8" class="ag-sum-box" /><text x="468" y="609" class="ag-sum-t1">2 nodes · 2 internal edges</text><text x="468" y="628" class="ag-sum-t2">Click header to expand container</text></g><g class="ag-poset-expanded"><g class="ag-n" id="node-493a5be514cb" data-node-id="cli_dataplane" tabindex="0" role="button"><rect x="462" y="106" width="186" height="58" rx="8" class="ag-nb"/><text x="471" y="122" class="ag-nbadge">SUPERNOD</text><text x="471" y="140" class="ag-nt">CLI Data Plane</text><text x="471" y="156" class="ag-ns">cli_dataplane</text></g><g class="ag-n" id="node-ff4d3bcf509b" data-node-id="mcp_controlplane" tabindex="0" role="button"><rect x="462" y="202" width="186" height="58" rx="8" class="ag-nb"/><text x="471" y="218" class="ag-nbadge">SUPERNOD</text><text x="471" y="236" class="ag-nt">MCP Control Plane</text><text x="471" y="252" class="ag-ns">mcp_controlplane</text></g></g></g><g class="ag-poset-group ag-g-container" id="node-e6f01ecee8eb" data-node-id="archigram.features" data-poset-group-id="archigram.features" data-poset-kind="container" data-collapsed="false" data-span-count="5" data-concurrency-width="1" data-p50-ns="0" data-p95-ns="0" data-p50="0ns" data-p95="0ns"><rect x="32" y="782" width="1046" height="116" rx="10" class="ag-gb" /><g class="ag-gh" data-toggle-poset="archigram.features" tabindex="0" role="button" aria-expanded="true" aria-label="Toggle features"><rect x="33" y="783" width="1044" height="26" rx="8" class="ag-gh-bg" /><text x="42" y="800" class="ag-gt"><tspan class="ag-g-chev">▾ </tspan>features</text><text x="1068" y="800" class="ag-gs">package · 5 nodes</text></g><g class="ag-poset-summary"><rect x="42" y="816" width="1026" height="68" rx="8" class="ag-sum-box" /><text x="52" y="837" class="ag-sum-t1">5 nodes · 0 internal edges</text><text x="52" y="856" class="ag-sum-t2">Click header to expand container</text></g><g class="ag-poset-expanded"><g class="ag-n" id="node-52876d85aa70" data-node-id="feature_digest" tabindex="0" role="button"><rect x="46" y="356" width="186" height="58" rx="8" class="ag-nb"/><text x="55" y="372" class="ag-nbadge">SUPERNOD</text><text x="55" y="390" class="ag-nt">Digest Slice</text><text x="55" y="406" class="ag-ns">feature_digest</text></g><g class="ag-n" id="node-75a4c0314049" data-node-id="feature_emitters" tabindex="0" role="button"><rect x="254" y="356" width="186" height="58" rx="8" class="ag-nb"/><text x="263" y="372" class="ag-nbadge">SUPERNOD</text><text x="263" y="390" class="ag-nt">Emitter Slices</text><text x="263" y="406" class="ag-ns">feature_emitters</text></g><g class="ag-n" id="node-73234e4e45e8" data-node-id="feature_ingestors" tabindex="0" role="button"><rect x="462" y="356" width="186" height="58" rx="8" class="ag-nb"/><text x="471" y="372" class="ag-nbadge">SUPERNOD</text><text x="471" y="390" class="ag-nt">Ingestor Slices</text><text x="471" y="406" class="ag-ns">feature_ingestors</text></g><g class="ag-n" id="node-57c8195c3485" data-node-id="feature_linters" tabindex="0" role="button"><rect x="670" y="356" width="186" height="58" rx="8" class="ag-nb"/><text x="679" y="372" class="ag-nbadge">SUPERNOD</text><text x="679" y="390" class="ag-nt">5-Gate Linter Slices</text><text x="679" y="406" class="ag-ns">feature_linters</text></g><g class="ag-n" id="node-8a285890c43d" data-node-id="feature_reducers" tabindex="0" role="button"><rect x="878" y="356" width="186" height="58" rx="8" class="ag-nb"/><text x="887" y="372" class="ag-nbadge">SUPERNOD</text><text x="887" y="390" class="ag-nt">Reducer Slices</text><text x="887" y="406" class="ag-ns">feature_reducers</text></g></g></g><g class="ag-n" id="node-f195b2e934d0" data-node-id="domain_core" tabindex="0" role="button"><rect x="358" y="466" width="186" height="58" rx="8" class="ag-nb"/><text x="367" y="482" class="ag-nbadge">SUPERNOD</text><text x="367" y="500" class="ag-nt">Domain Core</text><text x="367" y="516" class="ag-ns">domain_core</text></g><g class="ag-n" id="node-d0accdb5be5c" data-node-id="ports_contracts" tabindex="0" role="button"><rect x="566" y="466" width="186" height="58" rx="8" class="ag-nb"/><text x="575" y="482" class="ag-nbadge">SUPERNOD</text><text x="575" y="500" class="ag-nt">Ports &amp; Contracts</text><text x="575" y="516" class="ag-ns">ports_contracts</text></g></g></g></g></g></svg></div>
+    </section>
+    <aside class="ag-panel">
+      <div class="ag-panel-h"><span>Node Card &amp; Causal Reach</span></div>
+      <div id="ag-node-card" class="ag-card"></div>
+    </aside>
+  </main>
+  <script type="application/json" id="archigram-data">{"doc_id":"archigram","edges":[{"dst":"archigram","rel":"imports","src":"cli_dataplane"},{"dst":"feature_ingestors","rel":"calls","src":"cli_dataplane"},{"dst":"feature_ingestors","rel":"imports","src":"cli_dataplane"},{"dst":"mcp_controlplane","rel":"calls","src":"cli_dataplane"},{"dst":"mcp_controlplane","rel":"imports","src":"cli_dataplane"},{"dst":"domain_core","rel":"composes","src":"feature_digest"},{"dst":"domain_core","rel":"imports","src":"feature_digest"},{"dst":"domain_core","rel":"calls","src":"feature_emitters"},{"dst":"domain_core","rel":"composes","src":"feature_emitters"},{"dst":"domain_core","rel":"imports","src":"feature_emitters"},{"dst":"domain_core","rel":"calls","src":"feature_ingestors"},{"dst":"domain_core","rel":"composes","src":"feature_ingestors"},{"dst":"domain_core","rel":"imports","src":"feature_ingestors"},{"dst":"ports_contracts","rel":"implements","src":"feature_ingestors"},{"dst":"ports_contracts","rel":"imports","src":"feature_ingestors"},{"dst":"domain_core","rel":"calls","src":"feature_linters"},{"dst":"domain_core","rel":"composes","src":"feature_linters"},{"dst":"domain_core","rel":"imports","src":"feature_linters"},{"dst":"ports_contracts","rel":"calls","src":"feature_linters"},{"dst":"ports_contracts","rel":"composes","src":"feature_linters"},{"dst":"ports_contracts","rel":"implements","src":"feature_linters"},{"dst":"ports_contracts","rel":"imports","src":"feature_linters"},{"dst":"domain_core","rel":"calls","src":"feature_reducers"},{"dst":"domain_core","rel":"composes","src":"feature_reducers"},{"dst":"domain_core","rel":"imports","src":"feature_reducers"},{"dst":"feature_digest","rel":"calls","src":"mcp_controlplane"},{"dst":"feature_digest","rel":"composes","src":"mcp_controlplane"},{"dst":"feature_digest","rel":"imports","src":"mcp_controlplane"},{"dst":"feature_emitters","rel":"calls","src":"mcp_controlplane"},{"dst":"feature_emitters","rel":"imports","src":"mcp_controlplane"},{"dst":"feature_linters","rel":"calls","src":"mcp_controlplane"},{"dst":"feature_linters","rel":"imports","src":"mcp_controlplane"},{"dst":"feature_reducers","rel":"calls","src":"mcp_controlplane"},{"dst":"feature_reducers","rel":"imports","src":"mcp_controlplane"}],"groups":[{"collapsed":false,"dom_id":"node-983b0390cb19","h":520.0,"id":"archigram","kind":"container","members":["cli_dataplane","mcp_controlplane","feature_digest","feature_emitters","feature_ingestors","feature_linters","feature_reducers","domain_core","ports_contracts"],"p50":"0ns","p95":"0ns","spans":9,"title":"archigram","w":1074.0,"width":1,"x":18.0,"y":18.0},{"collapsed":false,"dom_id":"node-6a8ce0970cb2","h":212.0,"id":"archigram.entrypoints","kind":"container","members":["cli_dataplane","mcp_controlplane"],"p50":"0ns","p95":"0ns","spans":2,"title":"entrypoints","w":214.0,"width":1,"x":448.0,"y":554.0},{"collapsed":false,"dom_id":"node-e6f01ecee8eb","h":116.0,"id":"archigram.features","kind":"container","members":["feature_digest","feature_emitters","feature_ingestors","feature_linters","feature_reducers"],"p50":"0ns","p95":"0ns","spans":5,"title":"features","w":1046.0,"width":1,"x":32.0,"y":782.0}],"ir_mode":"structural_graph","nodes":[{"dom_id":"node-493a5be514cb","h":58.0,"id":"cli_dataplane","kind":"supernode","label":"CLI Data Plane","meta":{"grade":"derived_deterministic","parent":"archigram.entrypoints"},"sub":"cli_dataplane","w":186.0,"x":462.0,"y":106.0},{"dom_id":"node-ff4d3bcf509b","h":58.0,"id":"mcp_controlplane","kind":"supernode","label":"MCP Control Plane","meta":{"grade":"derived_deterministic","parent":"archigram.entrypoints"},"sub":"mcp_controlplane","w":186.0,"x":462.0,"y":202.0},{"dom_id":"node-52876d85aa70","h":58.0,"id":"feature_digest","kind":"supernode","label":"Digest Slice","meta":{"grade":"derived_deterministic","parent":"archigram.features"},"sub":"feature_digest","w":186.0,"x":46.0,"y":356.0},{"dom_id":"node-75a4c0314049","h":58.0,"id":"feature_emitters","kind":"supernode","label":"Emitter Slices","meta":{"grade":"derived_deterministic","parent":"archigram.features"},"sub":"feature_emitters","w":186.0,"x":254.0,"y":356.0},{"dom_id":"node-73234e4e45e8","h":58.0,"id":"feature_ingestors","kind":"supernode","label":"Ingestor Slices","meta":{"grade":"derived_deterministic","parent":"archigram.features"},"sub":"feature_ingestors","w":186.0,"x":462.0,"y":356.0},{"dom_id":"node-57c8195c3485","h":58.0,"id":"feature_linters","kind":"supernode","label":"5-Gate Linter Slices","meta":{"grade":"derived_deterministic","parent":"archigram.features"},"sub":"feature_linters","w":186.0,"x":670.0,"y":356.0},{"dom_id":"node-8a285890c43d","h":58.0,"id":"feature_reducers","kind":"supernode","label":"Reducer Slices","meta":{"grade":"derived_deterministic","parent":"archigram.features"},"sub":"feature_reducers","w":186.0,"x":878.0,"y":356.0},{"dom_id":"node-f195b2e934d0","h":58.0,"id":"domain_core","kind":"supernode","label":"Domain Core","meta":{"grade":"derived_deterministic","parent":"archigram"},"sub":"domain_core","w":186.0,"x":358.0,"y":466.0},{"dom_id":"node-d0accdb5be5c","h":58.0,"id":"ports_contracts","kind":"supernode","label":"Ports \u0026 Contracts","meta":{"grade":"derived_deterministic","parent":"archigram"},"sub":"ports_contracts","w":186.0,"x":566.0,"y":466.0}]}</script>
+  <script>(function(){
+  const el=document.getElementById("archigram-data");
+  if(!el)return;
+  const data=JSON.parse(el.textContent);
+  const nodes=data.nodes||[],groups=data.groups||[],edges=data.edges||[];
+  const nodeById=Object.fromEntries(nodes.map(n=>[n.id,n]));
+  const groupById=Object.fromEntries(groups.map(g=>[g.id,g]));
+  const adj=Object.fromEntries(nodes.map(n=>[n.id,[]]));
+  const rev=Object.fromEntries(nodes.map(n=>[n.id,[]]));
+  edges.forEach(e=>{
+    if(adj[e.src])adj[e.src].push(e.dst);
+    if(rev[e.dst])rev[e.dst].push(e.src);
+  });
+
+  let selectedId=null,selectedGroupId=null,query="",zoom=1.0;
+  const svg=document.getElementById("ag-svg");
+  const vp=document.getElementById("ag-viewport");
+  const searchEl=document.getElementById("ag-search");
+  const countEl=document.getElementById("ag-search-count");
+  const reachEl=document.getElementById("ag-reach-info");
+  const cardEl=document.getElementById("ag-node-card");
+  const themeBtns=[...document.querySelectorAll("[data-ag-theme]")];
+
+  function mk(tag,cls,txt){
+    const n=document.createElement(tag);
+    if(cls)n.className=cls;
+    if(txt!==undefined)n.textContent=txt;
+    return n;
+  }
+
+  function bfs(start,graph){
+    const vis=new Set(),q=[start];
+    while(q.length){
+      const cur=q.shift();
+      for(const nxt of (graph[cur]||[])){
+        if(!vis.has(nxt)&&nxt!==start){vis.add(nxt);q.push(nxt);}
+      }
+    }
+    return vis;
+  }
+
+  function syncEdgeCollapseVisibility(){
+    const hidden=new Set();
+    document.querySelectorAll(".ag-poset-group[data-collapsed='true']").forEach(g=>{
+      const gm=groupById[g.getAttribute("data-poset-group-id")];
+      if(gm)(gm.members||[]).forEach(id=>hidden.add(id));
+    });
+    document.querySelectorAll("#ag-svg .ag-e").forEach(eg=>{
+      const s=eg.getAttribute("data-src"),d=eg.getAttribute("data-dst");
+      eg.classList.toggle("ag-e-hidden",hidden.has(s)&&hidden.has(d));
+    });
+  }
+
+  function nodeMatches(n){
+    if(!query)return true;
+    const m=n.meta||{};
+    const hay=[n.id,n.label,n.kind,n.sub,m.caller||"",m.callee||"",
+      ...(m.members||[]),...Object.values(m.attrs||{})].join(" ").toLowerCase();
+    return hay.includes(query);
+  }
+
+  function renderCard(upSet,dnSet){
+    if(selectedGroupId&&groupById[selectedGroupId]){
+      const g=groupById[selectedGroupId];
+      const box=mk("div","ag-kv");
+      box.appendChild(mk("div","","ID: "+g.id));
+      box.appendChild(mk("div","","Kind: "+g.kind.toUpperCase()));
+      box.appendChild(mk("div","","Spans: "+g.spans+" · Width: "+g.width));
+      box.appendChild(mk("div","","p50: "+g.p50+" · p95: "+g.p95));
+      box.appendChild(mk("div","","Slot: ("+g.x+", "+g.y+", "+g.w+"x"+g.h+")"));
+      cardEl.replaceChildren(mk("h4","ag-sec","SP-Poset / Container Card"),box);
+      return;
+    }
+    const n=selectedId?nodeById[selectedId]:null;
+    if(!n){
+      const hint="Click any node or container to inspect ID & reach. Press / to search.";
+      cardEl.replaceChildren(mk("div","ag-kv",hint));
+      return;
+    }
+    const hdr=mk("div","ag-kv");
+    hdr.appendChild(mk("div","","ID: "+n.id));
+    hdr.appendChild(mk("div","","DOM: #"+n.dom_id+" · Kind: "+n.kind));
+    hdr.appendChild(mk("div","","Label: "+n.label));
+    hdr.appendChild(mk("div","","Anchor: ("+n.x+", "+n.y+", "+n.w+"x"+n.h+")"));
+    const m=n.meta||{};
+    if(m.dur){
+      hdr.appendChild(mk("div","","Duration: "+m.dur+" · "+m.sync+" ("+m.st+")"));
+    }
+    if(m.clk)hdr.appendChild(mk("div","","Clock: "+m.clk));
+    if((m.members||[]).length)hdr.appendChild(mk("div","","Members: "+m.members.join(", ")));
+
+    const reach=mk("div");
+    reach.appendChild(mk("h4","ag-sec","Causal Reach · Up "+upSet.size+" / Down "+dnSet.size));
+    const chips=mk("div","ag-btns");
+    upSet.forEach(id=>{
+      const b=mk("button","ag-chip-btn up","↑ "+id);b.type="button";
+      b.onclick=()=>{selectedId=id;selectedGroupId=null;sync();};
+      chips.appendChild(b);
+    });
+    dnSet.forEach(id=>{
+      const b=mk("button","ag-chip-btn dn","↓ "+id);b.type="button";
+      b.onclick=()=>{selectedId=id;selectedGroupId=null;sync();};
+      chips.appendChild(b);
+    });
+    if(!upSet.size&&!dnSet.size){
+      chips.appendChild(mk("span","ag-pill","No upstream/downstream edges"));
+    }
+    reach.appendChild(chips);
+    cardEl.replaceChildren(mk("h4","ag-sec","Node Card"),hdr,reach);
+  }
+
+  function sync(){
+    const upSet=selectedId?bfs(selectedId,rev):new Set();
+    const dnSet=selectedId?bfs(selectedId,adj):new Set();
+    const hasSel=Boolean(selectedId&&nodeById[selectedId]);
+    let matched=0;
+    nodes.forEach(n=>{
+      const ok=nodeMatches(n);
+      if(ok)matched++;
+      const elNode=document.getElementById(n.dom_id);
+      if(!elNode)return;
+      elNode.classList.toggle("ag-dimmed",Boolean(query&&!ok));
+      elNode.classList.toggle("ag-selected",hasSel&&n.id===selectedId);
+      elNode.classList.toggle("ag-upstream",hasSel&&upSet.has(n.id));
+      elNode.classList.toggle("ag-downstream",hasSel&&dnSet.has(n.id));
+      const isUnrel=hasSel&&n.id!==selectedId&&!upSet.has(n.id)&&!dnSet.has(n.id);
+      elNode.classList.toggle("ag-unrelated",isUnrel);
+    });
+    document.querySelectorAll("#ag-svg .ag-e").forEach(eg=>{
+      const s=eg.getAttribute("data-src"),d=eg.getAttribute("data-dst");
+      const inUp=(s===selectedId||upSet.has(s))&&(d===selectedId||upSet.has(d))&&upSet.has(s);
+      const inDn=(s===selectedId||dnSet.has(s))&&(d===selectedId||dnSet.has(d))&&dnSet.has(d);
+      const isUp=hasSel&&inUp,isDn=hasSel&&inDn;
+      eg.classList.toggle("ag-upstream",isUp);
+      eg.classList.toggle("ag-downstream",isDn);
+      eg.classList.toggle("ag-unrelated",hasSel&&!isUp&&!isDn);
+    });
+    countEl.textContent=query?(matched+" / "+nodes.length+" match"):(nodes.length+" nodes");
+    reachEl.textContent=hasSel
+      ?("Selected "+selectedId+" · ↑ "+upSet.size+" upstream · ↓ "+dnSet.size+" downstream")
+      :"Causal Reach: click any node";
+    syncEdgeCollapseVisibility();
+    renderCard(upSet,dnSet);
+  }
+
+  function setGroupCollapsed(gEl,collapsed){
+    gEl.setAttribute("data-collapsed",String(collapsed));
+    const btn=gEl.querySelector("[data-toggle-poset]");
+    if(btn)btn.setAttribute("aria-expanded",String(!collapsed));
+    const chev=gEl.querySelector(".ag-g-chev");
+    if(chev)chev.textContent=collapsed?"▸ ":"▾ ";
+  }
+
+  function toggleGroup(gid){
+    const esc=window.CSS&&CSS.escape?CSS.escape(gid):gid;
+    const gEl=document.querySelector('.ag-poset-group[data-poset-group-id="'+esc+'"]');
+    if(!gEl)return;
+    setGroupCollapsed(gEl,gEl.getAttribute("data-collapsed")!=="true");
+    selectedGroupId=gid;
+    selectedId=null;
+    sync();
+  }
+
+  document.querySelectorAll("#ag-svg .ag-n").forEach(g=>{
+    const pick=e=>{
+      e.stopPropagation();
+      selectedId=g.getAttribute("data-node-id");
+      selectedGroupId=null;
+      sync();
+    };
+    g.addEventListener("click",pick);
+    g.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e);}
+    });
+  });
+  document.querySelectorAll("#ag-svg [data-toggle-poset]").forEach(btn=>{
+    const tog=e=>{e.stopPropagation();toggleGroup(btn.getAttribute("data-toggle-poset"));};
+    btn.addEventListener("click",tog);
+    btn.addEventListener("keydown",e=>{
+      if(e.key==="Enter"||e.key===" "){e.preventDefault();tog(e);}
+    });
+  });
+  searchEl.addEventListener("input",()=>{query=searchEl.value.trim().toLowerCase();sync();});
+  document.getElementById("ag-clear-sel").addEventListener("click",()=>{
+    selectedId=null;selectedGroupId=null;sync();
+  });
+  const expAll=document.getElementById("ag-expand-all");
+  const colAll=document.getElementById("ag-collapse-all");
+  if(expAll)expAll.addEventListener("click",()=>{
+    document.querySelectorAll(".ag-poset-group").forEach(g=>setGroupCollapsed(g,false));
+    sync();
+  });
+  if(colAll)colAll.addEventListener("click",()=>{
+    document.querySelectorAll(".ag-poset-group").forEach(g=>setGroupCollapsed(g,true));
+    sync();
+  });
+  function applyTheme(t){
+    if(t==="auto")document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme",t);
+    themeBtns.forEach(b=>b.setAttribute("aria-pressed",String(b.getAttribute("data-ag-theme")===t)));
+  }
+  themeBtns.forEach(b=>b.addEventListener("click",()=>applyTheme(b.getAttribute("data-ag-theme"))));
+  function setZoom(z){
+    zoom=Math.max(0.35,Math.min(2.5,z));
+    vp.setAttribute("transform","scale("+zoom.toFixed(2)+")");
+  }
+  document.getElementById("ag-zoom-in").addEventListener("click",()=>setZoom(zoom+0.15));
+  document.getElementById("ag-zoom-out").addEventListener("click",()=>setZoom(zoom-0.15));
+  document.getElementById("ag-zoom-fit").addEventListener("click",()=>setZoom(1.0));
+
+  function serializeStandaloneSvg(){
+    const clone=svg.cloneNode(true);
+    clone.setAttribute("xmlns",svg.namespaceURI);
+    const cs=getComputedStyle(document.documentElement);
+    const keys=["--bg","--bg-el","--bg-sub","--ink","--ink-m","--bd","--bd-s",
+      "--acc","--up","--dn","--par","--ser","--pri","--err"];
+    const vars=keys.map(v=>v+":"+cs.getPropertyValue(v)).join(";");
+    const st=document.createElement("style");
+    st.textContent=":root{"+vars+"}"+document.getElementById("ag-style").textContent;
+    clone.insertBefore(st,clone.firstChild);
+    return new XMLSerializer().serializeToString(clone);
+  }
+  function triggerDownload(blob,name){
+    const u=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(u),1000);
+  }
+  document.getElementById("ag-export-svg").addEventListener("click",()=>{
+    const blob=new Blob([serializeStandaloneSvg()],{type:"image/svg+xml;charset=utf-8"});
+    triggerDownload(blob,data.doc_id+".svg");
+  });
+  document.getElementById("ag-export-png").addEventListener("click",()=>{
+    const svgBlob=new Blob([serializeStandaloneSvg()],{type:"image/svg+xml;charset=utf-8"});
+    const u=URL.createObjectURL(svgBlob),img=new Image();
+    img.onload=()=>{
+      const w=parseFloat(svg.getAttribute("width")||"800");
+      const h=parseFloat(svg.getAttribute("height")||"600");
+      const c=document.createElement("canvas");c.width=w*2;c.height=h*2;
+      const ctx=c.getContext("2d");ctx.scale(2,2);ctx.drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(u);
+      c.toBlob(b=>{if(b)triggerDownload(b,data.doc_id+".png");},"image/png");
+    };
+    img.src=u;
+  });
+  window.addEventListener("keydown",e=>{
+    if(e.target===searchEl){
+      if(e.key==="Escape"){searchEl.value="";query="";searchEl.blur();sync();}
+      return;
+    }
+    if(e.key==="/"){e.preventDefault();searchEl.focus();}
+    else if(e.key==="Escape"){selectedId=null;selectedGroupId=null;sync();}
+  });
+  sync();
+})();</script>
+</body>
+</html>

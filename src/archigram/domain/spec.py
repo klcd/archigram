@@ -57,6 +57,7 @@ class TargetRenderer(StrEnum):
     PLANTUML = "plantuml"
     LIKEC4 = "likec4"
     DOT = "dot"
+    HTML = "html"
 
 
 class DiagramVariant(StrEnum):

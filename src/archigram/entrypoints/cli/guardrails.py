@@ -115,6 +115,7 @@ class DotGuardrailPolicy(BaseModel):
         "docs/**/*.c4",
         "docs/**/*.dot",
         "docs/**/*.svg",
+        "docs/**/*.html",
         "docs/**/*.overflow.md",
     )
     markdown_sync_globs: tuple[str, ...] = ("docs/**/*.md",)
