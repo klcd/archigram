@@ -392,7 +392,7 @@ def test_isolated_mcp_end_to_end_curation_repair_and_guardrails(
             recorder=recorder,
         )
         tools = {tool.name for tool in asyncio.run(server.list_tools())}
-        expected_tools = {"inspect_source_digest", "mutate_curation_spec"}
+        expected_tools = {"archigram_project", "inspect_source_digest", "mutate_curation_spec"}
         if include_trace:
             expected_tools.add("get_session_edit_trace")
         assert tools == expected_tools

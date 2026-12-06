@@ -28,11 +28,6 @@ actor_mcp_agent: "LLM Agent Client (MCP)" {
   style.fill: transparent
   style.stroke: "#64748b"
 }
-"archigram.entrypoints.mcp": "mcp" {
-  shape: person
-  style.fill: transparent
-  style.stroke: "#64748b"
-}
 system_boundary: "System Subject Boundary" {
   style.fill: transparent
   style.stroke: "#64748b"
@@ -94,9 +89,6 @@ system_boundary: "System Subject Boundary" {
 actor_cli_user -> system_boundary.archigram: "invokes" {
   style.stroke: "#3b82f6"
 }
-"archigram.entrypoints.mcp" -> actor_mcp_agent: "invokes" {
-  style.stroke: "#3b82f6"
-}
 system_boundary.uc_curate_triage -> system_boundary.uc_compile_sync: "<<include>>" {
   style.stroke: "#3b82f6"
   style.stroke-dash: 5
@@ -112,8 +104,16 @@ system_boundary.uc_curate_triage -> system_boundary.uc_compile_sync: "<<include>
 actor_cli_user -> system_boundary.uc_curate_triage: "invokes" {
   style.stroke: "#3b82f6"
 }
+system_boundary.uc_curate_triage -> actor_mcp_agent: "<<include>>" {
+  style.stroke: "#3b82f6"
+  style.stroke-dash: 5
+}
 actor_cli_user -> system_boundary.uc_curate_triage: "invokes" {
   style.stroke: "#3b82f6"
+}
+system_boundary.uc_curate_triage -> actor_mcp_agent: "<<include>>" {
+  style.stroke: "#3b82f6"
+  style.stroke-dash: 5
 }
 system_boundary.uc_ingest_ir -> system_boundary.uc_domain_contracts: "<<include>>" {
   style.stroke: "#3b82f6"

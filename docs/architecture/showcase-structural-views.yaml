@@ -27,6 +27,8 @@ views:
     - archigram.features.emit_d2
     - archigram.features.emit_plantuml
     - archigram.features.emit_likec4
+    - archigram.features.emit_html
+    - archigram.features.emit_html.*
     preserve_edge_relations: []
     preserve_concurrency_kind: true
     max_fanout_product: 250
@@ -158,6 +160,8 @@ views:
     - archigram.features.emit_d2
     - archigram.features.emit_plantuml
     - archigram.features.emit_likec4
+    - archigram.features.emit_html
+    - archigram.features.emit_html.*
     preserve_edge_relations: []
     preserve_concurrency_kind: true
     max_fanout_product: 250
@@ -985,7 +989,6 @@ views:
     - archigram
     - archigram.entrypoints
     - archigram.entrypoints.cli
-    - archigram.entrypoints.mcp
     - archigram.features
     direction: both
   - op: collapse_partition
@@ -1003,7 +1006,9 @@ views:
     label: LLM Agent Client (MCP)
     summary: ''
     member_globs:
+    - archigram.entrypoints.mcp
     - archigram.entrypoints.mcp.server*
+    - archigram.entrypoints.mcp.stateful*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_mermaid_uc_curate
@@ -1015,7 +1020,9 @@ views:
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
+    - archigram.entrypoints.cli.schema_xref*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_mermaid_uc_compile
@@ -1117,7 +1124,6 @@ views:
     - archigram
     - archigram.entrypoints
     - archigram.entrypoints.cli
-    - archigram.entrypoints.mcp
     - archigram.features
     direction: both
   - op: collapse_partition
@@ -1135,7 +1141,9 @@ views:
     label: LLM Agent Client (MCP)
     summary: ''
     member_globs:
+    - archigram.entrypoints.mcp
     - archigram.entrypoints.mcp.server*
+    - archigram.entrypoints.mcp.stateful*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_d2_uc_curate
@@ -1147,7 +1155,9 @@ views:
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
+    - archigram.entrypoints.cli.schema_xref*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_d2_uc_compile
@@ -1249,7 +1259,6 @@ views:
     - archigram
     - archigram.entrypoints
     - archigram.entrypoints.cli
-    - archigram.entrypoints.mcp
     - archigram.features
     direction: both
   - op: collapse_partition
@@ -1267,7 +1276,9 @@ views:
     label: LLM Agent Client (MCP)
     summary: ''
     member_globs:
+    - archigram.entrypoints.mcp
     - archigram.entrypoints.mcp.server*
+    - archigram.entrypoints.mcp.stateful*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_plantuml_uc_curate
@@ -1279,7 +1290,9 @@ views:
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
+    - archigram.entrypoints.cli.html_target*
     - archigram.entrypoints.cli.guardrails*
+    - archigram.entrypoints.cli.schema_xref*
     exclude_ids: []
   - op: collapse_partition
     id: showcase_uml_use_case_plantuml_uc_compile

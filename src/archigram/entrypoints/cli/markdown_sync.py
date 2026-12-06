@@ -24,6 +24,7 @@ _RENDERER_FENCE_LANGUAGES: dict[TargetRenderer, str] = {
     TargetRenderer.PLANTUML: "plantuml",
     TargetRenderer.LIKEC4: "likec4",
     TargetRenderer.DOT: "dot",
+    TargetRenderer.HTML: "html",
 }
 
 

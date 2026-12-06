@@ -18,8 +18,12 @@ from pydantic import BaseModel, ConfigDict, TypeAdapter
 from archigram.domain.diagnostics import (
     DiagnosticSeverity,
     GateId,
+    LayoutDiagnosticReceipt,
     LintDiagnostic,
     LintReport,
+    QualityProfile,
+    evaluate_report_for_quality,
+    resolve_quality_profile,
 )
 from archigram.domain.ir import (
     CanonicalIR,
@@ -113,6 +117,7 @@ _RENDERER_EXTENSIONS: dict[TargetRenderer, str] = {
     TargetRenderer.PLANTUML: ".puml",
     TargetRenderer.LIKEC4: ".c4",
     TargetRenderer.DOT: ".dot",
+    TargetRenderer.HTML: ".html",
 }
 
 
@@ -460,8 +465,10 @@ def compile_and_lint_pipeline(
     *,
     use_external_syntax_cli: bool = False,
     mermaid_theme: MermaidThemeConfig = DEFAULT_MERMAID_THEME,
+    quality: QualityProfile | str | None = None,
 ) -> PipelineCompilationResult:
     """Compile all views in a CurationSpecV1 and execute Gates 1-5 deterministically."""
+    resolved_quality = resolve_quality_profile(quality) if quality is not None else None
     structural_reducer = StructuralTopologicalReducer()
     trace_compactor = TraceCompactionEngine()
 
@@ -493,7 +500,12 @@ def compile_and_lint_pipeline(
 
     gate_1_2 = GroundingAndBoundaryGate().check(observed_ir, spec, curated_by_id)
     gate_3 = TopologicalInvariantGate().check(observed_ir, spec, curated_by_id)
-    gate_4 = CognitiveBudgetAndOrphanGate().check(observed_ir, spec, curated_by_id)
+    gate_4 = CognitiveBudgetAndOrphanGate().check(
+        observed_ir,
+        spec,
+        curated_by_id,
+        quality=resolved_quality,
+    )
 
     syntax_harness = Gate5SyntaxHarness(
         validators=build_default_validators(use_cli=use_external_syntax_cli)
@@ -507,7 +519,12 @@ def compile_and_lint_pipeline(
         *gate_4.diagnostics,
         *gate_5_diags,
     )
-    lint_report = LintReport.from_diagnostics(all_diagnostics)
+    raw_report = LintReport.from_diagnostics(all_diagnostics)
+    lint_report = (
+        evaluate_report_for_quality(raw_report, resolved_quality)
+        if resolved_quality is not None
+        else raw_report
+    )
     return PipelineCompilationResult(
         observed_ir=observed_ir,
         spec=spec,
@@ -835,7 +852,7 @@ def format_regeneration_command(
 class ApplyCheckReport(BaseModel):
     """Structured `apply` outcome for CI consumers (lint diagnostics + stale artifacts)."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
 
     passed: bool
     is_clean: bool
@@ -844,16 +861,21 @@ class ApplyCheckReport(BaseModel):
     drifted_files: tuple[str, ...] = ()
     written_files: tuple[str, ...] = ()
     regeneration_command: str
+    quality: QualityProfile | None = None
+    receipts: tuple[LayoutDiagnosticReceipt, ...] = ()
 
 
 def build_apply_report(outcome: ApplySyncOutcome, *, regeneration_command: str) -> ApplyCheckReport:
     """Project an ApplySyncOutcome into its structured, JSON-serializable CI report."""
+    report = outcome.compilation.lint_report
     return ApplyCheckReport(
-        passed=outcome.compilation.lint_report.passed,
+        passed=report.passed,
         is_clean=outcome.is_clean,
-        lint_report=outcome.compilation.lint_report,
+        lint_report=report,
         missing_files=tuple(str(p) for p in outcome.missing_files),
         drifted_files=tuple(str(p) for p in outcome.drifted_files),
         written_files=tuple(str(p) for p in outcome.written_files),
         regeneration_command=regeneration_command,
+        quality=report.quality,
+        receipts=report.receipts,
     )

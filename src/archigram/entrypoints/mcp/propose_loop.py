@@ -12,8 +12,12 @@ from archigram.domain.concurrency import SpanInterval, cluster_overlapping_sibli
 from archigram.domain.diagnostics import (
     DiagnosticSeverity,
     GateId,
+    LayoutDiagnosticReceipt,
     LintDiagnostic,
     LintReport,
+    QualityProfile,
+    evaluate_report_for_quality,
+    resolve_quality_profile,
 )
 from archigram.domain.edit_trace import (
     GLOBAL_VIEW_ID,
@@ -63,6 +67,7 @@ from archigram.features.digest import (
     StructuralDigest,
 )
 from archigram.features.emit_d2 import D2Emitter
+from archigram.features.emit_html import HtmlInteractiveEmitter
 from archigram.features.emit_likec4 import LikeC4Emitter
 from archigram.features.emit_mermaid import MermaidEmitter
 from archigram.features.emit_plantuml import PlantUmlEmitter
@@ -142,11 +147,13 @@ class CompiledViewPreview(BaseModel):
 class CuratedViewsPreviewReport(BaseModel):
     """Structured JSON preview payload returned by the preview_curated_views MCP tool."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
 
     passed: bool
     lint_report: LintReport
     views: tuple[CompiledViewPreview, ...] = Field(default_factory=tuple)
+    quality: QualityProfile | None = None
+    receipts: tuple[LayoutDiagnosticReceipt, ...] = Field(default_factory=tuple)
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,6 +167,13 @@ class ProposeResult:
     final_report: LintReport
     history: tuple[LintReport, ...]
     edit_trace: AgentEditTraceIR | None = None
+    circuit_breaker_tripped: bool = False
+    stall_count: int = 0
+    halt_reason: str = ""
+    overrides_capped_count: int = 0
+    restored_last_known_good: bool = False
+    last_known_good_spec: CurationSpecV1 | None = None
+    last_known_good_report: LintReport | None = None
 
 
 def make_schema_error_diagnostic(exc: Exception) -> LintDiagnostic:
@@ -302,6 +316,7 @@ def _append_overflow_comment(
         TargetRenderer.PLANTUML: "'",
         TargetRenderer.LIKEC4: "//",
         TargetRenderer.DOT: "//",
+        TargetRenderer.HTML: "<!--",
     }
     prefix = prefix_map[renderer]
     row_count = max(0, len(overflow_markdown.splitlines()) - 2)
@@ -309,6 +324,13 @@ def _append_overflow_comment(
         f"{prefix} Companion overflow table ({row_count} omitted edges): {overflow_filename}",
         *(f"{prefix} {line}" for line in overflow_markdown.splitlines()),
     ]
+    if renderer is TargetRenderer.HTML:
+        body_lines = [
+            f"Companion overflow table ({row_count} omitted edges): {overflow_filename}",
+            *overflow_markdown.splitlines(),
+        ]
+        safe_comment = "\n".join(line.replace("-->", "-- >") for line in body_lines)
+        return diagram_source.rstrip("\n") + f"\n<!--\n{safe_comment}\n-->\n"
     if renderer is TargetRenderer.PLANTUML:
         stripped = diagram_source.rstrip("\n")
         if stripped.endswith("@enduml"):
@@ -336,6 +358,8 @@ def emit_view_source(
         raw_source = emit_deterministic_dot(effective_ir)
     elif view.target_renderer is TargetRenderer.MERMAID:
         raw_source = MermaidEmitter(mermaid_theme).emit(effective_ir)
+    elif view.target_renderer is TargetRenderer.HTML:
+        raw_source = HtmlInteractiveEmitter().emit(effective_ir, view=view)
     else:
         emitter = _EMITTERS[view.target_renderer]
         raw_source = emitter.emit(effective_ir)
@@ -517,8 +541,11 @@ def _preview_and_validate_syntax(
 def evaluate_curation_spec(
     observed_ir: CanonicalIR,
     spec: CurationSpecV1,
+    *,
+    quality: QualityProfile | str | None = None,
 ) -> CuratedViewsPreviewReport:
     """Execute reductions, run Gates 1-5, and compile previews for all views in CurationSpecV1."""
+    resolved_quality = resolve_quality_profile(quality) if quality is not None else None
     diagnostics: list[LintDiagnostic] = []
     if not spec.views:
         diagnostics.append(
@@ -564,7 +591,12 @@ def evaluate_curation_spec(
     diagnostics.extend(g3_report.diagnostics)
 
     if curated_views:
-        g4_report = _GATE_4.check(observed_ir, spec, curated_views=curated_views)
+        g4_report = _GATE_4.check(
+            observed_ir,
+            spec,
+            curated_views=curated_views,
+            quality=resolved_quality,
+        )
         diagnostics.extend(g4_report.diagnostics)
 
     previews: list[CompiledViewPreview] = []
@@ -576,11 +608,18 @@ def evaluate_curation_spec(
         previews.append(preview)
         diagnostics.extend(g5_diags)
 
-    lint_report = LintReport.from_diagnostics(diagnostics)
+    raw_report = LintReport.from_diagnostics(diagnostics)
+    lint_report = (
+        evaluate_report_for_quality(raw_report, resolved_quality)
+        if resolved_quality is not None
+        else raw_report
+    )
     return CuratedViewsPreviewReport(
         passed=lint_report.passed,
         lint_report=lint_report,
         views=tuple(previews),
+        quality=lint_report.quality,
+        receipts=lint_report.receipts,
     )
 
 
@@ -1617,6 +1656,337 @@ def record_schema_error_step(
     )
 
 
+_GATE_SEVERITY_WEIGHTS: dict[GateId, int] = {
+    GateId.GATE_1_GROUNDING: 5,
+    GateId.GATE_2_BOUNDARY_LEAF: 4,
+    GateId.GATE_3_TOPOLOGY_POSET: 3,
+    GateId.GATE_4_BUDGET_ORPHAN: 2,
+    GateId.GATE_5_SYNTAX: 1,
+}
+_REPAIRABLE_RULE_CODES: frozenset[str] = frozenset(
+    {
+        "ZERO_MATCH_GLOB",
+        "UNKNOWN_SYMBOL_ID",
+        "PRUNE_INTERNAL_BRIDGE",
+        "INDUCED_PARTITION_CYCLE",
+        "DISCONNECTED_PARTITION_MERGE",
+        "BICLIQUE_FANOUT_EXCEEDED",
+        "PROTECTED_NODE_DROPPED",
+        "REACHABILITY_SEVERED",
+        "REDUCTION_RULE_CONFLICT",
+    }
+)
+
+
+def compute_diagnostic_score(report: LintReport) -> tuple[int, int, int]:
+    """Return deterministic (error_count, warning_count, gate_severity_sum) tuple."""
+    errs = 0
+    warns = 0
+    severity_sum = 0
+    for diag in report.diagnostics:
+        is_err = diag.severity is DiagnosticSeverity.ERROR
+        if is_err:
+            errs += 1
+        else:
+            warns += 1
+        severity_sum += _GATE_SEVERITY_WEIGHTS[diag.gate] * (10 if is_err else 1)
+    return (errs, warns, severity_sum)
+
+
+@dataclass(frozen=True, slots=True)
+class _DiagOverrideContext:
+    flagged_rule_ids: frozenset[str]
+    unknown_symbols: frozenset[str]
+    flagged_scope_views: frozenset[str]
+
+
+def _extract_diag_override_context(
+    diagnostics: Sequence[LintDiagnostic],
+) -> _DiagOverrideContext:
+    flagged_rules = {
+        d.rule_id for d in diagnostics if d.rule_id is not None and d.code in _REPAIRABLE_RULE_CODES
+    }
+    unknown_syms = {
+        sym for d in diagnostics if d.code == "UNKNOWN_SYMBOL_ID" for sym in d.offending_symbols
+    }
+    flagged_scopes = {
+        d.view_id
+        for d in diagnostics
+        if d.view_id is not None
+        and d.rule_id is None
+        and d.code in {"UNKNOWN_SYMBOL_ID", "REACHABILITY_SEVERED"}
+    }
+    return _DiagOverrideContext(
+        flagged_rule_ids=frozenset(flagged_rules),
+        unknown_symbols=frozenset(unknown_syms),
+        flagged_scope_views=frozenset(flagged_scopes),
+    )
+
+
+def _consume_override_budget(remaining: list[int]) -> bool:
+    if remaining[0] > 0:
+        remaining[0] -= 1
+        return True
+    return False
+
+
+def _scope_widened(
+    prior_scope: KHopNeighborhoodScope | FullScope,
+    next_scope: KHopNeighborhoodScope | FullScope,
+) -> bool:
+    if isinstance(prior_scope, KHopNeighborhoodScope) and isinstance(next_scope, FullScope):
+        return True
+    if isinstance(prior_scope, KHopNeighborhoodScope) and isinstance(
+        next_scope, KHopNeighborhoodScope
+    ):
+        return (
+            next_scope.upstream_depth > prior_scope.upstream_depth
+            or next_scope.downstream_depth > prior_scope.downstream_depth
+        )
+    return False
+
+
+def _budget_relaxed(prior_inv: ViewInvariants, next_inv: ViewInvariants) -> bool:
+    return (
+        next_inv.node_budget.max_count > prior_inv.node_budget.max_count
+        or next_inv.node_budget.min_count < prior_inv.node_budget.min_count
+        or next_inv.edge_budget_max > prior_inv.edge_budget_max
+        or (
+            prior_inv.overflow_strategy == "fail"
+            and next_inv.overflow_strategy == "spanning_tree_table"
+        )
+    )
+
+
+def _cap_invariant_relaxations(
+    prior_inv: ViewInvariants,
+    next_inv: ViewInvariants,
+    unknown_syms: frozenset[str],
+    remaining: list[int],
+) -> tuple[ViewInvariants, int]:
+    capped = 0
+    updates: dict[str, object] = {}
+
+    dropped_prot = set(prior_inv.protected_nodes) - set(next_inv.protected_nodes)
+    if (dropped_prot - unknown_syms) and not _consume_override_budget(remaining):
+        updates["protected_nodes"] = prior_inv.protected_nodes
+        capped += 1
+
+    reach_reduced = len(next_inv.preserve_reachability) < len(
+        prior_inv.preserve_reachability
+    ) or len(next_inv.require_reachability) < len(prior_inv.require_reachability)
+    if reach_reduced and not _consume_override_budget(remaining):
+        updates["preserve_reachability"] = prior_inv.preserve_reachability
+        updates["require_reachability"] = prior_inv.require_reachability
+        capped += 1
+
+    topo_relaxed = (prior_inv.preserve_partial_order and not next_inv.preserve_partial_order) or (
+        prior_inv.forbid_new_cycles and not next_inv.forbid_new_cycles
+    )
+    if topo_relaxed and not _consume_override_budget(remaining):
+        updates["preserve_partial_order"] = prior_inv.preserve_partial_order
+        updates["forbid_new_cycles"] = prior_inv.forbid_new_cycles
+        capped += 1
+
+    if _budget_relaxed(prior_inv, next_inv) and not _consume_override_budget(remaining):
+        updates["node_budget"] = prior_inv.node_budget
+        updates["edge_budget_max"] = prior_inv.edge_budget_max
+        updates["overflow_strategy"] = prior_inv.overflow_strategy
+        capped += 1
+
+    return (next_inv.model_copy(update=updates) if updates else next_inv), capped
+
+
+def _cap_rule_deletions(
+    prior_rules: tuple[GlobalAbstractionRule, ...],
+    next_rules: tuple[GlobalAbstractionRule, ...],
+    flagged_rule_ids: frozenset[str],
+    remaining: list[int],
+) -> tuple[tuple[GlobalAbstractionRule, ...], int]:
+    next_ids = {r.id for r in next_rules}
+    restored = list(next_rules)
+    capped = 0
+    for rule in prior_rules:
+        if (
+            rule.id not in next_ids
+            and rule.id not in flagged_rule_ids
+            and not _consume_override_budget(remaining)
+        ):
+            restored.append(rule)
+            capped += 1
+    return tuple(restored), capped
+
+
+def _cap_single_view_overrides(
+    prior_view: DiagramViewSpec,
+    next_view: DiagramViewSpec,
+    ctx: _DiagOverrideContext,
+    remaining: list[int],
+) -> tuple[DiagramViewSpec, int]:
+    capped = 0
+    updates: dict[str, object] = {}
+
+    if (
+        next_view.id not in ctx.flagged_scope_views
+        and _scope_widened(prior_view.scope, next_view.scope)
+        and not _consume_override_budget(remaining)
+    ):
+        updates["scope"] = prior_view.scope
+        capped += 1
+
+    prior_depth = prior_view.trace_compaction.max_call_depth
+    next_depth = next_view.trace_compaction.max_call_depth
+    depth_relaxed = (prior_depth is not None and next_depth is None) or (
+        prior_depth is not None and next_depth is not None and next_depth > prior_depth
+    )
+    tc_relaxed = (
+        next_view.trace_compaction.max_par_branches > prior_view.trace_compaction.max_par_branches
+        or depth_relaxed
+    )
+    if tc_relaxed and not _consume_override_budget(remaining):
+        updates["trace_compaction"] = prior_view.trace_compaction.model_copy(
+            update={
+                "max_par_branches": prior_view.trace_compaction.max_par_branches,
+                "max_call_depth": prior_view.trace_compaction.max_call_depth,
+            }
+        )
+        capped += 1
+
+    capped_inv, inv_capped = _cap_invariant_relaxations(
+        prior_view.invariants,
+        next_view.invariants,
+        ctx.unknown_symbols,
+        remaining,
+    )
+    capped += inv_capped
+    if capped_inv != next_view.invariants:
+        updates["invariants"] = capped_inv
+
+    capped_rules, rules_capped = _cap_rule_deletions(
+        prior_view.rules,
+        next_view.rules,
+        ctx.flagged_rule_ids,
+        remaining,
+    )
+    capped += rules_capped
+    if capped_rules != next_view.rules:
+        updates["rules"] = capped_rules
+
+    return (next_view.model_copy(update=updates) if updates else next_view), capped
+
+
+def enforce_single_override_per_round(
+    prior_spec: CurationSpecV1 | None,
+    candidate_spec: CurationSpecV1,
+    prior_diags: Sequence[LintDiagnostic] = (),
+    *,
+    max_overrides: int = 1,
+) -> tuple[CurationSpecV1, int]:
+    """Enforce at most `max_overrides` constraint relaxations/overrides in one repair round."""
+    if prior_spec is None:
+        return candidate_spec, 0
+    ctx = _extract_diag_override_context(prior_diags)
+    remaining = [max_overrides]
+    capped_total = 0
+
+    prior_views = {v.id: v for v in prior_spec.views}
+    new_views: list[DiagramViewSpec] = []
+    for view in candidate_spec.views:
+        prev = prior_views.get(view.id)
+        if prev is None:
+            new_views.append(view)
+            continue
+        capped_view, view_capped = _cap_single_view_overrides(prev, view, ctx, remaining)
+        new_views.append(capped_view)
+        capped_total += view_capped
+
+    capped_globals, globals_capped = _cap_rule_deletions(
+        prior_spec.global_abstractions,
+        candidate_spec.global_abstractions,
+        ctx.flagged_rule_ids,
+        remaining,
+    )
+    capped_total += globals_capped
+    if capped_total == 0:
+        return candidate_spec, 0
+    return (
+        candidate_spec.model_copy(
+            update={"views": tuple(new_views), "global_abstractions": capped_globals}
+        ),
+        capped_total,
+    )
+
+
+@dataclass(slots=True)
+class RepairCircuitBreaker:
+    """Enforces 1-override/round and aborts after 2 consecutive non-improving repair rounds."""
+
+    max_stalls: int = 2
+    max_overrides_per_round: int = 1
+    best_score: tuple[int, int, int] | None = None
+    stall_count: int = 0
+    tripped: bool = False
+    halt_reason: str = ""
+    overrides_capped_count: int = 0
+    last_known_good_spec: CurationSpecV1 | None = None
+    last_known_good_yaml: str = ""
+    last_known_good_report: LintReport | None = None
+
+    def seed_known_good(
+        self,
+        spec: CurationSpecV1,
+        report: LintReport,
+        spec_yaml: str | None = None,
+    ) -> None:
+        """Seed an initial known-good spec/report before repair rounds begin."""
+        self.last_known_good_spec = spec
+        self.last_known_good_yaml = (
+            spec_yaml if spec_yaml is not None else dump_curation_spec_yaml(spec)
+        )
+        self.last_known_good_report = report
+        self.best_score = compute_diagnostic_score(report)
+
+    def record_round(
+        self,
+        report: LintReport,
+        spec: CurationSpecV1 | None,
+        spec_yaml: str,
+        *,
+        is_repair_round: bool,
+        capped_overrides: int = 0,
+    ) -> bool:
+        """Record one round's score; return True when 2 consecutive stalls trip the breaker."""
+        self.overrides_capped_count += capped_overrides
+        score = compute_diagnostic_score(report)
+        if report.passed and spec is not None:
+            self.last_known_good_spec = spec
+            self.last_known_good_yaml = spec_yaml
+            self.last_known_good_report = report
+            self.best_score = score
+            self.stall_count = 0
+            return False
+
+        if not is_repair_round or self.best_score is None:
+            self.best_score = score
+            self.stall_count = 0
+            return False
+
+        if score < self.best_score:
+            self.best_score = score
+            self.stall_count = 0
+            return False
+
+        self.stall_count += 1
+        if self.stall_count >= self.max_stalls:
+            self.tripped = True
+            self.halt_reason = (
+                f"Circuit breaker tripped after {self.stall_count} consecutive "
+                "non-improving repair rounds."
+            )
+            return True
+        return False
+
+
 def _propose_trace_id(ir: CanonicalIR) -> str:
     target = ir.graph_id if isinstance(ir, StructuralGraphIR) else ir.trace_id
     return f"propose:{target}"
@@ -1634,6 +2004,8 @@ class _ProposeLoopState:
     ir: CanonicalIR
     proposer: RuleProposerProtocol
     digest_md: str
+    quality: QualityProfile | None = None
+    breaker: RepairCircuitBreaker = field(default_factory=RepairCircuitBreaker)
     prior_yaml: str | None = None
     prior_spec: CurationSpecV1 | None = None
     prior_diags: tuple[LintDiagnostic, ...] = ()
@@ -1644,7 +2016,30 @@ class _ProposeLoopState:
     last_spec: CurationSpecV1 | None = None
     last_yaml: str = ""
 
-    def run_turn(self, turn: int) -> bool:
+    def _record_schema_failure(self, turn: int, candidate_yaml: str, exc: Exception) -> bool:
+        raw_report = LintReport.from_diagnostics((make_schema_error_diagnostic(exc),))
+        report = evaluate_report_for_quality(raw_report, self.quality)
+        self.history.append(report)
+        turn_steps = [
+            record_schema_error_step(
+                turn, report, len(candidate_yaml), self.step_counter, self.failure_index
+            )
+        ]
+        self.recorded_steps.extend(turn_steps)
+        self.failure_index = EditFailureIndex.from_steps(turn_steps)
+        self.last_spec = None
+        self.prior_yaml = candidate_yaml
+        self.prior_diags = report.diagnostics
+        is_repair = turn > 1 or self.breaker.last_known_good_spec is not None
+        return self.breaker.record_round(
+            report,
+            None,
+            candidate_yaml,
+            is_repair_round=is_repair,
+        )
+
+    def run_turn(self, turn: int) -> tuple[bool, bool]:
+        """Run one turn and return `(succeeded, aborted_by_breaker)`."""
         candidate_yaml = self.proposer.propose(
             self.digest_md, self.prior_yaml, self.prior_diags, turn
         )
@@ -1652,40 +2047,49 @@ class _ProposeLoopState:
         try:
             parsed_spec = parse_curation_spec_yaml(candidate_yaml)
         except Exception as exc:
-            report = LintReport.from_diagnostics((make_schema_error_diagnostic(exc),))
-            self.history.append(report)
-            turn_steps = [
-                record_schema_error_step(
-                    turn, report, len(candidate_yaml), self.step_counter, self.failure_index
-                )
-            ]
-            self.recorded_steps.extend(turn_steps)
-            self.failure_index = EditFailureIndex.from_steps(turn_steps)
-            self.last_spec = None
-            self.prior_yaml = candidate_yaml
-            self.prior_diags = report.diagnostics
-            return False
+            tripped = self._record_schema_failure(turn, candidate_yaml, exc)
+            return False, tripped
 
-        self.last_spec = parsed_spec
-        report = evaluate_curation_spec(self.ir, parsed_spec).lint_report
+        is_repair = self.prior_spec is not None
+        effective_spec, capped_count = enforce_single_override_per_round(
+            self.prior_spec,
+            parsed_spec,
+            self.prior_diags,
+            max_overrides=self.breaker.max_overrides_per_round,
+        )
+        effective_yaml = (
+            dump_curation_spec_yaml(effective_spec) if capped_count > 0 else candidate_yaml
+        )
+        self.last_spec = effective_spec
+        self.last_yaml = effective_yaml
+
+        report = evaluate_curation_spec(self.ir, effective_spec, quality=self.quality).lint_report
         self.history.append(report)
         turn_steps = diff_specs_to_edit_steps(
             self.prior_spec,
-            parsed_spec,
+            effective_spec,
             turn=turn,
             report=report,
             step_counter=self.step_counter,
             failure_index=self.failure_index,
         )
         self.recorded_steps.extend(turn_steps)
+        final_yaml = dump_curation_spec_yaml(effective_spec) if report.passed else effective_yaml
+        tripped = self.breaker.record_round(
+            report,
+            effective_spec,
+            final_yaml,
+            is_repair_round=is_repair,
+            capped_overrides=capped_count,
+        )
         if report.passed:
-            self.last_yaml = dump_curation_spec_yaml(parsed_spec)
-            return True
+            self.last_yaml = final_yaml
+            return True, False
         self.failure_index = EditFailureIndex.from_steps(turn_steps)
-        self.prior_spec = parsed_spec
-        self.prior_yaml = candidate_yaml
+        self.prior_spec = effective_spec
+        self.prior_yaml = effective_yaml
         self.prior_diags = report.diagnostics
-        return False
+        return False, tripped
 
 
 def run_propose_loop(
@@ -1693,23 +2097,48 @@ def run_propose_loop(
     proposer: RuleProposerProtocol | None = None,
     *,
     max_turns: int = 3,
+    quality: QualityProfile | str | None = None,
+    initial_spec: CurationSpecV1 | None = None,
 ) -> ProposeResult:
     """Run the bounded (1 <= max_turns <= 3) digest -> propose -> 5-Gate lint-repair loop.
+
+    Enforces 1 override/relaxation per repair round, aborts after 2 consecutive non-improving
+    rounds, and restores the last known-good spec/report whenever one was observed.
 
     Raises:
         ValueError: If `max_turns` is a bool or outside `1 <= max_turns <= 3`.
     """
     bounded_turns = _validate_max_turns(max_turns)
+    resolved_quality = resolve_quality_profile(quality) if quality is not None else None
     active_proposer: RuleProposerProtocol = (
         proposer if proposer is not None else DeterministicHeuristicProposer(ir)
     )
     if isinstance(active_proposer, DeterministicHeuristicProposer):
         active_proposer.bind_ir(ir)
 
+    breaker = RepairCircuitBreaker()
+    prior_spec: CurationSpecV1 | None = None
+    prior_yaml: str | None = None
+    prior_diags: tuple[LintDiagnostic, ...] = ()
+    if initial_spec is not None:
+        init_report = evaluate_curation_spec(ir, initial_spec, quality=resolved_quality).lint_report
+        prior_spec = initial_spec
+        prior_yaml = dump_curation_spec_yaml(initial_spec)
+        prior_diags = init_report.diagnostics
+        if init_report.passed:
+            breaker.seed_known_good(initial_spec, init_report, prior_yaml)
+        else:
+            breaker.best_score = compute_diagnostic_score(init_report)
+
     state = _ProposeLoopState(
         ir=ir,
         proposer=active_proposer,
         digest_md=_DIGEST_GENERATOR.to_compact_markdown(ir),
+        quality=resolved_quality,
+        breaker=breaker,
+        prior_yaml=prior_yaml,
+        prior_spec=prior_spec,
+        prior_diags=prior_diags,
         history=[],
         recorded_steps=[],
         step_counter=[0],
@@ -1717,10 +2146,23 @@ def run_propose_loop(
     succeeded = False
     turns_used = bounded_turns
     for turn in range(1, bounded_turns + 1):
-        if state.run_turn(turn):
+        passed, tripped = state.run_turn(turn)
+        if passed:
             succeeded = True
             turns_used = turn
             break
+        if tripped:
+            turns_used = turn
+            break
+
+    restored = breaker.tripped and breaker.last_known_good_spec is not None
+    final_spec = breaker.last_known_good_spec if restored else state.last_spec
+    final_yaml = breaker.last_known_good_yaml if restored else state.last_yaml
+    final_report = (
+        breaker.last_known_good_report
+        if (restored and breaker.last_known_good_report is not None)
+        else state.history[-1]
+    )
 
     edit_trace = build_agent_edit_trace(
         _propose_trace_id(ir),
@@ -1731,11 +2173,18 @@ def run_propose_loop(
     return ProposeResult(
         succeeded=succeeded,
         turns_used=turns_used,
-        spec=state.last_spec,
-        spec_yaml=state.last_yaml,
-        final_report=state.history[-1],
+        spec=final_spec,
+        spec_yaml=final_yaml,
+        final_report=final_report,
         history=tuple(state.history),
         edit_trace=edit_trace,
+        circuit_breaker_tripped=breaker.tripped,
+        stall_count=breaker.stall_count,
+        halt_reason=breaker.halt_reason,
+        overrides_capped_count=breaker.overrides_capped_count,
+        restored_last_known_good=restored,
+        last_known_good_spec=breaker.last_known_good_spec,
+        last_known_good_report=breaker.last_known_good_report,
     )
 
 

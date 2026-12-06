@@ -15,8 +15,11 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 from archigram.domain.diagnostics import (
     DiagnosticSeverity,
     GateId,
+    LayoutDiagnosticReceipt,
     LintDiagnostic,
     LintReport,
+    QualityProfile,
+    resolve_quality_profile,
 )
 from archigram.domain.edit_trace import (
     AgentEditStep,
@@ -50,6 +53,18 @@ from archigram.entrypoints.mcp.propose_loop import (
     make_schema_error_diagnostic,
     parse_canonical_ir_json,
     record_schema_error_step,
+)
+from archigram.entrypoints.mcp.stateful import (
+    DEFAULT_MCP_HOST,
+    DEFAULT_MCP_PORT,
+    McpTransport,
+    ProjectedGraphResponse,
+    StatefulMcpSessionStore,
+    display_relative_path,
+    normalize_allowed_roots,
+    project_allowlisted_graph,
+    resolve_allowlisted_path,
+    validate_project_inputs,
 )
 from archigram.features.digest import GraphDigestGenerator, StructuralDigest, TraceDigest
 from archigram.features.lint_grounding import collect_observed_symbols
@@ -256,31 +271,70 @@ def _get_ir_digest_with_recorder(
     return _clamp_digest_to_tokens(digest_md, clamped_tokens)
 
 
+def _make_quality_error_diagnostic(exc: Exception) -> LintDiagnostic:
+    return LintDiagnostic(
+        gate=GateId.GATE_1_GROUNDING,
+        severity=DiagnosticSeverity.ERROR,
+        code="INVALID_QUALITY_PROFILE",
+        message=str(exc).strip() or "Invalid quality profile.",
+        offending_symbols=("quality",),
+        repair_hint="Pass quality='draft', quality='strict', or omit quality (None).",
+    )
+
+
 def _evaluate_for_mcp(
     ir_json: str,
     spec_yaml: str,
     recorder: McpSessionTraceRecorder,
     session_id: str = "default",
+    quality: QualityProfile | str | None = None,
 ) -> CuratedViewsPreviewReport:
     try:
-        ir = parse_canonical_ir_json(ir_json)
-    except Exception as exc:
-        report = LintReport.from_diagnostics((_make_ir_error_diagnostic(exc),))
+        resolved_quality = resolve_quality_profile(quality)
+    except ValueError as exc:
+        report = LintReport.from_diagnostics((_make_quality_error_diagnostic(exc),))
         recorder.record_evaluation(
             None, None, report, session_id=session_id, raw_yaml_len=len(spec_yaml)
         )
-        return CuratedViewsPreviewReport(passed=False, lint_report=report, views=())
+        return CuratedViewsPreviewReport(
+            passed=False, lint_report=report, views=(), receipts=report.receipts
+        )
+
+    try:
+        ir = parse_canonical_ir_json(ir_json)
+    except Exception as exc:
+        report = LintReport.from_diagnostics(
+            (_make_ir_error_diagnostic(exc),), quality=resolved_quality
+        )
+        recorder.record_evaluation(
+            None, None, report, session_id=session_id, raw_yaml_len=len(spec_yaml)
+        )
+        return CuratedViewsPreviewReport(
+            passed=False,
+            lint_report=report,
+            views=(),
+            quality=resolved_quality,
+            receipts=report.receipts,
+        )
 
     try:
         spec = parse_curation_spec_yaml(spec_yaml)
     except Exception as exc:
-        report = LintReport.from_diagnostics((make_schema_error_diagnostic(exc),))
+        report = LintReport.from_diagnostics(
+            (make_schema_error_diagnostic(exc),), quality=resolved_quality
+        )
         recorder.record_evaluation(
             ir, None, report, session_id=session_id, raw_yaml_len=len(spec_yaml)
         )
-        return CuratedViewsPreviewReport(passed=False, lint_report=report, views=())
+        return CuratedViewsPreviewReport(
+            passed=False,
+            lint_report=report,
+            views=(),
+            quality=resolved_quality,
+            receipts=report.receipts,
+        )
 
-    preview_report = evaluate_curation_spec(ir, spec)
+    preview_report = evaluate_curation_spec(ir, spec, quality=resolved_quality)
     recorder.record_evaluation(
         ir,
         spec,
@@ -296,16 +350,28 @@ def get_ir_digest(ir_json: str, max_tokens: int = 3800) -> str:
     return _get_ir_digest_with_recorder(ir_json, max_tokens, _DEFAULT_SESSION_RECORDER)
 
 
-def validate_curation_spec(ir_json: str, spec_yaml: str) -> str:
+def validate_curation_spec(
+    ir_json: str,
+    spec_yaml: str,
+    quality: QualityProfile | str | None = None,
+) -> str:
     """Parse CurationSpecV1 YAML, run reductions + Gates 1-5, and return JSON LintReport."""
-    preview_report = _evaluate_for_mcp(ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER)
-    return preview_report.lint_report.model_dump_json(indent=2)
+    preview_report = _evaluate_for_mcp(
+        ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER, quality=quality
+    )
+    return preview_report.lint_report.model_dump_json(indent=2, by_alias=True)
 
 
-def preview_curated_views(ir_json: str, spec_yaml: str) -> str:
+def preview_curated_views(
+    ir_json: str,
+    spec_yaml: str,
+    quality: QualityProfile | str | None = None,
+) -> str:
     """Compile every view in CurationSpecV1 and return JSON counts, lint report, and diagrams."""
-    preview_report = _evaluate_for_mcp(ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER)
-    return preview_report.model_dump_json(indent=2)
+    preview_report = _evaluate_for_mcp(
+        ir_json, spec_yaml, _DEFAULT_SESSION_RECORDER, quality=quality
+    )
+    return preview_report.model_dump_json(indent=2, by_alias=True)
 
 
 def get_session_edit_trace(
@@ -396,12 +462,13 @@ class CurationMutationRequest(BaseModel):
     params_json: str
     source_path: str | None = None
     dry_run: bool = True
+    quality: QualityProfile | str | None = None
 
 
 class CurationMutationReport(BaseModel):
     """Structured JSON outcome returned by `mutate_curation_spec`."""
 
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
 
     passed: bool
     persisted: bool
@@ -411,84 +478,23 @@ class CurationMutationReport(BaseModel):
     op: str
     lint_report: LintReport
     views: tuple[CompiledViewPreview, ...] = Field(default_factory=tuple)
+    quality: QualityProfile | None = None
+    receipts: tuple[LayoutDiagnosticReceipt, ...] = Field(default_factory=tuple)
 
 
 @dataclass(frozen=True, slots=True)
 class IsolatedMcpConfig:
-    """Server-side allowlist, recorder, and IR loader settings for isolated MCP mode."""
+    """Server-side allowlist, recorder, session store, and IR loader settings for isolated MCP."""
 
     allowed_roots: tuple[Path, ...] | None = None
     default_spec_path: Path | None = None
     recorder: McpSessionTraceRecorder | None = None
     session_id: str = "default"
     ir_loader: Callable[[Path], CanonicalIR] | None = None
+    session_store: StatefulMcpSessionStore | None = None
 
 
-def normalize_allowed_roots(
-    allowed_roots: Sequence[Path | str] | None = None,
-) -> tuple[Path, ...]:
-    """Resolve and validate non-empty allowlisted directory roots (defaults to CWD)."""
-    if allowed_roots is None:
-        return (Path.cwd().resolve(),)
-    if not allowed_roots:
-        msg = "At least one allowlisted root directory is required."
-        raise ValueError(msg)
-    resolved_roots: list[Path] = []
-    for root in allowed_roots:
-        resolved = Path(root).resolve()
-        if not resolved.exists() or not resolved.is_dir():
-            msg = f"Allowlisted root must be an existing directory: {root}"
-            raise ValueError(msg)
-        resolved_roots.append(resolved)
-    return tuple(resolved_roots)
-
-
-def resolve_allowlisted_path(
-    candidate: str | Path,
-    allowed_roots: Sequence[Path | str] | None = None,
-    *,
-    must_exist: bool = True,
-    allowed_suffixes: Sequence[str] | None = None,
-) -> Path:
-    """Resolve `candidate` strictly inside `allowed_roots`, rejecting traversal & symlink escape."""
-    raw_str = str(candidate)
-    if not raw_str.strip() or "\x00" in raw_str:
-        msg = "Path must be a non-empty string without null bytes."
-        raise ValueError(msg)
-
-    raw_path = Path(raw_str)
-    if ".." in raw_path.parts:
-        msg = f"Path traversal ('..') is forbidden outside allowlist: {raw_str!r}"
-        raise ValueError(msg)
-
-    roots = normalize_allowed_roots(allowed_roots)
-    target = raw_path if raw_path.is_absolute() else roots[0] / raw_path
-    resolved = target.resolve(strict=False)
-    if not any(resolved.is_relative_to(root) for root in roots):
-        msg = f"Path escapes allowlisted root(s): {raw_str!r}"
-        raise ValueError(msg)
-
-    if allowed_suffixes is not None:
-        suffix_set = {s.lower() for s in allowed_suffixes}
-        if raw_path.suffix.lower() not in suffix_set or resolved.suffix.lower() not in suffix_set:
-            msg = (
-                f"Disallowed file extension {resolved.suffix!r} for {raw_str!r}; "
-                f"allowed extensions: {sorted(suffix_set)}"
-            )
-            raise ValueError(msg)
-
-    if must_exist and not resolved.exists():
-        msg = f"Allowlisted path does not exist: {raw_str!r}"
-        raise FileNotFoundError(msg)
-    return resolved
-
-
-def _display_relative_path(resolved: Path, roots: tuple[Path, ...]) -> str:
-    for root in roots:
-        if resolved.is_relative_to(root):
-            rel = resolved.relative_to(root).as_posix()
-            return rel or "."
-    return resolved.name
+_display_relative_path = display_relative_path
 
 
 def _default_ir_loader(source_path: Path) -> CanonicalIR:
@@ -749,6 +755,13 @@ def _verify_invariants_unchanged(
             raise ValueError(msg)
 
 
+def _safe_quality_for_error(raw_quality: QualityProfile | str | None) -> QualityProfile | None:
+    try:
+        return resolve_quality_profile(raw_quality)
+    except ValueError:
+        return None
+
+
 def _mutation_error_report(
     request: CurationMutationRequest,
     *,
@@ -758,6 +771,7 @@ def _mutation_error_report(
     recorder: McpSessionTraceRecorder,
     session_id: str,
 ) -> CurationMutationReport:
+    resolved_quality = _safe_quality_for_error(request.quality)
     diag = LintDiagnostic(
         gate=GateId.GATE_1_GROUNDING,
         severity=DiagnosticSeverity.ERROR,
@@ -767,7 +781,7 @@ def _mutation_error_report(
         message=message,
         repair_hint=repair_hint,
     )
-    report = LintReport.from_diagnostics((diag,))
+    report = LintReport.from_diagnostics((diag,), quality=resolved_quality)
     recorder.record_rejected_step(
         request.view_id,
         report,
@@ -783,6 +797,8 @@ def _mutation_error_report(
         op=request.op,
         lint_report=report,
         views=(),
+        quality=resolved_quality,
+        receipts=report.receipts,
     )
 
 
@@ -841,6 +857,7 @@ def _finalize_mutation_with_source(
 ) -> CurationMutationReport:
     recorder = cfg.recorder if cfg.recorder is not None else _DEFAULT_SESSION_RECORDER
     loader = cfg.ir_loader if cfg.ir_loader is not None else _default_ir_loader
+    resolved_quality = resolve_quality_profile(request.quality)
     try:
         resolved_source = resolve_allowlisted_path(source_path, roots, must_exist=True)
         observed_ir = loader(resolved_source)
@@ -854,7 +871,7 @@ def _finalize_mutation_with_source(
             session_id=cfg.session_id,
         )
 
-    preview_report = evaluate_curation_spec(observed_ir, updated_spec)
+    preview_report = evaluate_curation_spec(observed_ir, updated_spec, quality=resolved_quality)
     dumped_yaml = dump_curation_spec_yaml(updated_spec)
     recorder.record_evaluation(
         observed_ir,
@@ -878,6 +895,8 @@ def _finalize_mutation_with_source(
         op=request.op,
         lint_report=preview_report.lint_report,
         views=preview_report.views,
+        quality=preview_report.quality,
+        receipts=preview_report.receipts,
     )
 
 
@@ -894,6 +913,7 @@ def apply_curation_rule_op(
     )
 
     try:
+        resolved_quality = resolve_quality_profile(request.quality)
         roots = normalize_allowed_roots(cfg.allowed_roots)
         resolved_spec = resolve_allowlisted_path(
             raw_spec,
@@ -935,7 +955,7 @@ def apply_curation_rule_op(
             request, request.source_path, resolved_spec, updated_spec, roots, cfg
         )
 
-    report = LintReport(passed=True)
+    report = LintReport(passed=True, quality=resolved_quality)
     dumped_yaml = dump_curation_spec_yaml(updated_spec)
     recorder.record_evaluation(
         None,
@@ -959,16 +979,19 @@ def apply_curation_rule_op(
         op=request.op,
         lint_report=report,
         views=(),
+        quality=resolved_quality,
+        receipts=report.receipts,
     )
 
 
-def mutate_curation_spec(
+def mutate_curation_spec(  # noqa: PLR0913, PLR0917
     spec_path: str,
     view_id: str,
     op: str,
     params_json: str,
     source_path: str | None = None,
     dry_run: bool = True,
+    quality: QualityProfile | str | None = None,
 ) -> str:
     """Apply a closed-world view rule/scope mutation and return JSON CurationMutationReport."""
     request = CurationMutationRequest(
@@ -978,8 +1001,9 @@ def mutate_curation_spec(
         params_json=params_json,
         source_path=source_path,
         dry_run=dry_run,
+        quality=quality,
     )
-    return apply_curation_rule_op(request).model_dump_json(indent=2)
+    return apply_curation_rule_op(request).model_dump_json(indent=2, by_alias=True)
 
 
 def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceRecorder) -> None:
@@ -991,18 +1015,24 @@ def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceReco
         )
 
     def _tool_validate_curation_spec(
-        ir_json: str, spec_yaml: str, session_id: str = "default"
+        ir_json: str,
+        spec_yaml: str,
+        session_id: str = "default",
+        quality: str | None = None,
     ) -> str:
         return _evaluate_for_mcp(
-            ir_json, spec_yaml, active_recorder, session_id=session_id
-        ).lint_report.model_dump_json(indent=2)
+            ir_json, spec_yaml, active_recorder, session_id=session_id, quality=quality
+        ).lint_report.model_dump_json(indent=2, by_alias=True)
 
     def _tool_preview_curated_views(
-        ir_json: str, spec_yaml: str, session_id: str = "default"
+        ir_json: str,
+        spec_yaml: str,
+        session_id: str = "default",
+        quality: str | None = None,
     ) -> str:
         return _evaluate_for_mcp(
-            ir_json, spec_yaml, active_recorder, session_id=session_id
-        ).model_dump_json(indent=2)
+            ir_json, spec_yaml, active_recorder, session_id=session_id, quality=quality
+        ).model_dump_json(indent=2, by_alias=True)
 
     server.add_tool(
         _tool_get_ir_digest,
@@ -1019,7 +1049,7 @@ def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceReco
         description=(
             "Parse CurationSpecV1 YAML, execute reductions + Gates 1-5, and return a "
             "structured JSON LintReport with passed, offending_symbols, witness_path, "
-            "and actionable repair_hints."
+            "repair_hints, and canonical receipts with supportedFixes."
         ),
     )
     server.add_tool(
@@ -1027,28 +1057,91 @@ def _register_legacy_tools(server: FastMCP, active_recorder: McpSessionTraceReco
         name="preview_curated_views",
         description=(
             "Compile every view in CurationSpecV1, returning JSON with per-view "
-            "node/edge/branch counts, LintReport summary, and deterministically emitted "
-            ".mmd / .d2 / .puml / .c4 / .dot diagram text."
+            "node/edge/branch counts, LintReport + receipts summary, and deterministically "
+            "emitted .mmd / .d2 / .puml / .c4 / .dot diagram text."
         ),
     )
+
+
+def archigram_project(  # noqa: PLR0913, PLR0917
+    source_path: str,
+    scope: str | None = None,
+    depth: int = 2,
+    max_nodes: int = 12,
+    session_id: str = "default",
+    include_edge_rollups: bool = True,
+    quality: QualityProfile | str | None = None,
+    *,
+    allowed_roots: Sequence[Path | str] | None = None,
+    session_store: StatefulMcpSessionStore | None = None,
+    ir_loader: Callable[[Path], CanonicalIR] | None = None,
+) -> str:
+    """Project a bounded 8-12 node focus subgraph from an allowlisted source path."""
+    validated = validate_project_inputs(
+        source_path=source_path,
+        scope=scope,
+        depth=depth,
+        max_nodes=max_nodes,
+        session_id=session_id,
+        include_edge_rollups=include_edge_rollups,
+        quality=quality,
+    )
+    if isinstance(validated, ProjectedGraphResponse):
+        return validated.model_dump_json(indent=2)
+    loader = ir_loader if ir_loader is not None else _default_ir_loader
+    return project_allowlisted_graph(
+        validated,
+        allowed_roots=allowed_roots,
+        session_store=session_store,
+        ir_loader=loader,
+    ).model_dump_json(indent=2)
 
 
 def _register_isolated_tools(
     server: FastMCP,
     config: IsolatedMcpConfig,
 ) -> None:
+    def _tool_archigram_project(  # noqa: PLR0913, PLR0917
+        source_path: str,
+        scope: str | None = None,
+        depth: int = 2,
+        max_nodes: int = 12,
+        session_id: str = "default",
+        include_edge_rollups: bool = True,
+        quality: QualityProfile | None = None,
+    ) -> str:
+        validated = validate_project_inputs(
+            source_path=source_path,
+            scope=scope,
+            depth=depth,
+            max_nodes=max_nodes,
+            session_id=session_id,
+            include_edge_rollups=include_edge_rollups,
+            quality=quality,
+        )
+        if isinstance(validated, ProjectedGraphResponse):
+            return validated.model_dump_json(indent=2)
+        loader = config.ir_loader if config.ir_loader is not None else _default_ir_loader
+        return project_allowlisted_graph(
+            validated,
+            allowed_roots=config.allowed_roots,
+            session_store=config.session_store,
+            ir_loader=loader,
+        ).model_dump_json(indent=2)
+
     def _tool_inspect_source_digest(
         source_path: str, max_tokens: int = 3800, session_id: str = "default"
     ) -> str:
         return _inspect_source_digest_with_config(source_path, max_tokens, config, session_id)
 
-    def _tool_mutate_curation_spec(
+    def _tool_mutate_curation_spec(  # noqa: PLR0913, PLR0917
         spec_path: str,
         view_id: str,
         op: str,
         params_json: str,
         source_path: str | None = None,
         dry_run: bool = True,
+        quality: str | None = None,
     ) -> str:
         try:
             request = CurationMutationRequest(
@@ -1058,6 +1151,7 @@ def _register_isolated_tools(
                 params_json=params_json,
                 source_path=source_path,
                 dry_run=dry_run,
+                quality=quality,
             )
         except ValidationError as exc:
             recorder = config.recorder if config.recorder is not None else _DEFAULT_SESSION_RECORDER
@@ -1069,15 +1163,27 @@ def _register_isolated_tools(
                     params_json=params_json,
                     source_path=source_path,
                     dry_run=dry_run,
+                    quality=quality,
                 ),
                 code="INVALID_MUTATION_REQUEST",
                 message=str(exc),
                 repair_hint="Provide non-blank view_id and op with valid JSON params_json.",
                 recorder=recorder,
                 session_id=config.session_id,
-            ).model_dump_json(indent=2)
-        return apply_curation_rule_op(request, config=config).model_dump_json(indent=2)
+            ).model_dump_json(indent=2, by_alias=True)
+        return apply_curation_rule_op(request, config=config).model_dump_json(
+            indent=2, by_alias=True
+        )
 
+    server.add_tool(
+        _tool_archigram_project,
+        name="archigram_project",
+        description=(
+            "Project a bounded 8-12 node focus subgraph from an allowlisted source path using "
+            "cached CanonicalIR, PageRank/degree scoring, k-hop scope expansion, Node Card "
+            "container rollups, and SP-Poset concurrency stats."
+        ),
+    )
     server.add_tool(
         _tool_inspect_source_digest,
         name="inspect_source_digest",
@@ -1133,12 +1239,14 @@ def create_mcp_server(
     include_isolated_tools: bool = False,
     recorder: McpSessionTraceRecorder | None = None,
     isolated_config: IsolatedMcpConfig | None = None,
+    session_store: StatefulMcpSessionStore | None = None,
 ) -> FastMCP:
     """Construct the deterministic ArchiGram MCP server exposing digest, lint, and preview tools."""
     active_recorder = recorder if recorder is not None else McpSessionTraceRecorder()
     server = FastMCP(name)
     _register_legacy_tools(server, active_recorder)
     if include_isolated_tools:
+        active_store = session_store if session_store is not None else StatefulMcpSessionStore()
         effective_cfg = (
             IsolatedMcpConfig(
                 allowed_roots=isolated_config.allowed_roots,
@@ -1146,9 +1254,10 @@ def create_mcp_server(
                 recorder=isolated_config.recorder or active_recorder,
                 session_id=isolated_config.session_id,
                 ir_loader=isolated_config.ir_loader,
+                session_store=isolated_config.session_store or active_store,
             )
             if isolated_config is not None
-            else IsolatedMcpConfig(recorder=active_recorder)
+            else IsolatedMcpConfig(recorder=active_recorder, session_store=active_store)
         )
         _register_isolated_tools(server, effective_cfg)
     _register_trace_tool_and_resource(
@@ -1157,7 +1266,7 @@ def create_mcp_server(
     return server
 
 
-def create_isolated_mcp_server(
+def create_isolated_mcp_server(  # noqa: PLR0913
     name: str = "archigram",
     *,
     allowed_roots: Sequence[Path | str] | None = None,
@@ -1165,9 +1274,11 @@ def create_isolated_mcp_server(
     include_edit_trace_tool: bool = True,
     recorder: McpSessionTraceRecorder | None = None,
     ir_loader: Callable[[Path], CanonicalIR] | None = None,
+    session_store: StatefulMcpSessionStore | None = None,
 ) -> FastMCP:
     """Construct an isolated ArchiGram MCP server exposing ONLY server-side IR & rule tools."""
     active_recorder = recorder if recorder is not None else McpSessionTraceRecorder()
+    active_store = session_store if session_store is not None else StatefulMcpSessionStore()
     roots = normalize_allowed_roots(allowed_roots)
     spec_default = (
         resolve_allowlisted_path(
@@ -1184,6 +1295,7 @@ def create_isolated_mcp_server(
         default_spec_path=spec_default,
         recorder=active_recorder,
         ir_loader=ir_loader,
+        session_store=active_store,
     )
     server = FastMCP(name)
     _register_isolated_tools(server, config)
@@ -1191,6 +1303,68 @@ def create_isolated_mcp_server(
         server, active_recorder, include_edit_trace_tool=include_edit_trace_tool
     )
     return server
+
+
+def build_mcp_server(
+    *,
+    isolated: bool = True,
+    include_edit_trace_tool: bool = True,
+    config: IsolatedMcpConfig | None = None,
+) -> FastMCP:
+    """Build either an isolated or legacy FastMCP server from optional `IsolatedMcpConfig`."""
+    if isolated:
+        cfg = config if config is not None else IsolatedMcpConfig()
+        return create_isolated_mcp_server(
+            allowed_roots=cfg.allowed_roots,
+            default_spec_path=cfg.default_spec_path,
+            include_edit_trace_tool=include_edit_trace_tool,
+            recorder=cfg.recorder,
+            ir_loader=cfg.ir_loader,
+            session_store=cfg.session_store,
+        )
+    return create_mcp_server(
+        include_edit_trace_tool=include_edit_trace_tool,
+        recorder=config.recorder if config is not None else None,
+        isolated_config=config,
+    )
+
+
+def build_mcp_http_app(
+    server: FastMCP,
+    *,
+    transport: McpTransport | str = McpTransport.STREAMABLE_HTTP,
+    host: str = DEFAULT_MCP_HOST,
+) -> object:
+    """Return the Starlette ASGI app for opt-in `streamable-http` or `sse` MCP serving."""
+    resolved = McpTransport(transport)
+    if resolved is McpTransport.STREAMABLE_HTTP:
+        return server.streamable_http_app(host=host)
+    if resolved is McpTransport.SSE:
+        return server.sse_app(host=host)
+    msg = f"HTTP ASGI app requires 'streamable-http' or 'sse' transport, got {resolved.value!r}."
+    raise ValueError(msg)
+
+
+def run_mcp_server(
+    *,
+    isolated: bool = True,
+    include_edit_trace_tool: bool = True,
+    transport: McpTransport | str = McpTransport.STDIO,
+    host: str = DEFAULT_MCP_HOST,
+    port: int = DEFAULT_MCP_PORT,
+    config: IsolatedMcpConfig | None = None,
+) -> None:
+    """Run the ArchiGram MCP server over `stdio` or opt-in HTTP (`streamable-http` / `sse`)."""
+    resolved_transport = McpTransport(transport)
+    server = build_mcp_server(
+        isolated=isolated,
+        include_edit_trace_tool=include_edit_trace_tool,
+        config=config,
+    )
+    if resolved_transport is McpTransport.STDIO:
+        server.run(transport="stdio")
+        return
+    server.run(transport=resolved_transport.value, host=host, port=port)
 
 
 def run_mcp_stdio_server(
@@ -1202,13 +1376,24 @@ def run_mcp_stdio_server(
     ir_loader: Callable[[Path], CanonicalIR] | None = None,
 ) -> None:
     """Run the ArchiGram MCP server over stdio."""
-    if isolated:
-        server = create_isolated_mcp_server(
-            allowed_roots=allowed_roots,
-            default_spec_path=default_spec_path,
-            include_edit_trace_tool=include_edit_trace_tool,
-            ir_loader=ir_loader,
+    roots = normalize_allowed_roots(allowed_roots) if allowed_roots is not None else None
+    spec_path = (
+        resolve_allowlisted_path(
+            default_spec_path,
+            roots,
+            must_exist=True,
+            allowed_suffixes=sorted(_SPEC_ALLOWED_SUFFIXES),
         )
-    else:
-        server = create_mcp_server(include_edit_trace_tool=include_edit_trace_tool)
-    server.run(transport="stdio")
+        if default_spec_path is not None
+        else None
+    )
+    run_mcp_server(
+        isolated=isolated,
+        include_edit_trace_tool=include_edit_trace_tool,
+        transport=McpTransport.STDIO,
+        config=IsolatedMcpConfig(
+            allowed_roots=roots,
+            default_spec_path=spec_path,
+            ir_loader=ir_loader,
+        ),
+    )

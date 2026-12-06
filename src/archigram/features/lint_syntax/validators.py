@@ -93,6 +93,8 @@ _FORMAT_ALIASES: dict[str, str] = {
     "dot": "dot",
     ".dot": "dot",
     "graphviz": "dot",
+    "html": "html",
+    ".html": "html",
 }
 
 
@@ -976,6 +978,36 @@ class DotSyntaxValidator:
         )
 
 
+class HtmlSyntaxValidator:
+    """Headless offline validator for self-contained interactive HTML+SVG documents."""
+
+    @property
+    def target_format(self) -> str:
+        """Return target format identifier."""
+        return "html"
+
+    def validate(self, diagram_source: str) -> SyntaxValidationResult:
+        """Verify structural HTML+SVG validity and offline zero-external-URL policy."""
+        errors: list[str] = []
+        lowered = diagram_source.lower()
+        if not diagram_source.strip():
+            errors.append("Empty HTML diagram source")
+        else:
+            if "<!doctype html>" not in lowered and "<html" not in lowered:
+                errors.append("HTML diagram source missing <!DOCTYPE html> / <html> root")
+            if "<svg" not in lowered or "</svg>" not in lowered:
+                errors.append("HTML diagram source missing inline <svg>...</svg> element")
+            if "</html>" not in lowered:
+                errors.append("HTML diagram source missing closing </html> tag")
+            if "http://" in lowered or "https://" in lowered:
+                errors.append("HTML diagram source violates offline policy (external URL detected)")
+        return SyntaxValidationResult(
+            valid=not errors,
+            target_format=self.target_format,
+            errors=tuple(errors),
+        )
+
+
 def build_default_validators(*, use_cli: bool | None = None) -> dict[str, SyntaxValidatorPort]:
     """Construct the canonical Gate 5 validator registry keyed by target format."""
     return {
@@ -988,6 +1020,7 @@ def build_default_validators(*, use_cli: bool | None = None) -> dict[str, Syntax
         ),
         "likec4": LikeC4SyntaxValidator(),
         "dot": DotSyntaxValidator() if use_cli is None else DotSyntaxValidator(use_cli=use_cli),
+        "html": HtmlSyntaxValidator(),
     }
 
 
