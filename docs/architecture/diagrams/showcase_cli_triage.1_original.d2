@@ -2784,11 +2784,32 @@ archigram: "archigram" {
       "archigram.features.ingest_otel.ingestor": "ingestor" {
         style.fill: transparent
         style.stroke: "#64748b"
+        "archigram.features.ingest_otel.ingestor.EvidenceGrade": "EvidenceGrade" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
         "archigram.features.ingest_otel.ingestor.OtelTraceIngestor": "OtelTraceIngestor" {
           shape: class
           "+source_format": "str"
+          "+__init__(config: Path | str | ServiceMappingConfig | None, git_sha: str | None)": "None"
           "+property extractor_name()": "str"
-          "+ingest(source: Path | str | bytes | None, raw_payload: Path | str | bytes | None, source_name: str)": "InteractionTraceIR"
+          "+ingest_ndjson(source: Path | str | bytes | Iterable[str], source_name: str, git_sha: str | None, config: Path | str | ServiceMappi..."
+          "+ingest(source: Path | str | bytes | Iterable[str] | None, raw_payload: Path | str | bytes | Iterable[str] | None, source_na..."
+        }
+        "archigram.features.ingest_otel.ingestor.ServiceMappingConfig": "ServiceMappingConfig" {
+          shape: class
+          "+service_mappings": "dict[str, str]"
+          "+span_prefixes": "dict[str, str]"
+          "+filepath_aliases": "dict[str, str]"
+        }
+        "archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata": "TraceEvidenceMetadata" {
+          shape: class
+          "+evidence": "EvidenceGrade"
+          "+git_sha": "NonBlankStr"
+          "+trace_ids": "tuple[str, ...]"
+          "+span_count": "int"
+          "+source_format": "str"
+          "+to_ir_metadata()": "dict[str, str]"
         }
         "archigram.features.ingest_otel.ingestor._RawSpanRecord": "_RawSpanRecord" {
           shape: class
@@ -2807,6 +2828,31 @@ archigram: "archigram" {
           "+resource_kind": "NodeKind"
           "+resource_clock_domain_id": "str"
           "+scope_name": "str"
+          "+service_name": "str"
+        }
+        "archigram.features.ingest_otel.ingestor._ResourceIdentity": "_ResourceIdentity" {
+          shape: class
+          "+participant_id": "str"
+          "+label": "str"
+          "+kind": "NodeKind"
+          "+clock_domain_id": "str"
+          "+service_name": "str"
+        }
+        "archigram.features.ingest_otel.ingestor.build_illustrative_trace_metadata": "build_illustrative_trace_metadata" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_otel.ingestor.format_evidence_badge": "format_evidence_badge" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_otel.ingestor.load_service_mapping_config": "load_service_mapping_config" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_otel.ingestor.resolve_git_sha": "resolve_git_sha" {
+          style.fill: transparent
+          style.stroke: "#64748b"
         }
       }
     }
@@ -7033,6 +7079,10 @@ archigram."archigram.features"."archigram.features.ingest_otel"."archigram.featu
   style.stroke: "#3b82f6"
   style.animated: true
 }
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.OtelTraceIngestor" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.load_service_mapping_config": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.OtelTraceIngestor" -> archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contracts.TraceIngestorPort": "implements" {
   style.stroke: "#a855f7"
   style.stroke-dash: 5
@@ -7040,6 +7090,17 @@ archigram."archigram.features"."archigram.features.ingest_otel"."archigram.featu
     shape: triangle
     style.filled: false
   }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.EvidenceGrade": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.format_evidence_badge": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
 }
 archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor._RawSpanRecord" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.EventStatus": "composes" {
   style.stroke: "#14b8a6"
@@ -7054,6 +7115,25 @@ archigram."archigram.features"."archigram.features.ingest_otel"."archigram.featu
     shape: diamond
     style.filled: true
   }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor._ResourceIdentity" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.build_illustrative_trace_metadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.build_illustrative_trace_metadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.resolve_git_sha": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.load_service_mapping_config" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.ServiceMappingConfig": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
 }
 archigram."archigram.features"."archigram.features.ingest_python" -> archigram."archigram.features"."archigram.features.ingest_python"."archigram.features.ingest_python.ast_ingestor": "imports" {
   style.stroke: "#64748b"

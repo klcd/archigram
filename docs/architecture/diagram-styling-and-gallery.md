@@ -189,7 +189,7 @@ archigram: "archigram" {
     feature_ingestors: "Ingestor Slices" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l0_d2_feature_ingestors (41 backing nodes: archigram.features.ingest_class, archigram.features.ingest_class.ingestor, archigram.features.ingest_class.ingestor.ClassHierarchyIngestor, archigram.features.ingest_class.ingestor._ActiveClassBlock, archigram.features.ingest_class.ingestor._ClassGraphBuilder, ...)"
+      tooltip: "Derived via l0_d2_feature_ingestors (49 backing nodes: archigram.features.ingest_class, archigram.features.ingest_class.ingestor, archigram.features.ingest_class.ingestor.ClassHierarchyIngestor, archigram.features.ingest_class.ingestor._ActiveClassBlock, archigram.features.ingest_class.ingestor._ClassGraphBuilder, ...)"
     }
     feature_linters: "5-Gate Linter Slices" {
       style.fill: transparent
