@@ -11,6 +11,7 @@ import typer
 from pydantic import ValidationError
 
 from archigram.domain.diagnostics import QualityProfile, resolve_quality_profile
+from archigram.domain.ir import InteractionTraceIR, StructuralGraphIR
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
 from archigram.entrypoints.cli.edit_trace_viewer import viewer_app
@@ -39,8 +40,11 @@ from archigram.entrypoints.mcp.stateful import (
     DEFAULT_MCP_PORT,
     McpTransport,
 )
+from archigram.features.emit_html import write_interactive_html
+from archigram.features.lint_drift import audit_static_vs_runtime_drift
 
 if TYPE_CHECKING:
+    from archigram.domain.drift import DriftAuditReport
     from archigram.domain.ir import CanonicalIR
 
 EXIT_CLEAN = 0
@@ -809,6 +813,141 @@ def schema_xref_subcmd(
 ) -> None:
     """Cross-check Pydantic v2 schemas, FastMCP tools, SKILL.md, llms.txt, and llms-full.txt."""
     schema_xref_cmd(root=root, output_json=output_json)
+
+
+@dataclass(frozen=True, slots=True)
+class AuditOptions:
+    """Configuration options for `archigram audit`."""
+
+    static_source: Path
+    trace_source: Path
+    static_format: InputFormat = InputFormat.AUTO
+    trace_format: InputFormat = InputFormat.AUTO
+    html_out: Path | None = None
+    output_json: bool = False
+    fail_on_drift: bool = False
+
+
+def execute_audit(options: AuditOptions) -> tuple[DriftAuditReport, Path | None]:
+    """Correlate static StructuralGraphIR and runtime InteractionTraceIR for drift."""
+    static_ir = load_canonical_ir(options.static_source, options.static_format)
+    if not isinstance(static_ir, StructuralGraphIR):
+        msg = (
+            f"Static source '{options.static_source}' resolved to '{static_ir.ir_mode}', "
+            "expected 'structural_graph'."
+        )
+        raise ValueError(msg)
+    trace_ir = load_canonical_ir(options.trace_source, options.trace_format)
+    if not isinstance(trace_ir, InteractionTraceIR):
+        msg = (
+            f"Trace source '{options.trace_source}' resolved to '{trace_ir.ir_mode}', "
+            "expected 'interaction_trace'."
+        )
+        raise ValueError(msg)
+    report = audit_static_vs_runtime_drift(static_ir, trace_ir)
+    written_html: Path | None = None
+    if options.html_out is not None:
+        target_ir: CanonicalIR = static_ir if static_ir.nodes else trace_ir
+        written_html = write_interactive_html(
+            target_ir,
+            options.html_out,
+            drift_audit=report,
+        )
+    return report, written_html
+
+
+def _format_audit_report_text(report: DriftAuditReport, written_html: Path | None) -> str:
+    status = "DRIFT DETECTED" if report.has_anomalies else "CLEAN"
+    lines = [
+        f"ArchiGram Drift Audit: {status} "
+        f"(shadow={report.shadow_edge_count}, dead={report.dead_coupling_count}, "
+        f"false_parallel={report.false_parallel_count}, evidence={report.evidence_grade})"
+    ]
+    for finding in report.findings:
+        lines.append(
+            f"  [{finding.severity.value.upper()}] {finding.kind.name} "
+            f"({finding.source_id} -> {finding.target_id}): {finding.message}"
+        )
+        for cite in finding.citations:
+            loc = cite.file_path or "-"
+            if cite.line_span is not None:
+                loc = f"{loc}:{cite.line_span[0]}"
+            lines.append(
+                f"    Cite: {loc} span={cite.span_id or '-'} "
+                f"trace={cite.trace_id or '-'} ({cite.evidence})"
+            )
+        lines.append(f"    Fix: {finding.remediation}")
+    if written_html is not None:
+        lines.append(f"  [WROTE] {written_html}")
+    return "\n".join(lines)
+
+
+@app.command("audit")
+def audit_cmd(  # noqa: PLR0913, PLR0917
+    static_source: Annotated[
+        Path,
+        typer.Argument(help="Path to static codebase directory, AST/SCIP/DOT file, or IR JSON."),
+    ],
+    trace_source: Annotated[
+        Path,
+        typer.Argument(help="Path to runtime OTLP JSON/NDJSON or InteractionTraceIR JSON."),
+    ],
+    static_format: Annotated[
+        InputFormat,
+        typer.Option(
+            "--static-format",
+            help="Static input format (auto, treesitter, python_ast, scip, dot, ir_json).",
+        ),
+    ] = InputFormat.AUTO,
+    trace_format: Annotated[
+        InputFormat,
+        typer.Option(
+            "--trace-format",
+            help="Trace input format (auto, otlp_json, python_trace, ir_json).",
+        ),
+    ] = InputFormat.AUTO,
+    html_out: Annotated[
+        Path | None,
+        typer.Option(
+            "--html-out",
+            help="Optional path for standalone interactive HTML with self-hiding Audit Overlay.",
+        ),
+    ] = None,
+    output_json: Annotated[
+        bool,
+        typer.Option("--json", help="Emit structured DriftAuditReport JSON."),
+    ] = False,
+    fail_on_drift: Annotated[
+        bool,
+        typer.Option(
+            "--fail-on-drift/--no-fail-on-drift",
+            help="Exit with code 1 when drift anomalies are detected.",
+        ),
+    ] = False,
+) -> None:
+    """Audit static StructuralGraphIR against runtime InteractionTraceIR for architectural drift."""
+    options = AuditOptions(
+        static_source=static_source,
+        trace_source=trace_source,
+        static_format=static_format,
+        trace_format=trace_format,
+        html_out=html_out,
+        output_json=output_json,
+        fail_on_drift=fail_on_drift,
+    )
+    try:
+        report, written_html = execute_audit(options)
+    except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:
+        typer.echo(f"Input/Usage Error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
+
+    if output_json:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        typer.echo(_format_audit_report_text(report, written_html))
+
+    if fail_on_drift and report.has_anomalies:
+        raise typer.Exit(code=EXIT_LINT_OR_DRIFT)
 
 
 def main() -> None:

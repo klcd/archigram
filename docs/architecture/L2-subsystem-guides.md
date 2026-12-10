@@ -186,40 +186,43 @@ flowchart TD
   classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
   subgraph n0["archigram"]
     subgraph n1["domain"]
-      n2["glob"]
-      n6["domain.diagnostics (LintReport, LintDiagnostic, GateId)"]
-      n7["domain.ir, domain.spec & domain.concurrency"]
+      n2["drift"]
+      n3["glob"]
+      n7["domain.diagnostics (LintReport, LintDiagnostic, GateId)"]
+      n8["domain.ir, domain.spec & domain.concurrency"]
     end
-    subgraph n3["entrypoints"]
-      n5["entrypoints.cli (pipeline & diff_report)"]
-      n12["entrypoints.mcp (propose_loop & server)"]
+    subgraph n4["entrypoints"]
+      n6["entrypoints.cli (pipeline & diff_report)"]
+      n13["entrypoints.mcp (propose_loop & server)"]
     end
-    subgraph n4["features"]
-      n8["Gates 1-2: lint_grounding (Referential & Leaf Safety)"]
-      n9["Gate 3: lint_topology (Reachability, Cycles, Poset)"]
-      n10["Gate 4: lint_budget (Node/Edge Budgets & Orphans)"]
-      n11["Gate 5: lint_syntax (Headless Mermaid/D2/PUML/C4/DOT)"]
+    subgraph n5["features"]
+      n9["Gates 1-2: lint_grounding (Referential & Leaf Safety)"]
+      n10["Gate 3: lint_topology (Reachability, Cycles, Poset)"]
+      n11["Gate 4: lint_budget (Node/Edge Budgets & Orphans)"]
+      n12["Gate 5: lint_syntax (Headless Mermaid/D2/PUML/C4/DOT)"]
     end
-    n13["ports.contracts (LintGatePort, SyntaxValidatorPort)"]
+    n14["ports.contracts (LintGatePort, SyntaxValidatorPort)"]
   end
   style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  n5 -.->|"imports"| n0
-  n7 -.->|"imports"| n1
-  n9 -.->|"imports"| n7
+  style n5 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n6 -.->|"imports"| n0
+  n2 -.->|"imports"| n7
+  n8 -.->|"imports"| n1
+  n10 -.->|"imports"| n8
+  n9 -.->|"imports"| n8
+  n11 -.->|"imports"| n8
   n8 -.->|"imports"| n7
-  n10 -.->|"imports"| n7
-  n7 -.->|"imports"| n6
-  n7 -.->|"imports"| n2
-  n12 -.->|"imports"| n8
-  n12 -.->|"imports"| n9
-  n12 -.->|"imports"| n10
-  n12 -.->|"imports"| n11
-  n5 -.->|"imports"| n12
-  n11 -.->|"imports"| n13
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  n8 -.->|"imports"| n3
+  n13 -.->|"imports"| n9
+  n13 -.->|"imports"| n10
+  n13 -.->|"imports"| n11
+  n13 -.->|"imports"| n12
+  n6 -.->|"imports"| n13
+  n12 -.->|"imports"| n14
+  n2 -.->|"imports"| n1
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end l2c_five_gate_linter_mermaid -->
 

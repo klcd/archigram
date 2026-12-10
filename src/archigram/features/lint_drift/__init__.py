@@ -2,4 +2,12 @@
 
 from __future__ import annotations
 
-__all__: list[str] = []
+from archigram.features.lint_drift.auditor import (
+    DriftAuditor,
+    audit_static_vs_runtime_drift,
+)
+
+__all__ = [
+    "DriftAuditor",
+    "audit_static_vs_runtime_drift",
+]
