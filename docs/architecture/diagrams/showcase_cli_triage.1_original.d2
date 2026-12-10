@@ -3035,6 +3035,165 @@ archigram: "archigram" {
     "archigram.features.ingest_treesitter": "ingest_treesitter" {
       style.fill: transparent
       style.stroke: "#64748b"
+      "archigram.features.ingest_treesitter.cache": "cache" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.features.ingest_treesitter.cache.CacheStats": "CacheStats" {
+          shape: class
+          "+total_files": "int"
+          "+cache_hits": "int"
+          "+cache_misses": "int"
+          "+reused_by_blob_sha": "int"
+          "+evicted": "int"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedCallRecord": "CachedCallRecord" {
+          shape: class
+          "+source_symbol_id": "str"
+          "+callee_expr": "str"
+          "+receiver_name": "str | None"
+          "+callee_name": "str"
+          "+line_span": "tuple[int, int]"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedHeritageRecord": "CachedHeritageRecord" {
+          shape: class
+          "+source_symbol_id": "str"
+          "+target_name": "str"
+          "+relation": "EdgeRelation"
+          "+line_span": "tuple[int, int]"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedImportRecord": "CachedImportRecord" {
+          shape: class
+          "+raw_specifier": "str"
+          "+imported_names": "tuple[str, ...]"
+          "+aliases": "tuple[tuple[str, str], ...]"
+          "+line_span": "tuple[int, int]"
+          "+is_relative": "bool"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "CachedSymbolRecord" {
+          shape: class
+          "+symbol_id": "str"
+          "+label": "str"
+          "+kind": "NodeKind"
+          "+parent_id": "str | None"
+          "+line_span": "tuple[int, int]"
+          "+language": "str"
+          "+construct": "str"
+          "+local_name": "str"
+        }
+        "archigram.features.ingest_treesitter.cache.ParsedFileSummary": "ParsedFileSummary" {
+          shape: class
+          "+rel_posix_path": "str"
+          "+blob_sha": "str"
+          "+content_sha256": "str"
+          "+language": "str"
+          "+package_name": "str | None"
+          "+symbols": "tuple[CachedSymbolRecord, ...]"
+          "+imports": "tuple[CachedImportRecord, ...]"
+          "+calls": "tuple[CachedCallRecord, ...]"
+          "+heritage": "tuple[CachedHeritageRecord, ...]"
+          "+local_var_types": "tuple[tuple[str, str], ...]"
+          "+mtime_ns": "int"
+          "+size": "int"
+        }
+        "archigram.features.ingest_treesitter.cache.TreeSitterBlobCache": "TreeSitterBlobCache" {
+          shape: class
+          "+__init__(cache_path: Path | str | None)": "None"
+          "+property cache_path()": "Path | None"
+          "+property last_stats()": "CacheStats"
+          "+property cache_hits()": "int"
+          "+property cache_misses()": "int"
+          "+property last_root_key()": "str | None"
+          "+set_last_root_key(root_key: str)": "None"
+          "+record_stats(stats: CacheStats)": "None"
+          "+tracked_paths()": "tuple[str, ...]"
+          "+get(rel_posix_path: str)": "ParsedFileSummary | None"
+          "+get_if_stat_matches(rel_posix_path: str, mtime_ns: int, size: int)": "ParsedFileSummary | None"
+          "+get_if_blob_matches(rel_posix_path: str, blob_sha: str)": "ParsedFileSummary | None"
+          "+update_stat(rel_posix_path: str, mtime_ns: int, size: int)": "ParsedFileSummary | None"
+          "+put(summary: ParsedFileSummary, nodes: tuple[IRNode, ...] | None)": "None"
+          "+get_cached_nodes(rel_posix_path: str, blob_sha: str)": "tuple[IRNode, ...] | None"
+          "+put_cached_nodes(rel_posix_path: str, blob_sha: str, nodes: tuple[IRNode, ...])": "None"
+          "+get_cached_edges(rel_posix_path: str)": "tuple[IREdge, ...] | None"
+          "+put_cached_edges(rel_posix_path: str, edges: tuple[IREdge, ...])": "None"
+          "+invalidate_edges(rel_posix_path: str)": "None"
+          "+invalidate_all_edges()": "None"
+          "+record_file_deps(source_rel: str, target_files: Iterable[str], has_unresolved: bool)": "None"
+          "+invalidate_affected_edges(changed_files: Iterable[str], has_additions_or_deletions: bool)": "None"
+          "+remove(rel_posix_path: str)": "bool"
+          "+clear()": "None"
+          "+load(cache_path: Path | str | None)": "int"
+          "+save(cache_path: Path | str | None)": "Path | None"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_content_sha256": "compute_content_sha256" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_corpus_sha256": "compute_corpus_sha256" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_corpus_sha256_presorted": "compute_corpus_sha256_presorted" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_git_blob_sha": "compute_git_blob_sha" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.summary_from_dict": "summary_from_dict" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.summary_to_dict": "summary_to_dict" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
+      "archigram.features.ingest_treesitter.ingestor": "ingestor" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor": "TreeSitterStructuralIngestor" {
+          shape: class
+          "+__init__(cache: TreeSitterBlobCache | None, trust_stat: bool)": "None"
+          "+property extractor_name()": "str"
+          "+property cache()": "TreeSitterBlobCache | None"
+          "+property last_stats()": "CacheStats"
+          "+ingest(source: Path | str)": "StructuralGraphIR"
+          "+ingest_text(code: str, language: str, file_path: str | None)": "StructuralGraphIR"
+          "+ingest_incremental(source: Path | str, cache: TreeSitterBlobCache | None, changed_paths: Iterable[Path | str] | None)": "StructuralGraphIR"
+          "-_ingest_single_file(file_path: Path, cache: TreeSitterBlobCache | None)": "StructuralGraphIR"
+          "-_load_or_parse_file(rel_path: str, abs_path: str, language: str, mtime_ns: int, size: int, cache: TreeSitterBlobCache | None)": "tuple[P..."
+          "-_ingest_directory(root_dir: Path, cache: TreeSitterBlobCache | None, changed_paths: Iterable[Path | str] | None)": "StructuralGraphIR"
+          "-_resolve_directory_entries(discovered: list[tuple[str, str, str, int, int]], cache: TreeSitterBlobCache | None)": "tuple[dict[str, ParsedFileSu..."
+          "-static _process_missed_entries(to_read: list[tuple[str, str, str, int, int, str | None]], cache: TreeSitterBlobCache | None, summaries: dict[str, P..."
+          "-_ingest_directory_changed_only(root_dir: Path, cache: TreeSitterBlobCache, changed_paths: Iterable[Path | str])": "StructuralGraphIR"
+          "-_apply_changed_path(root_dir: Path, raw_path: Path | str, cache: TreeSitterBlobCache, summaries: dict[str, ParsedFileSummary], counters:..."
+          "-static _prune_deleted_from_cache(cache: TreeSitterBlobCache | None, active: dict[str, ParsedFileSummary], changed_files: set[str], added_count: int) ..."
+          "-static _assemble_ir(graph_id: str, summaries: dict[str, ParsedFileSummary], cache: TreeSitterBlobCache | None, presorted: bool)": "Struc..."
+        }
+        "archigram.features.ingest_treesitter.ingestor._ExtractionContext": "_ExtractionContext" {
+          shape: class
+          "+rel_path": "str"
+          "+language": "str"
+          "+package_name": "str | None"
+          "+symbols": "list[CachedSymbolRecord]"
+          "+seen_ids": "set[str]"
+          "+imports": "list[CachedImportRecord]"
+          "+calls": "list[CachedCallRecord]"
+          "+heritage": "list[CachedHeritageRecord]"
+          "+local_var_types": "dict[str, str]"
+          "+add_module(line_count: int)": "None"
+          "+add_symbol(local_name: str, kind: NodeKind, line_span: tuple[int, int], construct: str, parent_id: str | None)": "str | None"
+        }
+        "archigram.features.ingest_treesitter.ingestor._GlobalIndex": "_GlobalIndex" {
+          shape: class
+          "+summaries": "dict[str, ParsedFileSummary]"
+          "+py_modules": "dict[str, str]"
+          "+go_dir_files": "dict[str, tuple[str, ...]]"
+          "+symbols_by_file": "dict[str, dict[str, CachedSymbolRecord]]"
+          "+symbols_by_id": "dict[str, CachedSymbolRecord]"
+        }
+      }
     }
     "archigram.features.lint_budget": "lint_budget" {
       style.fill: transparent
@@ -4856,6 +5015,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline" -> archigram."archigram.features"."archigram.features.ingest_treesitter": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline" -> archigram."archigram.features"."archigram.features.lint_budget": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -5012,6 +5175,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_canonical_ir" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.detect_input_format": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_canonical_ir" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -7347,6 +7514,191 @@ archigram."archigram.features"."archigram.features.ingest_scip"."archigram.featu
   }
 }
 archigram."archigram.features"."archigram.features.ingest_scip"."archigram.features.ingest_scip.ingestor"."archigram.features.ingest_scip.ingestor._RawNodeRecord" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedHeritageRecord" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.EdgeRelation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedCallRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedHeritageRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedImportRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.IREdge": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.IRNode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CacheStats": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.summary_from_dict": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.summary_to_dict": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_corpus_sha256" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_corpus_sha256_presorted": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.summary_from_dict" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.domain": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.ports"."archigram.ports.contracts": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CacheStats": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_corpus_sha256_presorted": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_git_blob_sha": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contracts.StructuralIngestorPort": "implements" {
+  style.stroke: "#a855f7"
+  style.stroke-dash: 5
+  target-arrowhead: {
+    shape: triangle
+    style.filled: false
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedCallRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedHeritageRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedImportRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._GlobalIndex" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._GlobalIndex" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "composes" {
   style.stroke: "#14b8a6"
   source-arrowhead: {
     shape: diamond
