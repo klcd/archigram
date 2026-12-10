@@ -62,10 +62,10 @@ archigram: "archigram" {
       style.stroke: "#64748b"
       tooltip: "Derived via l1_d2_ingest_otel (4 backing nodes: archigram.features.ingest_otel, archigram.features.ingest_otel.ingestor, archigram.features.ingest_otel.ingestor.OtelTraceIngestor, archigram.features.ingest_otel.ingestor._RawSpanRecord)"
     }
-    ingest_python: "ingest_python" {
+    ingest_python: "ingest_python + ingest_treesitter" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l1_d2_ingest_python (14 backing nodes: archigram.features.ingest_python, archigram.features.ingest_python.ast_ingestor, archigram.features.ingest_python.ast_ingestor.PythonAstStructuralIngestor, archigram.features.ingest_python.ast_ingestor._EdgeCandidate, archigram.features.ingest_python.ast_ingestor._ModuleIndex, ...)"
+      tooltip: "Derived via l1_d2_ingest_python (15 backing nodes: archigram.features.ingest_python, archigram.features.ingest_python.ast_ingestor, archigram.features.ingest_python.ast_ingestor.PythonAstStructuralIngestor, archigram.features.ingest_python.ast_ingestor._EdgeCandidate, archigram.features.ingest_python.ast_ingestor._ModuleIndex, ...)"
     }
     ingest_scip: "ingest_scip" {
       style.fill: transparent
@@ -87,10 +87,10 @@ archigram: "archigram" {
       style.stroke: "#64748b"
       tooltip: "Derived via l1_d2_lint_syntax (12 backing nodes: archigram.features.lint_syntax, archigram.features.lint_syntax.validators, archigram.features.lint_syntax.validators.D2SyntaxValidator, archigram.features.lint_syntax.validators.DotSyntaxValidator, archigram.features.lint_syntax.validators.Gate5SyntaxHarness, ...)"
     }
-    lint_topology: "lint_topology" {
+    lint_topology: "lint_topology + lint_drift" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l1_d2_lint_topology (9 backing nodes: archigram.features.lint_topology, archigram.features.lint_topology.gate, archigram.features.lint_topology.gate.TopologicalInvariantGate, archigram.features.lint_topology.gate._Attribution, archigram.features.lint_topology.gate._IndexedDiGraph, ...)"
+      tooltip: "Derived via l1_d2_lint_topology (10 backing nodes: archigram.features.lint_drift, archigram.features.lint_topology, archigram.features.lint_topology.gate, archigram.features.lint_topology.gate.TopologicalInvariantGate, archigram.features.lint_topology.gate._Attribution, ...)"
     }
     reduce_structural: "reduce_structural" {
       style.fill: transparent
