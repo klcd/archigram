@@ -1,0 +1,4 @@
+# Source of docs/badges/security-scan.svg (static scan badge, no network).
+# Result mirrors `ruff check --select S src` (Bandit rules); tests/fuzz/fuzz_ci_templates_showcase.py
+# re-runs the scan and fails when the count below goes stale.
+badge: "security scan | ruff S (bandit): 0 findings"

@@ -1,0 +1,28 @@
+# ArchiGram showcase spec: compacts the raw 379-span OTel trace into a foldable SP-Poset view.
+#   uv run archigram apply docs/showcase/raw-trace.otlp.json \
+#     --spec docs/showcase/showcase-views.yaml --out-dir docs/showcase
+schema_version: '1.0'
+metadata:
+  project: ArchiGram
+  purpose: Raw OTel trace vs compacted SP-Poset showcase
+views:
+  - id: compacted-sp-poset
+    title: "Checkout trace: 379 raw spans compacted into a foldable SP-Poset"
+    ir_mode: interaction_trace
+    target_renderer: html
+    trace_compaction:
+      fold_loops: true
+      fold_loop_with_opt: true
+      cut_recursion: true
+      fold_parallel_siblings: true
+      parallel_epsilon_ns: 1000000
+      fold_parallel_map: true
+      max_par_branches: 6
+      decompose_series_parallel: true
+      max_call_depth: 8
+    invariants:
+      preserve_partial_order: true
+      node_budget:
+        min_count: 3
+        max_count: 25
+      edge_budget_max: 60

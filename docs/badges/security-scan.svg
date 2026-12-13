@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="20" role="img" aria-label="security scan: ruff S (bandit) 0 findings">
+  <!-- archigram-source-sha256: a6386bb5939a2f238dbb39b7d38799b0f9a2c8b4f77f6d8b9836c9664a871e24 -->
+  <title>security scan: ruff S (bandit) 0 findings</title>
+  <linearGradient id="s" x2="0" y2="100%"><stop offset="0" stop-color="#bbb" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>
+  <clipPath id="r"><rect width="250" height="20" rx="3" fill="#fff"/></clipPath>
+  <g clip-path="url(#r)">
+    <rect width="86" height="20" fill="#555"/>
+    <rect x="86" width="164" height="20" fill="#2da44e"/>
+    <rect width="250" height="20" fill="url(#s)"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11">
+    <text x="43" y="14">security scan</text>
+    <text x="168" y="14">ruff S (bandit): 0 findings</text>
+  </g>
+</svg>

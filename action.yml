@@ -1,0 +1,159 @@
+name: ArchiGram diff
+description: >-
+  Zero-token architecture diff for pull requests. Runs `archigram diff` between the git
+  merge base and the PR head (optionally with OTLP trace deltas) and posts or updates one
+  comment with the objective counts. No LLM calls are made and no verdict is issued.
+author: ArchiGram
+branding:
+  icon: git-pull-request
+  color: gray-dark
+
+inputs:
+  spec:
+    description: Path to the CurationSpecV1 YAML (for example docs/architecture/diagram-views.yaml).
+    required: true
+  base:
+    description: Base git ref or SHA. Defaults to origin/<PR base branch>.
+    required: false
+    default: ""
+  head:
+    description: Head git ref or SHA.
+    required: false
+    default: HEAD
+  traces-base:
+    description: Optional baseline OTLP JSON/NDJSON or InteractionTraceIR file.
+    required: false
+    default: ""
+  traces-head:
+    description: Optional PR head OTLP JSON/NDJSON or InteractionTraceIR file.
+    required: false
+    default: ""
+  svg-out-dir:
+    description: Directory that receives the 1-hop delta SVGs (uploaded as a workflow artifact).
+    required: false
+    default: archigram-diff-svg
+  mode:
+    description: Governance mode, one of proactive, ask or on-demand.
+    required: false
+    default: proactive
+  preflight:
+    description: Materiality preflight, one of auto, true or false.
+    required: false
+    default: auto
+  input-format:
+    description: Input format passed to --format (auto, python_ast, treesitter, otlp_json, ...).
+    required: false
+    default: auto
+  archigram-source:
+    description: pip/uv requirement for the archigram CLI. Pin a tag or SHA for reproducible runs.
+    required: false
+    default: git+https://github.com/klcd/archigram
+  comment:
+    description: Post or update the pull request comment (true or false).
+    required: false
+    default: "true"
+  fail-on-lint:
+    description: Fail the step when the 5-gate lint of the head fails (exit status 1).
+    required: false
+    default: "true"
+  github-token:
+    description: Token used to post the comment. Needs pull-requests write permission.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  exit-code:
+    description: Exit status of `archigram diff` (0 clean, 1 lint or drift, 2 usage error).
+    value: ${{ steps.diff.outputs.exit-code }}
+  report-path:
+    description: Path of the Markdown report written by `archigram diff`.
+    value: ${{ steps.diff.outputs.report-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install uv
+      uses: astral-sh/setup-uv@v5
+
+    - name: Run archigram diff (zero tokens)
+      id: diff
+      shell: bash
+      env:
+        AG_SPEC: ${{ inputs.spec }}
+        AG_BASE: ${{ inputs.base != '' && inputs.base || format('origin/{0}', github.base_ref) }}
+        AG_HEAD: ${{ inputs.head }}
+        AG_TRACES_BASE: ${{ inputs.traces-base }}
+        AG_TRACES_HEAD: ${{ inputs.traces-head }}
+        AG_SVG_DIR: ${{ inputs.svg-out-dir }}
+        AG_MODE: ${{ inputs.mode }}
+        AG_PREFLIGHT: ${{ inputs.preflight }}
+        AG_FORMAT: ${{ inputs.input-format }}
+        AG_SOURCE: ${{ inputs.archigram-source }}
+      run: |
+        set -uo pipefail
+        report="${RUNNER_TEMP}/archigram-diff.md"
+        args=(diff --head "$AG_HEAD" --base "$AG_BASE" --spec "$AG_SPEC" --mode "$AG_MODE")
+        args+=(--format "$AG_FORMAT")
+        if [[ -n "$AG_TRACES_BASE" ]]; then args+=(--traces-base "$AG_TRACES_BASE"); fi
+        if [[ -n "$AG_TRACES_HEAD" ]]; then args+=(--traces-head "$AG_TRACES_HEAD"); fi
+        if [[ -n "$AG_SVG_DIR" ]]; then args+=(--svg-out-dir "$AG_SVG_DIR"); fi
+        case "$AG_PREFLIGHT" in
+          true) args+=(--preflight) ;;
+          false) args+=(--no-preflight) ;;
+        esac
+        uvx --from "$AG_SOURCE" archigram "${args[@]}" > "$report" 2> "${RUNNER_TEMP}/archigram-diff.err"
+        code=$?
+        cat "${RUNNER_TEMP}/archigram-diff.err" >&2
+        cat "$report" >> "$GITHUB_STEP_SUMMARY"
+        {
+          echo "exit-code=${code}"
+          echo "report-path=${report}"
+        } >> "$GITHUB_OUTPUT"
+        exit 0
+
+    - name: Upload delta SVGs
+      if: ${{ inputs.svg-out-dir != '' && hashFiles(format('{0}/**', inputs.svg-out-dir)) != '' }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: archigram-diff-svg
+        path: ${{ inputs.svg-out-dir }}
+        if-no-files-found: ignore
+
+    - name: Post or update the pull request comment
+      continue-on-error: true
+      if: ${{ inputs.comment == 'true' && github.event.pull_request.number != '' && steps.diff.outputs.exit-code != '2' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        AG_REPO: ${{ github.repository }}
+        AG_PR: ${{ github.event.pull_request.number }}
+        AG_REPORT: ${{ steps.diff.outputs.report-path }}
+      run: |
+        set -euo pipefail
+        marker='<!-- archigram-diff -->'
+        if [[ ! -s "$AG_REPORT" ]]; then
+          printf 'No report body (the materiality preflight suppressed the diff).\n' > "$AG_REPORT"
+        fi
+        body="$(printf '%s\n%s\n' "$marker" "$(head -c 60000 "$AG_REPORT")")"
+        existing="$(gh api --paginate "repos/${AG_REPO}/issues/${AG_PR}/comments" \
+          --jq ".[] | select(.body | startswith(\"${marker}\")) | .id" | head -n 1)"
+        if [[ -n "$existing" ]]; then
+          gh api -X PATCH "repos/${AG_REPO}/issues/comments/${existing}" -f body="$body" > /dev/null
+        else
+          gh api -X POST "repos/${AG_REPO}/issues/${AG_PR}/comments" -f body="$body" > /dev/null
+        fi
+
+    - name: Apply exit status
+      shell: bash
+      env:
+        AG_CODE: ${{ steps.diff.outputs.exit-code }}
+        AG_FAIL: ${{ inputs.fail-on-lint }}
+      run: |
+        if [[ "$AG_CODE" == "2" ]]; then
+          echo "::error::archigram diff reported a usage error; see the step log."
+          exit 2
+        fi
+        if [[ "$AG_CODE" == "1" && "$AG_FAIL" == "true" ]]; then
+          echo "::error::archigram diff: the 5-gate lint of the head did not pass."
+          exit 1
+        fi
