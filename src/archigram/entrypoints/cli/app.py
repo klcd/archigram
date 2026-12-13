@@ -11,9 +11,16 @@ import typer
 from pydantic import ValidationError
 
 from archigram.domain.diagnostics import QualityProfile, resolve_quality_profile
+from archigram.domain.diff_wedge import DiffGovernanceMode
 from archigram.domain.ir import InteractionTraceIR, StructuralGraphIR
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
+from archigram.entrypoints.cli.diff_wedge import (
+    compute_trace_regression_delta,
+    is_git_ref,
+    load_trace_ir,
+    resolve_git_merge_base_snapshots,
+)
 from archigram.entrypoints.cli.edit_trace_viewer import viewer_app
 from archigram.entrypoints.cli.guardrails import guardrails_app
 from archigram.entrypoints.cli.html_target import html_app
@@ -44,6 +51,7 @@ from archigram.features.emit_html import write_interactive_html
 from archigram.features.lint_drift import audit_static_vs_runtime_drift
 
 if TYPE_CHECKING:
+    from archigram.domain.diff_wedge import TraceRegressionDelta
     from archigram.domain.drift import DriftAuditReport
     from archigram.domain.ir import CanonicalIR
 
@@ -103,6 +111,15 @@ class DiffOptions:
     input_format: InputFormat = InputFormat.AUTO
     output_json: bool = False
     mermaid_theme: Path | None = None
+    base_ref: str | None = None
+    head_ref: str | None = None
+    repo_root: Path | None = None
+    traces_base: Path | None = None
+    traces_head: Path | None = None
+    governance_mode: DiffGovernanceMode = DiffGovernanceMode.PROACTIVE
+    enable_preflight: bool | None = None
+    force_material: bool = False
+    svg_out_dir: Path | None = None
 
 
 @app.command("version")
@@ -228,22 +245,53 @@ def _load_optional_base(
         return None, f"base input '{base_path}' could not be loaded ({type(exc).__name__}: {exc})"
 
 
+def _load_trace_delta(options: DiffOptions) -> TraceRegressionDelta | None:
+    """Compute the OTLP / SP-Poset delta when `--traces-base` / `--traces-head` were given."""
+    if options.traces_base is None and options.traces_head is None:
+        return None
+    base_trace = load_trace_ir(options.traces_base) if options.traces_base is not None else None
+    head_trace = load_trace_ir(options.traces_head) if options.traces_head is not None else None
+    return compute_trace_regression_delta(base_trace, head_trace)
+
+
 def execute_diff(options: DiffOptions) -> PrDiffSummary:
     """Run deterministic baseline-vs-PR `diff` pipeline without Typer framing.
 
     `head` and `spec` must load (errors propagate -> usage error). An omitted or unreadable base
     degrades to head-only Gate 1-5 validation reported via `base_available=False`.
+
+    When `head_ref` is set the inputs are git refs: the baseline is the 3-dot *merge base* of
+    `base_ref` and `head_ref`, and the materiality preflight is enabled unless disabled.
     """
-    head_ir = load_canonical_ir(options.head_path, options.input_format)
     spec = load_curation_spec(options.spec_path)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
-    base_ir, reason = _load_optional_base(options.base_path, options.input_format)
+    git_range = None
+    if options.head_ref is not None:
+        snapshots = resolve_git_merge_base_snapshots(
+            options.repo_root or Path.cwd(),
+            options.base_ref,
+            options.head_ref,
+            options.input_format,
+        )
+        head_ir, base_ir = snapshots.head_ir, snapshots.base_ir
+        reason, git_range = snapshots.base_unavailable_reason, snapshots.git_range
+        preflight = options.enable_preflight is not False
+    else:
+        head_ir = load_canonical_ir(options.head_path, options.input_format)
+        base_ir, reason = _load_optional_base(options.base_path, options.input_format)
+        preflight = bool(options.enable_preflight)
     return compute_pr_regression_diff(
         base_ir,
         head_ir,
         spec,
         base_unavailable_reason=reason,
         mermaid_theme=theme,
+        git_range=git_range,
+        trace_delta=_load_trace_delta(options),
+        enable_preflight=preflight,
+        governance_mode=options.governance_mode,
+        force_material=options.force_material,
+        svg_out_dir=options.svg_out_dir,
     )
 
 
@@ -412,23 +460,43 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
         raise typer.Exit(code=EXIT_LINT_OR_DRIFT)
 
 
+def _resolve_diff_sources(
+    head: str, base: str | None, repo_root: Path | None
+) -> tuple[Path, Path | None, str | None, str | None]:
+    """Map `--head` / `--base` onto filesystem paths or (when no such file exists) git refs.
+
+    Returns `(head_path, base_path, head_ref, base_ref)`. An existing filesystem path always
+    wins, and a non-existent `--head` that is not a resolvable git ref stays a path so it
+    surfaces as a `FileNotFoundError` usage error.
+    """
+    head_path = Path(head)
+    if not head_path.exists() and is_git_ref(repo_root or Path.cwd(), head):
+        return head_path, None, head, base
+    return head_path, (Path(base) if base is not None else None), None, None
+
+
 @app.command("diff")
-def diff_cmd(
+def diff_cmd(  # noqa: PLR0913, PLR0917
     head: Annotated[
-        Path,
-        typer.Option("--head", "--head-input", help="PR head input topology/trace file."),
+        str,
+        typer.Option(
+            "--head",
+            "--head-input",
+            help="PR head input topology/trace file, or a git ref/SHA (3-dot merge-base mode).",
+        ),
     ],
     spec: Annotated[
         Path,
         typer.Option("--spec", "-s", help="Path to CurationSpecV1 YAML (diagram-views.yaml)."),
     ],
     base: Annotated[
-        Path | None,
+        str | None,
         typer.Option(
             "--base",
             "--base-input",
             help=(
-                "Baseline input topology/trace file. If omitted or unreadable, only head is "
+                "Baseline input topology/trace file, or a git ref/SHA whose merge base with "
+                "--head is the baseline. If omitted or unreadable, only head is "
                 "validated (exit status reflects head Gates 1-5)."
             ),
         ),
@@ -450,17 +518,58 @@ def diff_cmd(
             help="Optional path to mermaid-theme.yaml (defaults to sibling of --spec).",
         ),
     ] = None,
+    traces_base: Annotated[
+        Path | None,
+        typer.Option("--traces-base", help="Baseline InteractionTraceIR / OTLP JSON|NDJSON trace."),
+    ] = None,
+    traces_head: Annotated[
+        Path | None,
+        typer.Option("--traces-head", help="PR head InteractionTraceIR / OTLP JSON|NDJSON trace."),
+    ] = None,
+    mode: Annotated[
+        DiffGovernanceMode,
+        typer.Option("--mode", help="Governance: proactive | ask | on-demand."),
+    ] = DiffGovernanceMode.PROACTIVE,
+    preflight: Annotated[
+        bool | None,
+        typer.Option(
+            "--preflight/--no-preflight",
+            help="Materiality preflight (default: on in git-range mode, off for file inputs).",
+        ),
+    ] = None,
+    force_material: Annotated[
+        bool,
+        typer.Option("--force-material", help="Render the full diff even when not material."),
+    ] = False,
+    repo_root: Annotated[
+        Path | None,
+        typer.Option("--repo-root", help="Git repository root for ref resolution (default: cwd)."),
+    ] = None,
+    svg_out_dir: Annotated[
+        Path | None,
+        typer.Option("--svg-out-dir", help="Directory to write 1-hop delta SVG artifacts."),
+    ] = None,
 ) -> None:
     """Compare baseline vs PR head across views and render PR Markdown regression summary."""
     try:
+        head_path, base_path, head_ref, base_ref = _resolve_diff_sources(head, base, repo_root)
         summary = execute_diff(
             DiffOptions(
-                base_path=base,
-                head_path=head,
+                base_path=base_path,
+                head_path=head_path,
                 spec_path=spec,
                 input_format=input_format,
                 output_json=output_json,
                 mermaid_theme=mermaid_theme,
+                base_ref=base_ref,
+                head_ref=head_ref,
+                repo_root=repo_root,
+                traces_base=traces_base,
+                traces_head=traces_head,
+                governance_mode=mode,
+                enable_preflight=preflight,
+                force_material=force_material,
+                svg_out_dir=svg_out_dir,
             )
         )
     except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:
@@ -475,7 +584,7 @@ def diff_cmd(
         )
     if output_json:
         typer.echo(summary.model_dump_json(indent=2))
-    else:
+    elif summary.markdown_report:
         typer.echo(summary.markdown_report)
 
     if not summary.passed:

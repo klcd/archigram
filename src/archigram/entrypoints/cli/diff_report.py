@@ -16,15 +16,33 @@ from typing import TYPE_CHECKING
 from pydantic import BaseModel, ConfigDict, Field
 
 from archigram.domain.diagnostics import DiagnosticSeverity, LintDiagnostic, LintReport
+from archigram.domain.diff_wedge import (
+    DeltaContextSvgArtifact,
+    DiffGovernanceMode,
+    GitRangeResolution,
+    MaterialityDecision,
+    TraceRegressionDelta,
+)
 from archigram.domain.ir import CanonicalIR, IREdge, StructuralGraphIR
 from archigram.domain.style import DEFAULT_MERMAID_THEME
+from archigram.entrypoints.cli.diff_wedge import (
+    MaterialityInputs,
+    build_delta_svgs,
+    evaluate_diff_materiality,
+    format_ask_offer_line,
+    render_wedge_markdown_sections,
+    svg_artifact_filename,
+)
 from archigram.entrypoints.cli.pipeline import (
     CompiledViewArtifact,
     PipelineCompilationResult,
     compile_and_lint_pipeline,
+    resolve_contained_output_path,
 )
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from archigram.domain.spec import CurationSpecV1, DiagramViewSpec
     from archigram.domain.style import MermaidThemeConfig
 
@@ -159,6 +177,11 @@ class PrDiffSummary(BaseModel):
     affected_view_ids: tuple[str, ...] = Field(default_factory=tuple)
     edge_churn: EdgeChurnSummary = Field(default_factory=EdgeChurnSummary)
     pre_existing_error_count: int = 0
+    git_range: GitRangeResolution | None = None
+    trace_delta: TraceRegressionDelta | None = None
+    materiality: MaterialityDecision | None = None
+    suppressed: bool = False
+    delta_svgs: tuple[DeltaContextSvgArtifact, ...] = Field(default_factory=tuple)
 
 
 # --------------------------------------------------------------------------------------
@@ -848,13 +871,109 @@ def _affected_views(
     return tuple(sorted(ids))
 
 
-def compute_pr_regression_diff(
+@dataclass(frozen=True, slots=True)
+class _WedgeOutcome:
+    materiality: MaterialityDecision | None
+    delta_svgs: tuple[DeltaContextSvgArtifact, ...]
+    markdown: str
+    suppressed: bool
+
+
+def _write_delta_svgs(
+    svgs: tuple[DeltaContextSvgArtifact, ...],
+    svg_out_dir: Path,
+) -> dict[str, str]:
+    svg_out_dir.mkdir(parents=True, exist_ok=True)
+    written: dict[str, str] = {}
+    for art in svgs:
+        filename = svg_artifact_filename(art.view_id)
+        target = resolve_contained_output_path(svg_out_dir, filename)
+        target.write_text(art.svg_content, encoding="utf-8")
+        written[art.view_id] = filename
+    return written
+
+
+def _wedge_outcome(
+    markdown: str,
+    *,
+    base_comp: PipelineCompilationResult | None,
+    head_comp: PipelineCompilationResult,
+    summary_parts: _WedgeSummaryParts,
+    wedge: _WedgeRequest,
+) -> _WedgeOutcome:
+    materiality = wedge.materiality
+    if materiality is None and wedge.enable_preflight:
+        changed = wedge.git_range.changed_files if wedge.git_range is not None else ()
+        materiality = evaluate_diff_materiality(
+            MaterialityInputs(
+                changed_files=changed,
+                base_ir=base_comp.observed_ir if base_comp is not None else None,
+                head_ir=head_comp.observed_ir,
+                declared_change_count=summary_parts.declared_change_count,
+                new_error_count=summary_parts.new_error_count,
+                trace_delta=wedge.trace_delta,
+                governance_mode=wedge.governance_mode,
+                force_material=wedge.force_material,
+            )
+        )
+    if materiality is not None and not materiality.should_render:
+        offer = ""
+        if materiality.material and materiality.governance_mode is DiffGovernanceMode.ASK:
+            offer = format_ask_offer_line(materiality)
+        return _WedgeOutcome(materiality, (), offer, suppressed=True)
+    svgs = build_delta_svgs(base_comp, head_comp, wedge.trace_delta)
+    filenames = _write_delta_svgs(svgs, wedge.svg_out_dir) if wedge.svg_out_dir else {}
+    extra = render_wedge_markdown_sections(
+        git_range=wedge.git_range,
+        trace_delta=wedge.trace_delta,
+        materiality=materiality,
+        delta_svgs=svgs,
+        svg_filenames=filenames,
+    )
+    return _WedgeOutcome(materiality, svgs, markdown + extra, suppressed=False)
+
+
+@dataclass(frozen=True, slots=True)
+class _WedgeSummaryParts:
+    declared_change_count: int
+    new_error_count: int
+
+
+@dataclass(frozen=True, slots=True)
+class _WedgeRequest:
+    git_range: GitRangeResolution | None
+    trace_delta: TraceRegressionDelta | None
+    materiality: MaterialityDecision | None
+    enable_preflight: bool
+    governance_mode: DiffGovernanceMode
+    force_material: bool
+    svg_out_dir: Path | None
+
+    @property
+    def active(self) -> bool:
+        return (
+            self.enable_preflight
+            or self.git_range is not None
+            or self.trace_delta is not None
+            or self.materiality is not None
+            or self.svg_out_dir is not None
+        )
+
+
+def compute_pr_regression_diff(  # noqa: PLR0913
     base_ir: CanonicalIR | None,
     head_ir: CanonicalIR,
     spec: CurationSpecV1,
     *,
     base_unavailable_reason: str | None = None,
     mermaid_theme: MermaidThemeConfig = DEFAULT_MERMAID_THEME,
+    git_range: GitRangeResolution | None = None,
+    trace_delta: TraceRegressionDelta | None = None,
+    materiality: MaterialityDecision | None = None,
+    enable_preflight: bool = False,
+    governance_mode: DiffGovernanceMode = DiffGovernanceMode.PROACTIVE,
+    force_material: bool = False,
+    svg_out_dir: Path | None = None,
 ) -> PrDiffSummary:
     """Compare baseline vs head Canonical IR across all curated views and Gate 1-5 invariants.
 
@@ -863,6 +982,10 @@ def compute_pr_regression_diff(
 
     A regression is a diagnostic newly introduced on head; errors already present on base do not
     fail the diff.
+
+    The optional wedge keywords (``git_range``, ``trace_delta``, ``materiality``,
+    ``enable_preflight``, ``svg_out_dir`` ...) are strictly additive: with all of them at their
+    defaults the result is byte-identical to the pre-wedge behaviour.
     """
     base_comp = (
         compile_and_lint_pipeline(base_ir, spec, mermaid_theme=mermaid_theme)
@@ -908,6 +1031,32 @@ def compute_pr_regression_diff(
         )
     )
 
+    wedge = _WedgeRequest(
+        git_range=git_range,
+        trace_delta=trace_delta,
+        materiality=materiality,
+        enable_preflight=enable_preflight,
+        governance_mode=governance_mode,
+        force_material=force_material,
+        svg_out_dir=svg_out_dir,
+    )
+    outcome = _WedgeOutcome(None, (), markdown, suppressed=False)
+    if wedge.active:
+        outcome = _wedge_outcome(
+            markdown,
+            base_comp=base_comp,
+            head_comp=head_comp,
+            summary_parts=_WedgeSummaryParts(
+                declared_change_count=sum(
+                    1
+                    for c in declared_changes
+                    if c.status in {RelationshipStatus.NEWLY_BROKEN, RelationshipStatus.RESTORED}
+                ),
+                new_error_count=len(new_errors),
+            ),
+            wedge=wedge,
+        )
+
     return PrDiffSummary(
         passed=passed,
         has_regressions=has_regressions,
@@ -921,11 +1070,16 @@ def compute_pr_regression_diff(
         resolved_errors=resolved_errors,
         new_warnings=new_warnings,
         view_deltas=view_deltas,
-        markdown_report=markdown,
+        markdown_report=outcome.markdown,
         base_available=base_comp is not None,
         base_unavailable_reason=reason,
         declared_changes=declared_changes,
         affected_view_ids=affected,
         edge_churn=edge_churn,
         pre_existing_error_count=sum(d.pre_existing_error_count for d in view_deltas),
+        git_range=git_range,
+        trace_delta=trace_delta,
+        materiality=outcome.materiality,
+        suppressed=outcome.suppressed,
+        delta_svgs=outcome.delta_svgs,
     )
