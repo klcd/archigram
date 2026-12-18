@@ -802,11 +802,12 @@ views:
   - op: collapse_partition
     id: l1_mmd_ingest_python
     target_node_id: ingest_python
-    label: ingest_python
+    label: ingest_python + ingest_treesitter
     summary: ''
     member_globs:
     - archigram.features.ingest_python
     - archigram.features.ingest_python.*
+    - archigram.features.ingest_treesitter*
     exclude_ids: []
   - op: collapse_partition
     id: l1_mmd_reduce_structural
@@ -838,11 +839,12 @@ views:
   - op: collapse_partition
     id: l1_mmd_lint_topology
     target_node_id: lint_topology
-    label: lint_topology
+    label: lint_topology + lint_drift
     summary: ''
     member_globs:
     - archigram.features.lint_topology
     - archigram.features.lint_topology.*
+    - archigram.features.lint_drift*
     exclude_ids: []
   - op: collapse_partition
     id: l1_mmd_lint_budget
@@ -1021,11 +1023,12 @@ views:
   - op: collapse_partition
     id: l1_d2_ingest_python
     target_node_id: ingest_python
-    label: ingest_python
+    label: ingest_python + ingest_treesitter
     summary: ''
     member_globs:
     - archigram.features.ingest_python
     - archigram.features.ingest_python.*
+    - archigram.features.ingest_treesitter*
     exclude_ids: []
   - op: collapse_partition
     id: l1_d2_reduce_structural
@@ -1057,11 +1060,12 @@ views:
   - op: collapse_partition
     id: l1_d2_lint_topology
     target_node_id: lint_topology
-    label: lint_topology
+    label: lint_topology + lint_drift
     summary: ''
     member_globs:
     - archigram.features.lint_topology
     - archigram.features.lint_topology.*
+    - archigram.features.lint_drift*
     exclude_ids: []
   - op: collapse_partition
     id: l1_d2_lint_budget

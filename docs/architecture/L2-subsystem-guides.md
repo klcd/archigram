@@ -186,40 +186,43 @@ flowchart TD
   classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
   subgraph n0["archigram"]
     subgraph n1["domain"]
-      n2["glob"]
-      n6["domain.diagnostics (LintReport, LintDiagnostic, GateId)"]
-      n7["domain.ir, domain.spec & domain.concurrency"]
+      n2["drift"]
+      n3["glob"]
+      n7["domain.diagnostics (LintReport, LintDiagnostic, GateId)"]
+      n8["domain.ir, domain.spec & domain.concurrency"]
     end
-    subgraph n3["entrypoints"]
-      n5["entrypoints.cli (pipeline & diff_report)"]
-      n12["entrypoints.mcp (propose_loop & server)"]
+    subgraph n4["entrypoints"]
+      n6["entrypoints.cli (pipeline & diff_report)"]
+      n13["entrypoints.mcp (propose_loop & server)"]
     end
-    subgraph n4["features"]
-      n8["Gates 1-2: lint_grounding (Referential & Leaf Safety)"]
-      n9["Gate 3: lint_topology (Reachability, Cycles, Poset)"]
-      n10["Gate 4: lint_budget (Node/Edge Budgets & Orphans)"]
-      n11["Gate 5: lint_syntax (Headless Mermaid/D2/PUML/C4/DOT)"]
+    subgraph n5["features"]
+      n9["Gates 1-2: lint_grounding (Referential & Leaf Safety)"]
+      n10["Gate 3: lint_topology (Reachability, Cycles, Poset)"]
+      n11["Gate 4: lint_budget (Node/Edge Budgets & Orphans)"]
+      n12["Gate 5: lint_syntax (Headless Mermaid/D2/PUML/C4/DOT)"]
     end
-    n13["ports.contracts (LintGatePort, SyntaxValidatorPort)"]
+    n14["ports.contracts (LintGatePort, SyntaxValidatorPort)"]
   end
   style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  n5 -.->|"imports"| n0
-  n7 -.->|"imports"| n1
-  n9 -.->|"imports"| n7
+  style n5 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n6 -.->|"imports"| n0
+  n2 -.->|"imports"| n7
+  n8 -.->|"imports"| n1
+  n10 -.->|"imports"| n8
+  n9 -.->|"imports"| n8
+  n11 -.->|"imports"| n8
   n8 -.->|"imports"| n7
-  n10 -.->|"imports"| n7
-  n7 -.->|"imports"| n6
-  n7 -.->|"imports"| n2
-  n12 -.->|"imports"| n8
-  n12 -.->|"imports"| n9
-  n12 -.->|"imports"| n10
-  n12 -.->|"imports"| n11
-  n5 -.->|"imports"| n12
-  n11 -.->|"imports"| n13
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  n8 -.->|"imports"| n3
+  n13 -.->|"imports"| n9
+  n13 -.->|"imports"| n10
+  n13 -.->|"imports"| n11
+  n13 -.->|"imports"| n12
+  n6 -.->|"imports"| n13
+  n12 -.->|"imports"| n14
+  n2 -.->|"imports"| n1
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end l2c_five_gate_linter_mermaid -->
 
@@ -338,56 +341,58 @@ flowchart TD
   subgraph n0["archigram"]
     subgraph n1["entrypoints"]
       subgraph n2["cli"]
-        n5["cli.app (Typer apply/lint/diff/propose/curate/viewer)"]
-        n6["cli.diff_report (PR Regression Diff)"]
-        n7["cli.markdown_sync (--sync-md Inline Blocks)"]
-        n8["cli.pipeline (Zero-LLM Compile & Lint Orchestrator)"]
-        n9["cli.self_trace (Live Trace Snapshotter)"]
+        n3["diff_wedge"]
+        n6["cli.app (Typer apply/lint/diff/propose/curate/viewer)"]
+        n7["cli.diff_report (PR Regression Diff)"]
+        n8["cli.markdown_sync (--sync-md Inline Blocks)"]
+        n9["cli.pipeline (Zero-LLM Compile & Lint Orchestrator)"]
+        n10["cli.self_trace (Live Trace Snapshotter)"]
       end
-      subgraph n3["mcp"]
-        n15["mcp.propose_loop (Bounded 3-Turn Repair Loop)"]
-        n16["mcp.server (FastMCP Tools: digest, lint, preview)"]
+      subgraph n4["mcp"]
+        n16["mcp.propose_loop (Bounded 3-Turn Repair Loop)"]
+        n17["mcp.server (FastMCP Tools: digest, lint, preview)"]
       end
     end
-    subgraph n4["features"]
-      n10["features.digest (GraphDigestGenerator)"]
-      n11["Emitter Slices (Mermaid/D2/PUML/LikeC4)"]
-      n12["Ingestor Slices (DOT/SCIP/OTLP/Class/Python)"]
-      n13["5-Gate Linter Slices"]
-      n14["Reducer Slices (Structural & Trace)"]
+    subgraph n5["features"]
+      n11["features.digest (GraphDigestGenerator)"]
+      n12["Emitter Slices (Mermaid/D2/PUML/LikeC4)"]
+      n13["Ingestor Slices (DOT/SCIP/OTLP/Class/Python)"]
+      n14["5-Gate Linter Slices"]
+      n15["Reducer Slices (Structural & Trace)"]
     end
-    n17["Ports & Domain Core"]
+    n18["Ports & Domain Core"]
   end
   style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n2 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  n2 -.->|"imports"| n5
-  n5 -.->|"imports"| n0
-  n5 -.->|"imports"| n3
+  style n5 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n2 -.->|"imports"| n6
+  n6 -.->|"imports"| n0
+  n6 -.->|"imports"| n4
+  n7 -.->|"imports"| n3
+  n6 -.->|"imports"| n7
   n6 -.->|"imports"| n8
-  n5 -.->|"imports"| n6
-  n5 -.->|"imports"| n7
-  n9 -.->|"imports"| n8
-  n15 -->|"calls"| n10
-  n15 -.->|"imports"| n10
-  n15 -.->|"imports"| n11
-  n15 -->|"calls"| n11
-  n8 -.->|"imports"| n12
-  n15 -->|"calls"| n13
-  n15 -.->|"imports"| n13
-  n8 -.->|"imports"| n15
+  n3 -.->|"imports"| n9
+  n10 -.->|"imports"| n9
+  n16 -->|"calls"| n11
+  n16 -.->|"imports"| n11
+  n16 -.->|"imports"| n12
+  n16 -->|"calls"| n12
+  n9 -.->|"imports"| n13
+  n16 -->|"calls"| n14
+  n16 -.->|"imports"| n14
+  n9 -.->|"imports"| n16
+  n17 -.->|"imports"| n16
+  n4 -.->|"imports"| n17
+  n11 -.->|"imports"| n18
+  n14 -.->|"imports"| n18
+  n8 -.->|"imports"| n18
+  n12 -.->|"imports"| n18
+  n15 -.->|"imports"| n18
+  n16 -->|"calls"| n15
   n16 -.->|"imports"| n15
-  n3 -.->|"imports"| n16
-  n10 -.->|"imports"| n17
-  n13 -.->|"imports"| n17
-  n7 -.->|"imports"| n17
-  n11 -.->|"imports"| n17
-  n14 -.->|"imports"| n17
-  n15 -->|"calls"| n14
-  n15 -.->|"imports"| n14
-  linkStyle 0,1,2,3,4,5,6,8,9,11,13,14,15,16,17,18,19,20,21,23 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
-  linkStyle 7,10,12,22 stroke:#3b82f6,stroke-width:1.75px
+  linkStyle 0,1,2,3,4,5,6,7,9,10,12,14,15,16,17,18,19,20,21,22,24 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 8,11,13,23 stroke:#3b82f6,stroke-width:1.75px
 ```
 <!-- archigram:end l2d_cli_and_mcp_adapters_mermaid -->

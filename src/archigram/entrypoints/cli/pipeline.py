@@ -57,6 +57,7 @@ from archigram.features.ingest_python import (
     PythonTraceIngestor,
 )
 from archigram.features.ingest_scip import ScipStructuralIngestor
+from archigram.features.ingest_treesitter import TreeSitterStructuralIngestor
 from archigram.features.lint_budget import (
     CognitiveBudgetAndOrphanGate,
     apply_spanning_tree_edge_fallback,
@@ -109,6 +110,7 @@ class InputFormat(StrEnum):
     CLASS_JSON = "class_json"
     PYTHON_AST = "python_ast"
     PYTHON_TRACE = "python_trace"
+    TREESITTER = "treesitter"
 
 
 _RENDERER_EXTENSIONS: dict[TargetRenderer, str] = {
@@ -257,7 +259,56 @@ _SUFFIX_FORMATS: dict[str, InputFormat] = {
     ".puml": InputFormat.CLASS_JSON,
     ".scip": InputFormat.SCIP,
     ".py": InputFormat.PYTHON_AST,
+    ".ts": InputFormat.TREESITTER,
+    ".mts": InputFormat.TREESITTER,
+    ".cts": InputFormat.TREESITTER,
+    ".tsx": InputFormat.TREESITTER,
+    ".js": InputFormat.TREESITTER,
+    ".mjs": InputFormat.TREESITTER,
+    ".cjs": InputFormat.TREESITTER,
+    ".jsx": InputFormat.TREESITTER,
+    ".go": InputFormat.TREESITTER,
+    ".rs": InputFormat.TREESITTER,
+    ".ndjson": InputFormat.OTLP_JSON,
+    ".jsonl": InputFormat.OTLP_JSON,
 }
+
+_TREESITTER_DIR_EXTS = frozenset(
+    {".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".go", ".rs"}
+)
+
+
+def _detect_dir_format(dir_path: Path) -> InputFormat:
+    has_python = any(dir_path.rglob("*.py"))
+    if has_python:
+        return InputFormat.PYTHON_AST
+    for path in dir_path.rglob("*"):
+        if path.suffix.lower() in _TREESITTER_DIR_EXTS and path.is_file():
+            return InputFormat.TREESITTER
+    return InputFormat.PYTHON_AST
+
+
+def _try_detect_ndjson_otlp(stripped: str) -> InputFormat | None:
+    lines = [ln.strip() for ln in stripped.splitlines() if ln.strip()]
+    if len(lines) <= 1:
+        return None
+    try:
+        first_obj = json.loads(lines[0])
+    except json.JSONDecodeError:
+        return None
+    return _detect_json_format(first_obj) if isinstance(first_obj, dict) else None
+
+
+def _detect_json_or_ndjson_format(stripped: str) -> InputFormat:
+    ndjson_fmt = _try_detect_ndjson_otlp(stripped)
+    if ndjson_fmt is not None:
+        return ndjson_fmt
+    try:
+        parsed = json.loads(stripped)
+    except json.JSONDecodeError as exc:
+        msg = f"Invalid JSON input: {exc}"
+        raise ValueError(msg) from exc
+    return _detect_json_format(parsed)
 
 
 def detect_input_format(
@@ -273,7 +324,7 @@ def detect_input_format(
         return fmt
 
     if source_path is not None and source_path.is_dir():
-        return InputFormat.PYTHON_AST
+        return _detect_dir_format(source_path)
 
     suffix_fmt = (
         _SUFFIX_FORMATS.get(source_path.suffix.lower()) if source_path is not None else None
@@ -287,12 +338,7 @@ def detect_input_format(
         raise ValueError(msg)
 
     if stripped.startswith("{"):
-        try:
-            parsed = json.loads(stripped)
-        except json.JSONDecodeError as exc:
-            msg = f"Invalid JSON input: {exc}"
-            raise ValueError(msg) from exc
-        return _detect_json_format(parsed)
+        return _detect_json_or_ndjson_format(stripped)
 
     return InputFormat.CLASS_JSON if stripped.lower().startswith("@startuml") else InputFormat.DOT
 
@@ -314,6 +360,8 @@ def _dispatch_format_ingestor(
         result = _CANONICAL_IR_ADAPTER.validate_python(data)
     elif resolved_fmt is InputFormat.PYTHON_AST:
         result = _ingest_python_ast_source(effective_arg)
+    elif resolved_fmt is InputFormat.TREESITTER:
+        result = TreeSitterStructuralIngestor().ingest(effective_arg)
     elif resolved_fmt is InputFormat.PYTHON_TRACE:
         result = PythonTraceIngestor().ingest(effective_arg)
     elif resolved_fmt is InputFormat.DOT:
@@ -339,10 +387,14 @@ def load_canonical_ir(
     )
     dir_path = _resolve_existing_dir(source)
     if dir_path is not None:
-        if req_fmt not in {InputFormat.AUTO, InputFormat.PYTHON_AST}:
-            msg = f"Directory input '{dir_path}' is only supported for python_ast format"
-            raise ValueError(msg)
-        return _ingest_python_ast_source(dir_path)
+        if req_fmt is InputFormat.AUTO:
+            req_fmt = _detect_dir_format(dir_path)
+        if req_fmt is InputFormat.TREESITTER:
+            return TreeSitterStructuralIngestor().ingest(dir_path)
+        if req_fmt is InputFormat.PYTHON_AST:
+            return _ingest_python_ast_source(dir_path)
+        msg = f"Directory input '{dir_path}' is only supported for python_ast or treesitter format"
+        raise ValueError(msg)
 
     if isinstance(source, Path) and source.suffix.lower() == ".py":
         if not source.is_file():

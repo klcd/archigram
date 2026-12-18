@@ -245,6 +245,134 @@ archigram: "archigram" {
         style.stroke: "#64748b"
       }
     }
+    "archigram.domain.diff_wedge": "diff_wedge" {
+      style.fill: transparent
+      style.stroke: "#64748b"
+      "archigram.domain.diff_wedge.DeltaContextSvgArtifact": "DeltaContextSvgArtifact" {
+        shape: class
+        "+view_id": "str"
+        "+svg_content": "str"
+        "+added_nodes": "tuple[str, ...]"
+        "+removed_nodes": "tuple[str, ...]"
+        "+added_edges": "tuple[str, ...]"
+        "+removed_edges": "tuple[str, ...]"
+        "+one_hop_context_nodes": "tuple[str, ...]"
+        "+camo_safe": "bool"
+      }
+      "archigram.domain.diff_wedge.DiffGovernanceMode": "DiffGovernanceMode" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.diff_wedge.GitFileStat": "GitFileStat" {
+        shape: class
+        "+path": "NonBlankStr"
+        "+additions": "int"
+        "+deletions": "int"
+        "+property total_lines()": "int"
+      }
+      "archigram.domain.diff_wedge.GitRangeResolution": "GitRangeResolution" {
+        shape: class
+        "+base_ref": "NonBlankStr"
+        "+head_ref": "NonBlankStr"
+        "+merge_base_sha": "NonBlankStr"
+        "+head_sha": "NonBlankStr"
+        "+diff_range": "NonBlankStr"
+        "+changed_files": "tuple[GitFileStat, ...]"
+      }
+      "archigram.domain.diff_wedge.MaterialityDecision": "MaterialityDecision" {
+        shape: class
+        "+material": "bool"
+        "+governance_mode": "DiffGovernanceMode"
+        "+should_render": "bool"
+        "+suppress_reason": "str | None"
+        "+trigger_reasons": "tuple[str, ...]"
+        "+changed_files_count": "int"
+        "+total_lines_changed": "int"
+        "+non_trivial_files": "tuple[str, ...]"
+        "+cross_layer_edges_changed": "int"
+        "+api_or_db_touches": "tuple[str, ...]"
+        "+sp_poset_concurrency_shifts": "int"
+      }
+      "archigram.domain.diff_wedge.SpPosetConcurrencyDelta": "SpPosetConcurrencyDelta" {
+        shape: class
+        "+base_par_groups": "int"
+        "+head_par_groups": "int"
+        "+par_group_delta": "int"
+        "+base_parallel_events": "int"
+        "+head_parallel_events": "int"
+        "+parallel_event_delta": "int"
+        "+base_sequential_events": "int"
+        "+head_sequential_events": "int"
+        "+sequential_event_delta": "int"
+        "+base_parallel_maps": "int"
+        "+head_parallel_maps": "int"
+        "+shifted_services": "tuple[str, ...]"
+        "+direction_summary": "str"
+      }
+      "archigram.domain.diff_wedge.TraceRegressionDelta": "TraceRegressionDelta" {
+        shape: class
+        "+base_span_count": "int"
+        "+head_span_count": "int"
+        "+span_delta": "int"
+        "+added_trace_edges": "tuple[str, ...]"
+        "+removed_trace_edges": "tuple[str, ...]"
+        "+concurrency_delta": "SpPosetConcurrencyDelta"
+        "+evidence_grades": "tuple[str, ...]"
+        "+trace_ids_cited": "tuple[str, ...]"
+      }
+      "archigram.domain.diff_wedge.contains_subjective_verdict": "contains_subjective_verdict" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.diff_wedge.find_subjective_verdict_terms": "find_subjective_verdict_terms" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.domain.diff_wedge.neutralize_verdict_terms": "neutralize_verdict_terms" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+    }
+    "archigram.domain.drift": "drift" {
+      style.fill: transparent
+      style.stroke: "#64748b"
+      "archigram.domain.drift.DriftAuditReport": "DriftAuditReport" {
+        shape: class
+        "+findings": "tuple[DriftFinding, ...]"
+        "+shadow_edge_count": "int"
+        "+dead_coupling_count": "int"
+        "+false_parallel_count": "int"
+        "+has_anomalies": "bool"
+        "+evidence_grade": "EvidenceGradeStr"
+        "+git_sha": "str | None"
+        "-_sync_and_validate_counts()": "DriftAuditReport"
+        "+classmethod from_findings(findings: Sequence[DriftFinding], evidence_grade: str, git_sha: str | None)": "DriftAuditReport"
+      }
+      "archigram.domain.drift.DriftCitation": "DriftCitation" {
+        shape: class
+        "+file_path": "str | None"
+        "+line_span": "OptionalLineSpan"
+        "+span_id": "str | None"
+        "+trace_id": "str | None"
+        "+evidence": "EvidenceGradeStr"
+      }
+      "archigram.domain.drift.DriftFinding": "DriftFinding" {
+        shape: class
+        "+finding_id": "NonBlankStr"
+        "+kind": "DriftKind"
+        "+severity": "DiagnosticSeverity"
+        "+source_id": "NonBlankStr"
+        "+target_id": "NonBlankStr"
+        "+message": "NonBlankStr"
+        "+affected_node_ids": "tuple[NonBlankStr, ...]"
+        "+citations": "tuple[DriftCitation, ...]"
+        "+remediation": "NonBlankStr"
+      }
+      "archigram.domain.drift.DriftKind": "DriftKind" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+    }
     "archigram.domain.edit_trace": "edit_trace" {
       style.fill: transparent
       style.stroke: "#64748b"
@@ -778,6 +906,16 @@ archigram: "archigram" {
           "+output_json": "bool"
           "+layout_json": "bool"
         }
+        "archigram.entrypoints.cli.app.AuditOptions": "AuditOptions" {
+          shape: class
+          "+static_source": "Path"
+          "+trace_source": "Path"
+          "+static_format": "InputFormat"
+          "+trace_format": "InputFormat"
+          "+html_out": "Path | None"
+          "+output_json": "bool"
+          "+fail_on_drift": "bool"
+        }
         "archigram.entrypoints.cli.app.DiffOptions": "DiffOptions" {
           shape: class
           "+base_path": "Path | None"
@@ -786,6 +924,15 @@ archigram: "archigram" {
           "+input_format": "InputFormat"
           "+output_json": "bool"
           "+mermaid_theme": "Path | None"
+          "+base_ref": "str | None"
+          "+head_ref": "str | None"
+          "+repo_root": "Path | None"
+          "+traces_base": "Path | None"
+          "+traces_head": "Path | None"
+          "+governance_mode": "DiffGovernanceMode"
+          "+enable_preflight": "bool | None"
+          "+force_material": "bool"
+          "+svg_out_dir": "Path | None"
         }
         "archigram.entrypoints.cli.app.LintOptions": "LintOptions" {
           shape: class
@@ -805,6 +952,10 @@ archigram: "archigram" {
           style.fill: transparent
           style.stroke: "#64748b"
         }
+        "archigram.entrypoints.cli.app.audit_cmd": "audit_cmd" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
         "archigram.entrypoints.cli.app.build_apply_check_report": "build_apply_check_report" {
           style.fill: transparent
           style.stroke: "#64748b"
@@ -814,6 +965,10 @@ archigram: "archigram" {
           style.stroke: "#64748b"
         }
         "archigram.entrypoints.cli.app.execute_apply": "execute_apply" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.app.execute_audit": "execute_audit" {
           style.fill: transparent
           style.stroke: "#64748b"
         }
@@ -976,6 +1131,11 @@ archigram: "archigram" {
           "+affected_view_ids": "tuple[str, ...]"
           "+edge_churn": "EdgeChurnSummary"
           "+pre_existing_error_count": "int"
+          "+git_range": "GitRangeResolution | None"
+          "+trace_delta": "TraceRegressionDelta | None"
+          "+materiality": "MaterialityDecision | None"
+          "+suppressed": "bool"
+          "+delta_svgs": "tuple[DeltaContextSvgArtifact, ...]"
         }
         "archigram.entrypoints.cli.diff_report.RelationshipStatus": "RelationshipStatus" {
           style.fill: transparent
@@ -1037,11 +1197,165 @@ archigram: "archigram" {
           "+affected_view_ids": "tuple[str, ...]"
           "+edge_churn": "EdgeChurnSummary"
         }
+        "archigram.entrypoints.cli.diff_report._WedgeOutcome": "_WedgeOutcome" {
+          shape: class
+          "+materiality": "MaterialityDecision | None"
+          "+delta_svgs": "tuple[DeltaContextSvgArtifact, ...]"
+          "+markdown": "str"
+          "+suppressed": "bool"
+        }
+        "archigram.entrypoints.cli.diff_report._WedgeRequest": "_WedgeRequest" {
+          shape: class
+          "+git_range": "GitRangeResolution | None"
+          "+trace_delta": "TraceRegressionDelta | None"
+          "+materiality": "MaterialityDecision | None"
+          "+enable_preflight": "bool"
+          "+governance_mode": "DiffGovernanceMode"
+          "+force_material": "bool"
+          "+svg_out_dir": "Path | None"
+          "+property active()": "bool"
+        }
+        "archigram.entrypoints.cli.diff_report._WedgeSummaryParts": "_WedgeSummaryParts" {
+          shape: class
+          "+declared_change_count": "int"
+          "+new_error_count": "int"
+        }
         "archigram.entrypoints.cli.diff_report.compute_pr_regression_diff": "compute_pr_regression_diff" {
           style.fill: transparent
           style.stroke: "#64748b"
         }
         "archigram.entrypoints.cli.diff_report.diff_diagnostics": "diff_diagnostics" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
+      "archigram.entrypoints.cli.diff_wedge": "diff_wedge" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.entrypoints.cli.diff_wedge.GitSnapshots": "GitSnapshots" {
+          shape: class
+          "+head_ir": "CanonicalIR"
+          "+base_ir": "CanonicalIR | None"
+          "+git_range": "GitRangeResolution | None"
+          "+base_unavailable_reason": "str | None"
+        }
+        "archigram.entrypoints.cli.diff_wedge.MaterialityInputs": "MaterialityInputs" {
+          shape: class
+          "+changed_files": "tuple[GitFileStat, ...]"
+          "+base_ir": "CanonicalIR | None"
+          "+head_ir": "CanonicalIR | None"
+          "+declared_change_count": "int"
+          "+new_error_count": "int"
+          "+trace_delta": "TraceRegressionDelta | None"
+          "+governance_mode": "DiffGovernanceMode"
+          "+force_material": "bool"
+        }
+        "archigram.entrypoints.cli.diff_wedge._ConcurrencyCounts": "_ConcurrencyCounts" {
+          shape: class
+          "+par_groups": "int"
+          "+parallel_maps": "int"
+          "+parallel_events": "int"
+          "+sequential_events": "int"
+          "+parallel_by_service": "dict[str, int]"
+        }
+        "archigram.entrypoints.cli.diff_wedge._GNode": "_GNode" {
+          shape: class
+          "+label": "str"
+          "+signature": "str"
+          "+kind": "str"
+        }
+        "archigram.entrypoints.cli.diff_wedge._Graph": "_Graph" {
+          shape: class
+          "+nodes": "dict[str, _GNode]"
+          "+edges": "dict[str, tuple[str, str]]"
+        }
+        "archigram.entrypoints.cli.diff_wedge._StructuralSignals": "_StructuralSignals" {
+          shape: class
+          "+cross_layer_edges": "int"
+          "+surface_touches": "tuple[str, ...]"
+          "+churn": "int"
+        }
+        "archigram.entrypoints.cli.diff_wedge._TraceShape": "_TraceShape" {
+          shape: class
+          "+span_count": "int"
+          "+counts": "_ConcurrencyCounts"
+          "+edges": "frozenset[tuple[str, str]]"
+          "+evidence": "frozenset[str]"
+          "+trace_ids": "frozenset[str]"
+        }
+        "archigram.entrypoints.cli.diff_wedge._ViewDelta": "_ViewDelta" {
+          shape: class
+          "+status": "dict[str, str]"
+          "+order": "tuple[str, ...]"
+          "+added_nodes": "tuple[str, ...]"
+          "+removed_nodes": "tuple[str, ...]"
+          "+added_edges": "tuple[str, ...]"
+          "+removed_edges": "tuple[str, ...]"
+          "+context_nodes": "tuple[str, ...]"
+          "+edges": "dict[str, tuple[str, str]]"
+          "+edge_status": "dict[str, str]"
+        }
+        "archigram.entrypoints.cli.diff_wedge.build_delta_svgs": "build_delta_svgs" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.classify_changed_path": "classify_changed_path" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.compute_trace_regression_delta": "compute_trace_regression_delta" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.evaluate_diff_materiality": "evaluate_diff_materiality" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.format_ask_offer_line": "format_ask_offer_line" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.is_camo_safe_svg": "is_camo_safe_svg" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.is_git_ref": "is_git_ref" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.load_trace_ir": "load_trace_ir" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.materialize_git_tree": "materialize_git_tree" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.parse_git_numstat": "parse_git_numstat" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.render_diff_context_svg": "render_diff_context_svg" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.render_wedge_markdown_sections": "render_wedge_markdown_sections" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.resolve_git_merge_base_snapshots": "resolve_git_merge_base_snapshots" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.resolve_git_range": "resolve_git_range" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.svg_artifact_filename": "svg_artifact_filename" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.diff_wedge.validate_git_ref": "validate_git_ref" {
           style.fill: transparent
           style.stroke: "#64748b"
         }
@@ -2354,9 +2668,9 @@ archigram: "archigram" {
         }
         "archigram.features.emit_html.emitter.HtmlInteractiveEmitter": "HtmlInteractiveEmitter" {
           shape: class
-          "+__init__(theme: ThemeMode | str, anchors: HtmlAnchorManifest | None, title: str | None)": "None"
+          "+__init__(theme: ThemeMode | str, anchors: HtmlAnchorManifest | None, title: str | None, drift_audit: DriftAuditReport | None)..."
           "+property target_format()": "str"
-          "+emit(ir: CanonicalIR, view: DiagramViewSpec | None, anchors: HtmlAnchorManifest | None, title: str | None)": "str"
+          "+emit(ir: CanonicalIR, view: DiagramViewSpec | None, anchors: HtmlAnchorManifest | None, title: str | None, drift_audit: D..."
         }
         "archigram.features.emit_html.emitter.PinnedNodeAnchor": "PinnedNodeAnchor" {
           shape: class
@@ -2784,11 +3098,32 @@ archigram: "archigram" {
       "archigram.features.ingest_otel.ingestor": "ingestor" {
         style.fill: transparent
         style.stroke: "#64748b"
+        "archigram.features.ingest_otel.ingestor.EvidenceGrade": "EvidenceGrade" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
         "archigram.features.ingest_otel.ingestor.OtelTraceIngestor": "OtelTraceIngestor" {
           shape: class
           "+source_format": "str"
+          "+__init__(config: Path | str | ServiceMappingConfig | None, git_sha: str | None)": "None"
           "+property extractor_name()": "str"
-          "+ingest(source: Path | str | bytes | None, raw_payload: Path | str | bytes | None, source_name: str)": "InteractionTraceIR"
+          "+ingest_ndjson(source: Path | str | bytes | Iterable[str], source_name: str, git_sha: str | None, config: Path | str | ServiceMappi..."
+          "+ingest(source: Path | str | bytes | Iterable[str] | None, raw_payload: Path | str | bytes | Iterable[str] | None, source_na..."
+        }
+        "archigram.features.ingest_otel.ingestor.ServiceMappingConfig": "ServiceMappingConfig" {
+          shape: class
+          "+service_mappings": "dict[str, str]"
+          "+span_prefixes": "dict[str, str]"
+          "+filepath_aliases": "dict[str, str]"
+        }
+        "archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata": "TraceEvidenceMetadata" {
+          shape: class
+          "+evidence": "EvidenceGrade"
+          "+git_sha": "NonBlankStr"
+          "+trace_ids": "tuple[str, ...]"
+          "+span_count": "int"
+          "+source_format": "str"
+          "+to_ir_metadata()": "dict[str, str]"
         }
         "archigram.features.ingest_otel.ingestor._RawSpanRecord": "_RawSpanRecord" {
           shape: class
@@ -2807,6 +3142,31 @@ archigram: "archigram" {
           "+resource_kind": "NodeKind"
           "+resource_clock_domain_id": "str"
           "+scope_name": "str"
+          "+service_name": "str"
+        }
+        "archigram.features.ingest_otel.ingestor._ResourceIdentity": "_ResourceIdentity" {
+          shape: class
+          "+participant_id": "str"
+          "+label": "str"
+          "+kind": "NodeKind"
+          "+clock_domain_id": "str"
+          "+service_name": "str"
+        }
+        "archigram.features.ingest_otel.ingestor.build_illustrative_trace_metadata": "build_illustrative_trace_metadata" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_otel.ingestor.format_evidence_badge": "format_evidence_badge" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_otel.ingestor.load_service_mapping_config": "load_service_mapping_config" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_otel.ingestor.resolve_git_sha": "resolve_git_sha" {
+          style.fill: transparent
+          style.stroke: "#64748b"
         }
       }
     }
@@ -2986,6 +3346,169 @@ archigram: "archigram" {
         }
       }
     }
+    "archigram.features.ingest_treesitter": "ingest_treesitter" {
+      style.fill: transparent
+      style.stroke: "#64748b"
+      "archigram.features.ingest_treesitter.cache": "cache" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.features.ingest_treesitter.cache.CacheStats": "CacheStats" {
+          shape: class
+          "+total_files": "int"
+          "+cache_hits": "int"
+          "+cache_misses": "int"
+          "+reused_by_blob_sha": "int"
+          "+evicted": "int"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedCallRecord": "CachedCallRecord" {
+          shape: class
+          "+source_symbol_id": "str"
+          "+callee_expr": "str"
+          "+receiver_name": "str | None"
+          "+callee_name": "str"
+          "+line_span": "tuple[int, int]"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedHeritageRecord": "CachedHeritageRecord" {
+          shape: class
+          "+source_symbol_id": "str"
+          "+target_name": "str"
+          "+relation": "EdgeRelation"
+          "+line_span": "tuple[int, int]"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedImportRecord": "CachedImportRecord" {
+          shape: class
+          "+raw_specifier": "str"
+          "+imported_names": "tuple[str, ...]"
+          "+aliases": "tuple[tuple[str, str], ...]"
+          "+line_span": "tuple[int, int]"
+          "+is_relative": "bool"
+        }
+        "archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "CachedSymbolRecord" {
+          shape: class
+          "+symbol_id": "str"
+          "+label": "str"
+          "+kind": "NodeKind"
+          "+parent_id": "str | None"
+          "+line_span": "tuple[int, int]"
+          "+language": "str"
+          "+construct": "str"
+          "+local_name": "str"
+        }
+        "archigram.features.ingest_treesitter.cache.ParsedFileSummary": "ParsedFileSummary" {
+          shape: class
+          "+rel_posix_path": "str"
+          "+blob_sha": "str"
+          "+content_sha256": "str"
+          "+language": "str"
+          "+package_name": "str | None"
+          "+symbols": "tuple[CachedSymbolRecord, ...]"
+          "+imports": "tuple[CachedImportRecord, ...]"
+          "+calls": "tuple[CachedCallRecord, ...]"
+          "+heritage": "tuple[CachedHeritageRecord, ...]"
+          "+local_var_types": "tuple[tuple[str, str], ...]"
+          "+mtime_ns": "int"
+          "+size": "int"
+        }
+        "archigram.features.ingest_treesitter.cache.TreeSitterBlobCache": "TreeSitterBlobCache" {
+          shape: class
+          "+__init__(cache_path: Path | str | None)": "None"
+          "+property cache_path()": "Path | None"
+          "+property last_stats()": "CacheStats"
+          "+property cache_hits()": "int"
+          "+property cache_misses()": "int"
+          "+property last_root_key()": "str | None"
+          "+set_last_root_key(root_key: str)": "None"
+          "+record_stats(stats: CacheStats)": "None"
+          "+tracked_paths()": "tuple[str, ...]"
+          "+get(rel_posix_path: str)": "ParsedFileSummary | None"
+          "+get_if_stat_matches(rel_posix_path: str, mtime_ns: int, size: int)": "ParsedFileSummary | None"
+          "+get_if_blob_matches(rel_posix_path: str, blob_sha: str)": "ParsedFileSummary | None"
+          "+update_stat(rel_posix_path: str, mtime_ns: int, size: int)": "ParsedFileSummary | None"
+          "+put(summary: ParsedFileSummary, nodes: tuple[IRNode, ...] | None)": "None"
+          "+get_cached_nodes(rel_posix_path: str, blob_sha: str)": "tuple[IRNode, ...] | None"
+          "+put_cached_nodes(rel_posix_path: str, blob_sha: str, nodes: tuple[IRNode, ...])": "None"
+          "+get_cached_edges(rel_posix_path: str)": "tuple[IREdge, ...] | None"
+          "+put_cached_edges(rel_posix_path: str, edges: tuple[IREdge, ...])": "None"
+          "+invalidate_edges(rel_posix_path: str)": "None"
+          "+invalidate_all_edges()": "None"
+          "+record_file_deps(source_rel: str, target_files: Iterable[str], has_unresolved: bool)": "None"
+          "+invalidate_affected_edges(changed_files: Iterable[str], has_additions_or_deletions: bool)": "None"
+          "+remove(rel_posix_path: str)": "bool"
+          "+clear()": "None"
+          "+load(cache_path: Path | str | None)": "int"
+          "+save(cache_path: Path | str | None)": "Path | None"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_content_sha256": "compute_content_sha256" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_corpus_sha256": "compute_corpus_sha256" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_corpus_sha256_presorted": "compute_corpus_sha256_presorted" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.compute_git_blob_sha": "compute_git_blob_sha" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.summary_from_dict": "summary_from_dict" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_treesitter.cache.summary_to_dict": "summary_to_dict" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
+      "archigram.features.ingest_treesitter.ingestor": "ingestor" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor": "TreeSitterStructuralIngestor" {
+          shape: class
+          "+__init__(cache: TreeSitterBlobCache | None, trust_stat: bool)": "None"
+          "+property extractor_name()": "str"
+          "+property cache()": "TreeSitterBlobCache | None"
+          "+property last_stats()": "CacheStats"
+          "+ingest(source: Path | str)": "StructuralGraphIR"
+          "+ingest_text(code: str, language: str, file_path: str | None)": "StructuralGraphIR"
+          "+ingest_incremental(source: Path | str, cache: TreeSitterBlobCache | None, changed_paths: Iterable[Path | str] | None)": "StructuralGraphIR"
+          "-_ingest_single_file(file_path: Path, cache: TreeSitterBlobCache | None)": "StructuralGraphIR"
+          "-_load_or_parse_file(rel_path: str, abs_path: str, language: str, mtime_ns: int, size: int, cache: TreeSitterBlobCache | None)": "tuple[P..."
+          "-_ingest_directory(root_dir: Path, cache: TreeSitterBlobCache | None, changed_paths: Iterable[Path | str] | None)": "StructuralGraphIR"
+          "-_resolve_directory_entries(discovered: list[tuple[str, str, str, int, int]], cache: TreeSitterBlobCache | None)": "tuple[dict[str, ParsedFileSu..."
+          "-static _process_missed_entries(to_read: list[tuple[str, str, str, int, int, str | None]], cache: TreeSitterBlobCache | None, summaries: dict[str, P..."
+          "-_ingest_directory_changed_only(root_dir: Path, cache: TreeSitterBlobCache, changed_paths: Iterable[Path | str])": "StructuralGraphIR"
+          "-_apply_changed_path(root_dir: Path, raw_path: Path | str, cache: TreeSitterBlobCache, summaries: dict[str, ParsedFileSummary], counters:..."
+          "-static _prune_deleted_from_cache(cache: TreeSitterBlobCache | None, active: dict[str, ParsedFileSummary], changed_files: set[str], added_count: int) ..."
+          "-static _assemble_ir(graph_id: str, summaries: dict[str, ParsedFileSummary], cache: TreeSitterBlobCache | None, presorted: bool)": "Struc..."
+        }
+        "archigram.features.ingest_treesitter.ingestor._ExtractionContext": "_ExtractionContext" {
+          shape: class
+          "+rel_path": "str"
+          "+language": "str"
+          "+package_name": "str | None"
+          "+symbols": "list[CachedSymbolRecord]"
+          "+seen_ids": "set[str]"
+          "+imports": "list[CachedImportRecord]"
+          "+calls": "list[CachedCallRecord]"
+          "+heritage": "list[CachedHeritageRecord]"
+          "+local_var_types": "dict[str, str]"
+          "+add_module(line_count: int)": "None"
+          "+add_symbol(local_name: str, kind: NodeKind, line_span: tuple[int, int], construct: str, parent_id: str | None)": "str | None"
+        }
+        "archigram.features.ingest_treesitter.ingestor._GlobalIndex": "_GlobalIndex" {
+          shape: class
+          "+summaries": "dict[str, ParsedFileSummary]"
+          "+py_modules": "dict[str, str]"
+          "+go_dir_files": "dict[str, tuple[str, ...]]"
+          "+symbols_by_file": "dict[str, dict[str, CachedSymbolRecord]]"
+          "+symbols_by_id": "dict[str, CachedSymbolRecord]"
+        }
+      }
+    }
     "archigram.features.lint_budget": "lint_budget" {
       style.fill: transparent
       style.stroke: "#64748b"
@@ -3014,6 +3537,63 @@ archigram: "archigram" {
           style.stroke: "#64748b"
         }
         "archigram.features.lint_budget.gate.detect_complete_bipartite_meshes": "detect_complete_bipartite_meshes" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
+    }
+    "archigram.features.lint_drift": "lint_drift" {
+      style.fill: transparent
+      style.stroke: "#64748b"
+      "archigram.features.lint_drift.auditor": "auditor" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.features.lint_drift.auditor.DriftAuditor": "DriftAuditor" {
+          shape: class
+          "+__init__(symbol_aliases: Mapping[str, str] | None)": "None"
+          "+audit(static_ir: StructuralGraphIR, trace_ir: InteractionTraceIR, symbol_aliases: Mapping[str, str] | None)": "DriftAuditR..."
+        }
+        "archigram.features.lint_drift.auditor._AuditContext": "_AuditContext" {
+          shape: class
+          "+trace_ir": "InteractionTraceIR"
+          "+corr": "_TraceCorrelation"
+          "+evidence_grade": "str"
+          "+index": "_StaticIndex"
+        }
+        "archigram.features.lint_drift.auditor._ResolvedEndpoint": "_ResolvedEndpoint" {
+          shape: class
+          "+raw_id": "str"
+          "+static_id": "str | None"
+          "+module_id": "str | None"
+          "+is_symbol_level": "bool"
+        }
+        "archigram.features.lint_drift.auditor._StaticIndex": "_StaticIndex" {
+          shape: class
+          "+ir": "StructuralGraphIR"
+          "+aliases": "dict[str, str]"
+          "+module_of": "dict[str, str]"
+          "+by_filepath": "dict[str, str]"
+          "+by_dotted_mod": "dict[str, str]"
+          "+by_file_sym": "dict[tuple[str, str], str]"
+          "+by_unique_label": "dict[str, str]"
+          "+by_unique_norm": "dict[str, str]"
+          "+direct_edges": "set[tuple[str, str]]"
+          "+module_edges": "set[tuple[str, str]]"
+          "+concurrent_sources": "set[str]"
+          "+concurrent_pairs": "set[tuple[str, str]]"
+        }
+        "archigram.features.lint_drift.auditor._TraceCorrelation": "_TraceCorrelation" {
+          shape: class
+          "+shadow_buckets": "dict[tuple[str, str], list[tuple[TraceEvent, _ResolvedEndpoint, _ResolvedEndpoint]]]"
+          "+covered_nodes": "set[str]"
+          "+covered_modules": "set[str]"
+          "+observed_direct_pairs": "set[tuple[str, str]]"
+          "+observed_module_pairs": "set[tuple[str, str]]"
+          "+observed_coarse_module_pairs": "set[tuple[str, str]]"
+          "+callee_by_event": "dict[str, _ResolvedEndpoint]"
+          "+caller_by_event": "dict[str, _ResolvedEndpoint]"
+        }
+        "archigram.features.lint_drift.auditor.audit_static_vs_runtime_drift": "audit_static_vs_runtime_drift" {
           style.fill: transparent
           style.stroke: "#64748b"
         }
@@ -3567,6 +4147,67 @@ archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.di
   style.stroke: "#3b82f6"
   style.animated: true
 }
+archigram."archigram.domain"."archigram.domain.diff_wedge" -> archigram."archigram.domain": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitRangeResolution" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitFileStat": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.MaterialityDecision" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DiffGovernanceMode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.TraceRegressionDelta" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.SpPosetConcurrencyDelta": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.drift" -> archigram."archigram.domain": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain"."archigram.domain.drift" -> archigram."archigram.domain"."archigram.domain.diagnostics": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftAuditReport" -> archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftFinding": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftFinding" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.DiagnosticSeverity": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftFinding" -> archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftCitation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftFinding" -> archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
 archigram."archigram.domain"."archigram.domain.edit_trace" -> archigram."archigram.domain": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -4002,11 +4643,23 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.domain"."archigram.domain.diff_wedge": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
@@ -4046,6 +4699,14 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.emit_html": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.lint_drift": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.QualityProfile": "composes" {
   style.stroke: "#14b8a6"
   source-arrowhead: {
@@ -4054,6 +4715,20 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   }
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.AuditOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.DiffOptions" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DiffGovernanceMode": "composes" {
   style.stroke: "#14b8a6"
   source-arrowhead: {
     shape: diamond
@@ -4090,6 +4765,14 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_regeneration_command" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.format_regeneration_command": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.audit_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.AuditOptions": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.audit_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_audit": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -4133,7 +4816,23 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#3b82f6"
   style.animated: true
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_audit" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_canonical_ir": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_audit" -> archigram."archigram.features"."archigram.features.emit_html"."archigram.features.emit_html.emitter"."archigram.features.emit_html.emitter.write_interactive_html": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_audit" -> archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor.audit_static_vs_runtime_drift": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.compute_pr_regression_diff": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.resolve_git_merge_base_snapshots": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -4346,11 +5045,19 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report" -> archigram."archigram.domain"."archigram.domain.diff_wedge": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report" -> archigram."archigram.domain"."archigram.domain.style": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
@@ -4366,6 +5073,34 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   }
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.PrDiffSummary" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.LintDiagnostic": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.PrDiffSummary" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DeltaContextSvgArtifact": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.PrDiffSummary" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitRangeResolution": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.PrDiffSummary" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.MaterialityDecision": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.PrDiffSummary" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.TraceRegressionDelta": "composes" {
   style.stroke: "#14b8a6"
   source-arrowhead: {
     shape: diamond
@@ -4428,6 +5163,48 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
     style.filled: true
   }
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeOutcome" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DeltaContextSvgArtifact": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeOutcome" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.MaterialityDecision": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeRequest" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DiffGovernanceMode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeRequest" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitRangeResolution": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeRequest" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.MaterialityDecision": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeRequest" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.TraceRegressionDelta": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.compute_pr_regression_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.PrDiffSummary": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
@@ -4436,11 +5213,141 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#3b82f6"
   style.animated: true
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.compute_pr_regression_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeOutcome": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.compute_pr_regression_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeRequest": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.compute_pr_regression_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report._WedgeSummaryParts": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.compute_pr_regression_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.diff_diagnostics": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report"."archigram.entrypoints.cli.diff_report.compute_pr_regression_diff" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.compile_and_lint_pipeline": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge" -> archigram."archigram.domain"."archigram.domain.diff_wedge": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge._Graph": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge" -> archigram."archigram.features"."archigram.features.reduce_trace": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.GitSnapshots" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitRangeResolution": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.MaterialityInputs" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DiffGovernanceMode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.MaterialityInputs" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitFileStat": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.MaterialityInputs" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.TraceRegressionDelta": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge._Graph" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge._GNode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge._TraceShape" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge._ConcurrencyCounts": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.build_delta_svgs" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.render_diff_context_svg": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.compute_trace_regression_delta" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.TraceRegressionDelta": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.evaluate_diff_materiality" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.MaterialityDecision": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.evaluate_diff_materiality" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.classify_changed_path": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.format_ask_offer_line" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.neutralize_verdict_terms": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.load_trace_ir" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_canonical_ir": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.parse_git_numstat" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitFileStat": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.render_diff_context_svg" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DeltaContextSvgArtifact": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.render_diff_context_svg" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.is_camo_safe_svg": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.resolve_git_merge_base_snapshots" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.GitSnapshots": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.resolve_git_merge_base_snapshots" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.resolve_git_range": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.resolve_git_range" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.GitRangeResolution": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.resolve_git_range" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.parse_git_numstat": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.resolve_git_range" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_wedge"."archigram.entrypoints.cli.diff_wedge.validate_git_ref": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -4606,9 +5513,17 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#3b82f6"
   style.animated: true
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.html_target" -> archigram."archigram.domain"."archigram.domain.drift": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.html_target" -> archigram."archigram.features"."archigram.features.emit_html": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.html_target"."archigram.entrypoints.cli.html_target.render_html_cmd" -> archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftAuditReport": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.html_target"."archigram.entrypoints.cli.html_target.render_html_cmd" -> archigram."archigram.features"."archigram.features.emit_html"."archigram.features.emit_html.emitter"."archigram.features.emit_html.emitter.parse_canonical_ir_json": "calls" {
   style.stroke: "#3b82f6"
@@ -4802,6 +5717,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline" -> archigram."archigram.features"."archigram.features.ingest_treesitter": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline" -> archigram."archigram.features"."archigram.features.lint_budget": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -4958,6 +5877,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_canonical_ir" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.detect_input_format": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_canonical_ir" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -6444,6 +7367,10 @@ archigram."archigram.features"."archigram.features.emit_html"."archigram.feature
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.features"."archigram.features.emit_html"."archigram.features.emit_html.emitter" -> archigram."archigram.domain"."archigram.domain.drift": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.features"."archigram.features.emit_html"."archigram.features.emit_html.emitter" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -7025,6 +7952,10 @@ archigram."archigram.features"."archigram.features.ingest_otel"."archigram.featu
   style.stroke: "#3b82f6"
   style.animated: true
 }
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.OtelTraceIngestor" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.load_service_mapping_config": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.OtelTraceIngestor" -> archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contracts.TraceIngestorPort": "implements" {
   style.stroke: "#a855f7"
   style.stroke-dash: 5
@@ -7032,6 +7963,17 @@ archigram."archigram.features"."archigram.features.ingest_otel"."archigram.featu
     shape: triangle
     style.filled: false
   }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.EvidenceGrade": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.format_evidence_badge": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
 }
 archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor._RawSpanRecord" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.EventStatus": "composes" {
   style.stroke: "#14b8a6"
@@ -7046,6 +7988,25 @@ archigram."archigram.features"."archigram.features.ingest_otel"."archigram.featu
     shape: diamond
     style.filled: true
   }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor._ResourceIdentity" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.build_illustrative_trace_metadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.TraceEvidenceMetadata": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.build_illustrative_trace_metadata" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.resolve_git_sha": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.load_service_mapping_config" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor"."archigram.features.ingest_otel.ingestor.ServiceMappingConfig": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
 }
 archigram."archigram.features"."archigram.features.ingest_python" -> archigram."archigram.features"."archigram.features.ingest_python"."archigram.features.ingest_python.ast_ingestor": "imports" {
   style.stroke: "#64748b"
@@ -7265,6 +8226,191 @@ archigram."archigram.features"."archigram.features.ingest_scip"."archigram.featu
     style.filled: true
   }
 }
+archigram."archigram.features"."archigram.features.ingest_treesitter" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedHeritageRecord" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.EdgeRelation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedCallRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedHeritageRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedImportRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.IREdge": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.IRNode": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CacheStats": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.summary_from_dict": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.TreeSitterBlobCache" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.summary_to_dict": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_corpus_sha256" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_corpus_sha256_presorted": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.summary_from_dict" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.domain": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor" -> archigram."archigram.ports"."archigram.ports.contracts": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CacheStats": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_corpus_sha256_presorted": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.compute_git_blob_sha": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor.TreeSitterStructuralIngestor" -> archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contracts.StructuralIngestorPort": "implements" {
+  style.stroke: "#a855f7"
+  style.stroke-dash: 5
+  target-arrowhead: {
+    shape: triangle
+    style.filled: false
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedCallRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedHeritageRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedImportRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._ExtractionContext" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._GlobalIndex" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.CachedSymbolRecord": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.ingestor"."archigram.features.ingest_treesitter.ingestor._GlobalIndex" -> archigram."archigram.features"."archigram.features.ingest_treesitter"."archigram.features.ingest_treesitter.cache"."archigram.features.ingest_treesitter.cache.ParsedFileSummary": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
 archigram."archigram.features"."archigram.features.lint_budget" -> archigram."archigram.features"."archigram.features.lint_budget"."archigram.features.lint_budget.gate": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -7290,6 +8436,76 @@ archigram."archigram.features"."archigram.features.lint_budget"."archigram.featu
   style.animated: true
 }
 archigram."archigram.features"."archigram.features.lint_budget"."archigram.features.lint_budget.gate"."archigram.features.lint_budget.gate.detect_complete_bipartite_meshes" -> archigram."archigram.features"."archigram.features.lint_budget"."archigram.features.lint_budget.gate"."archigram.features.lint_budget.gate._BicliqueSearchCtx": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.lint_drift" -> archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor" -> archigram."archigram.domain"."archigram.domain.concurrency": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor" -> archigram."archigram.domain"."archigram.domain.drift": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor.DriftAuditor" -> archigram."archigram.domain"."archigram.domain.drift"."archigram.domain.drift.DriftAuditReport": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor.DriftAuditor" -> archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._AuditContext": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._AuditContext" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.InteractionTraceIR": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._AuditContext" -> archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._StaticIndex": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._AuditContext" -> archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._TraceCorrelation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._StaticIndex" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._TraceCorrelation" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.TraceEvent": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._TraceCorrelation" -> archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor._ResolvedEndpoint": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor.audit_static_vs_runtime_drift" -> archigram."archigram.features"."archigram.features.lint_drift"."archigram.features.lint_drift.auditor"."archigram.features.lint_drift.auditor.DriftAuditor": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }

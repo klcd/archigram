@@ -1882,6 +1882,7 @@
         <a href="#triage">3-Stage Triage</a>
         <a href="#animated">Animated Traces</a>
         <a href="#edit-trace">Edit Traces</a>
+        <a href="#showcase">CI Showcase</a>
         <div class="theme-switch" role="group" aria-label="Color theme">
           <button class="theme-btn" type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
           <button class="theme-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
@@ -2538,6 +2539,166 @@
           (&lt;300 KB, zero external assets) with <code>archigram.entrypoints.cli.edit_trace_viewer</code>.
         </p>
       </div>
+    </section>
+
+    <!-- 8. CI SHOWCASE: raw OTel trace vs compacted SP-Poset; checked by tests/fuzz/fuzz_ci_templates_showcase.py -->
+    <section id="showcase">
+      <div class="wide-wrap">
+        <div class="section-kicker">08 · CI Showcase</div>
+        <h2>379 raw spans on the left, one foldable SP-Poset on the right</h2>
+        <p class="section-lede">
+          The same checkout request, before and after <code>archigram apply</code>. Parallel fan-outs,
+          polling loops and notification maps are folded by deterministic rules R1-R6 into 9 events,
+          and the series-parallel structure stays foldable: click a group in the right pane to
+          collapse it. Everything here is offline and served from this repository.
+        </p>
+
+        <div class="diagram-frame" id="sc-frame">
+          <div class="diagram-header">
+            <span class="mono-title">checkout trace · raw OTLP vs compacted SP-Poset</span>
+            <div class="moves-header-tools">
+              <span class="et-pill seq" id="sc-raw-count">379 raw spans</span>
+              <span class="et-pill par" id="sc-compact-count">9 compacted events</span>
+              <label class="sc-split-label">Split
+                <input type="range" id="sc-split" min="20" max="80" value="45" aria-label="Split position" />
+              </label>
+            </div>
+          </div>
+          <div class="sc-split" id="sc-split-root">
+            <div class="sc-pane" aria-label="Raw OpenTelemetry trace">
+              <div class="sc-pane-bar">
+                <strong>Raw OTel trace</strong>
+                <select id="sc-service" aria-label="Filter by service"><option value="">All services</option></select>
+                <input type="search" id="sc-search" placeholder="Filter spans" aria-label="Filter spans by name" />
+                <span class="sc-shown" id="sc-shown" aria-live="polite"></span>
+              </div>
+              <div class="sc-waterfall" id="sc-waterfall" role="list" tabindex="0"></div>
+            </div>
+            <div class="sc-pane" aria-label="Compacted SP-Poset diagram">
+              <div class="sc-pane-bar">
+                <strong>Compacted SP-Poset</strong>
+                <a href="showcase/compacted-sp-poset.html" target="_blank" rel="noopener">Open full page</a>
+              </div>
+              <iframe class="sc-frame" title="Compacted foldable SP-Poset diagram" src="showcase/compacted-sp-poset.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <div class="sc-ci">
+          <div>
+            <h3>Zero-token diff on every pull request</h3>
+            <p>
+              The reusable GitHub Action (<code>action.yml</code>) and the GitLab template
+              (<code>examples/ci/archigram-diff.gitlab-ci.yml</code>) run
+              <code>archigram diff</code> between the git merge base and the head, optionally with
+              <code>--traces-base</code> / <code>--traces-head</code>, and keep one comment up to
+              date with objective counts. No model is called and no verdict is issued.
+            </p>
+<pre class="sc-pre"><code>- uses: klcd/archigram@main
+  with:
+    spec: docs/architecture/diagram-views.yaml
+    mode: proactive
+    svg-out-dir: archigram-diff-svg</code></pre>
+          </div>
+          <figure class="sc-badge">
+            <img src="badges/security-scan.svg" alt="Static security scan: ruff S (bandit) 0 findings" width="250" height="20" />
+            <figcaption>Static scan result, committed as an SVG (no network).</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <style>
+        .sc-split-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); }
+        .sc-split { --sc-left: 45%; display: grid; grid-template-columns: var(--sc-left) 1fr; min-height: 520px; border-top: 1px solid var(--border); }
+        .sc-pane { display: flex; flex-direction: column; min-width: 0; border-right: 1px solid var(--border); }
+        .sc-pane:last-child { border-right: 0; }
+        .sc-pane-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; font-size: 13px; background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+        .sc-pane-bar select, .sc-pane-bar input[type="search"] { font: inherit; font-size: 12px; padding: 3px 6px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg-elevated); color: var(--ink); max-width: 150px; }
+        .sc-shown { margin-left: auto; font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+        .sc-waterfall { height: 480px; overflow: auto; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 11px; background: var(--bg-elevated); }
+        .sc-row { position: relative; display: grid; grid-template-columns: 150px 1fr; align-items: center; height: 20px; border-bottom: 1px solid var(--grid-line, var(--border)); }
+        .sc-row-name { padding-left: calc(6px + var(--d, 0) * 10px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-muted); }
+        .sc-row-track { position: relative; height: 100%; }
+        .sc-row-bar { position: absolute; top: 5px; height: 10px; min-width: 2px; border-radius: 2px; background: var(--accent); opacity: .8; }
+        .sc-row[data-hue="1"] .sc-row-bar { background: var(--violet); }
+        .sc-row[data-hue="2"] .sc-row-bar { background: var(--amber); }
+        .sc-row[data-hue="3"] .sc-row-bar { background: var(--crimson); }
+        .sc-row[data-hue="4"] .sc-row-bar { background: var(--emerald); }
+        .sc-frame { flex: 1; width: 100%; min-height: 480px; border: 0; background: var(--bg-elevated); }
+        .sc-ci { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; margin-top: 28px; }
+        .sc-ci h3 { margin: 0 0 8px; }
+        .sc-pre { overflow: auto; padding: 12px 14px; border-radius: 10px; background: var(--bg-code); color: var(--fg-code); font-size: 12.5px; }
+        .sc-badge { margin: 0; text-align: center; font-size: 12px; color: var(--ink-faint); }
+        .sc-badge img { display: block; margin: 0 auto 6px; max-width: 100%; height: auto; }
+        @media (max-width: 760px) {
+          .sc-split { grid-template-columns: 1fr; }
+          .sc-pane { border-right: 0; border-bottom: 1px solid var(--border); }
+          .sc-ci { grid-template-columns: 1fr; }
+        }
+      </style>
+      <script type="application/json" id="showcase-raw-data">[["api-gateway","POST /checkout",0,90000,0],["auth-service","authenticate",100,1500,1],["auth-service","verify_token",200,800,2],["inventory-service","fetch_shard",2100,12000,1],["inventory-service","fetch_shard",2140,12000,1],["inventory-service","fetch_shard",2180,12000,1],["cache","cache.get",2200,600,2],["inventory-service","fetch_shard",2220,12000,1],["cache","cache.get",2240,600,2],["inventory-service","fetch_shard",2260,12000,1],["cache","cache.get",2280,600,2],["inventory-service","fetch_shard",2300,12000,1],["cache","cache.get",2320,600,2],["inventory-service","fetch_shard",2340,12000,1],["cache","cache.get",2360,600,2],["inventory-service","fetch_shard",2380,12000,1],["cache","cache.get",2400,600,2],["inventory-service","fetch_shard",2420,12000,1],["cache","cache.get",2440,600,2],["inventory-service","fetch_shard",2460,12000,1],["cache","cache.get",2480,600,2],["inventory-service","fetch_shard",2500,12000,1],["cache","cache.get",2520,600,2],["inventory-service","fetch_shard",2540,12000,1],["cache","cache.get",2560,600,2],["inventory-service","fetch_shard",2580,12000,1],["cache","cache.get",2600,600,2],["inventory-service","fetch_shard",2620,12000,1],["cache","cache.get",2640,600,2],["inventory-service","fetch_shard",2660,12000,1],["cache","cache.get",2680,600,2],["inventory-service","fetch_shard",2700,12000,1],["cache","cache.get",2720,600,2],["inventory-service","fetch_shard",2740,12000,1],["cache","cache.get",2760,600,2],["inventory-service","fetch_shard",2780,12000,1],["cache","cache.get",2800,600,2],["inventory-service","fetch_shard",2820,12000,1],["cache","cache.get",2840,600,2],["inventory-service","fetch_shard",2860,12000,1],["cache","cache.get",2880,600,2],["inventory-service","fetch_shard",2900,12000,1],["inventory-db","SELECT stock",2900,8000,2],["cache","cache.get",2920,600,2],["inventory-service","fetch_shard",2940,12000,1],["inventory-db","SELECT stock",2940,8000,2],["cache","cache.get",2960,600,2],["inventory-service","fetch_shard",2980,12000,1],["inventory-db","SELECT stock",2980,8000,2],["cache","cache.get",3000,600,2],["inventory-service","fetch_shard",3020,12000,1],["inventory-db","SELECT stock",3020,8000,2],["cache","cache.get",3040,600,2],["inventory-db","SELECT stock",3060,8000,2],["cache","cache.get",3080,600,2],["inventory-db","SELECT stock",3100,8000,2],["cache","cache.get",3120,600,2],["inventory-db","SELECT stock",3140,8000,2],["inventory-db","SELECT stock",3180,8000,2],["inventory-db","SELECT stock",3220,8000,2],["inventory-db","SELECT stock",3260,8000,2],["inventory-db","SELECT stock",3300,8000,2],["inventory-db","SELECT stock",3340,8000,2],["inventory-db","SELECT stock",3380,8000,2],["inventory-db","SELECT stock",3420,8000,2],["inventory-db","SELECT stock",3460,8000,2],["inventory-db","SELECT stock",3500,8000,2],["inventory-db","SELECT stock",3540,8000,2],["inventory-db","SELECT stock",3580,8000,2],["inventory-db","SELECT stock",3620,8000,2],["inventory-db","SELECT stock",3660,8000,2],["inventory-db","SELECT stock",3700,8000,2],["inventory-db","SELECT stock",3740,8000,2],["inventory-db","SELECT stock",3780,8000,2],["inventory-db","SELECT stock",3820,8000,2],["inventory-service","serialize",11100,1500,2],["inventory-service","serialize",11140,1500,2],["inventory-service","serialize",11180,1500,2],["inventory-service","serialize",11220,1500,2],["inventory-service","serialize",11260,1500,2],["inventory-service","serialize",11300,1500,2],["inventory-service","serialize",11340,1500,2],["inventory-service","serialize",11380,1500,2],["inventory-service","serialize",11420,1500,2],["inventory-service","serialize",11460,1500,2],["inventory-service","serialize",11500,1500,2],["inventory-service","serialize",11540,1500,2],["inventory-service","serialize",11580,1500,2],["inventory-service","serialize",11620,1500,2],["inventory-service","serialize",11660,1500,2],["inventory-service","serialize",11700,1500,2],["inventory-service","serialize",11740,1500,2],["inventory-service","serialize",11780,1500,2],["inventory-service","serialize",11820,1500,2],["inventory-service","serialize",11860,1500,2],["inventory-service","serialize",11900,1500,2],["inventory-service","serialize",11940,1500,2],["inventory-service","serialize",11980,1500,2],["inventory-service","serialize",12020,1500,2],["payment-service","poll_payment_status",16100,300,1],["payment-service","http.client",16120,220,2],["payment-service","poll_payment_status",16450,300,1],["payment-service","http.client",16470,220,2],["payment-service","poll_payment_status",16800,300,1],["payment-service","http.client",16820,220,2],["payment-service","poll_payment_status",17150,300,1],["payment-service","http.client",17170,220,2],["payment-service","poll_payment_status",17500,300,1],["payment-service","http.client",17520,220,2],["payment-service","poll_payment_status",17850,300,1],["payment-service","http.client",17870,220,2],["payment-service","poll_payment_status",18200,300,1],["payment-service","http.client",18220,220,2],["payment-service","poll_payment_status",18550,300,1],["payment-service","http.client",18570,220,2],["payment-service","poll_payment_status",18900,300,1],["payment-service","http.client",18920,220,2],["payment-service","poll_payment_status",19250,300,1],["payment-service","http.client",19270,220,2],["payment-service","poll_payment_status",19600,300,1],["payment-service","http.client",19620,220,2],["payment-service","poll_payment_status",19950,300,1],["payment-service","http.client",19970,220,2],["payment-service","poll_payment_status",20300,300,1],["payment-service","http.client",20320,220,2],["payment-service","poll_payment_status",20650,300,1],["payment-service","http.client",20670,220,2],["payment-service","poll_payment_status",21000,300,1],["payment-service","http.client",21020,220,2],["payment-service","poll_payment_status",21350,300,1],["payment-service","http.client",21370,220,2],["payment-service","poll_payment_status",21700,300,1],["payment-service","http.client",21720,220,2],["payment-service","poll_payment_status",22050,300,1],["payment-service","http.client",22070,220,2],["payment-service","poll_payment_status",22400,300,1],["payment-service","http.client",22420,220,2],["payment-service","poll_payment_status",22750,300,1],["payment-service","http.client",22770,220,2],["payment-service","poll_payment_status",23100,300,1],["payment-service","http.client",23120,220,2],["payment-service","poll_payment_status",23450,300,1],["payment-service","http.client",23470,220,2],["payment-service","poll_payment_status",23800,300,1],["payment-service","http.client",23820,220,2],["payment-service","poll_payment_status",24150,300,1],["payment-service","http.client",24170,220,2],["payment-service","poll_payment_status",24500,300,1],["payment-service","http.client",24520,220,2],["payment-service","poll_payment_status",24850,300,1],["payment-service","http.client",24870,220,2],["payment-service","poll_payment_status",25200,300,1],["payment-service","http.client",25220,220,2],["payment-service","poll_payment_status",25550,300,1],["payment-service","http.client",25570,220,2],["payment-service","poll_payment_status",25900,300,1],["payment-service","http.client",25920,220,2],["payment-service","poll_payment_status",26250,300,1],["payment-service","http.client",26270,220,2],["payment-service","poll_payment_status",26600,300,1],["payment-service","http.client",26620,220,2],["payment-service","poll_payment_status",26950,300,1],["payment-service","http.client",26970,220,2],["payment-service","poll_payment_status",27300,300,1],["payment-service","http.client",27320,220,2],["payment-service","poll_payment_status",27650,300,1],["payment-service","http.client",27670,220,2],["payment-service","poll_payment_status",28000,300,1],["payment-service","http.client",28020,220,2],["payment-service","poll_payment_status",28350,300,1],["payment-service","http.client",28370,220,2],["payment-service","poll_payment_status",28700,300,1],["payment-service","http.client",28720,220,2],["payment-service","poll_payment_status",29050,300,1],["payment-service","http.client",29070,220,2],["payment-service","poll_payment_status",29400,300,1],["payment-service","http.client",29420,220,2],["payment-service","poll_payment_status",29750,300,1],["payment-service","http.client",29770,220,2],["payment-service","poll_payment_status",30100,300,1],["payment-service","http.client",30120,220,2],["payment-service","poll_payment_status",30450,300,1],["payment-service","http.client",30470,220,2],["payment-service","poll_payment_status",30800,300,1],["payment-service","http.client",30820,220,2],["payment-service","poll_payment_status",31150,300,1],["payment-service","http.client",31170,220,2],["payment-service","poll_payment_status",31500,300,1],["payment-service","http.client",31520,220,2],["payment-service","poll_payment_status",31850,300,1],["payment-service","http.client",31870,220,2],["payment-service","poll_payment_status",32200,300,1],["payment-service","http.client",32220,220,2],["payment-service","poll_payment_status",32550,300,1],["payment-service","http.client",32570,220,2],["payment-service","poll_payment_status",32900,300,1],["payment-service","http.client",32920,220,2],["payment-service","poll_payment_status",33250,300,1],["payment-service","http.client",33270,220,2],["payment-service","poll_payment_status",33600,300,1],["payment-service","http.client",33620,220,2],["payment-service","poll_payment_status",33950,300,1],["payment-service","http.client",33970,220,2],["payment-service","poll_payment_status",34300,300,1],["payment-service","http.client",34320,220,2],["payment-service","poll_payment_status",34650,300,1],["payment-service","http.client",34670,220,2],["payment-service","poll_payment_status",35000,300,1],["payment-service","http.client",35020,220,2],["payment-service","poll_payment_status",35350,300,1],["payment-service","http.client",35370,220,2],["payment-service","poll_payment_status",35700,300,1],["payment-service","http.client",35720,220,2],["payment-service","poll_payment_status",36050,300,1],["payment-service","http.client",36070,220,2],["payment-service","poll_payment_status",36400,300,1],["payment-service","http.client",36420,220,2],["payment-service","poll_payment_status",36750,300,1],["payment-service","http.client",36770,220,2],["notify-service","send_notification",37300,3000,1],["notify-service","send_notification",37320,3000,1],["notify-service","send_notification",37340,3000,1],["notify-service","render_template",37350,700,2],["notify-service","send_notification",37360,3000,1],["notify-service","render_template",37370,700,2],["notify-service","send_notification",37380,3000,1],["notify-service","render_template",37390,700,2],["notify-service","send_notification",37400,3000,1],["notify-service","render_template",37410,700,2],["notify-service","send_notification",37420,3000,1],["notify-service","render_template",37430,700,2],["notify-service","send_notification",37440,3000,1],["notify-service","render_template",37450,700,2],["notify-service","send_notification",37460,3000,1],["notify-service","render_template",37470,700,2],["notify-service","send_notification",37480,3000,1],["notify-service","render_template",37490,700,2],["notify-service","send_notification",37500,3000,1],["notify-service","render_template",37510,700,2],["notify-service","send_notification",37520,3000,1],["notify-service","render_template",37530,700,2],["notify-service","send_notification",37540,3000,1],["notify-service","render_template",37550,700,2],["notify-service","send_notification",37560,3000,1],["notify-service","render_template",37570,700,2],["notify-service","send_notification",37580,3000,1],["notify-service","render_template",37590,700,2],["notify-service","send_notification",37600,3000,1],["notify-service","render_template",37610,700,2],["notify-service","send_notification",37620,3000,1],["notify-service","render_template",37630,700,2],["notify-service","send_notification",37640,3000,1],["notify-service","render_template",37650,700,2],["notify-service","send_notification",37660,3000,1],["notify-service","render_template",37670,700,2],["notify-service","send_notification",37680,3000,1],["notify-service","render_template",37690,700,2],["notify-service","send_notification",37700,3000,1],["notify-service","render_template",37710,700,2],["notify-service","send_notification",37720,3000,1],["notify-service","render_template",37730,700,2],["notify-service","send_notification",37740,3000,1],["notify-service","render_template",37750,700,2],["notify-service","send_notification",37760,3000,1],["notify-service","render_template",37770,700,2],["notify-service","send_notification",37780,3000,1],["notify-service","render_template",37790,700,2],["notify-service","send_notification",37800,3000,1],["notify-service","render_template",37810,700,2],["notify-service","send_notification",37820,3000,1],["notify-service","render_template",37830,700,2],["notify-service","send_notification",37840,3000,1],["notify-service","render_template",37850,700,2],["notify-service","send_notification",37860,3000,1],["notify-service","render_template",37870,700,2],["notify-service","send_notification",37880,3000,1],["notify-service","render_template",37890,700,2],["notify-service","send_notification",37900,3000,1],["notify-service","render_template",37910,700,2],["notify-service","send_notification",37920,3000,1],["notify-service","render_template",37930,700,2],["notify-service","send_notification",37940,3000,1],["notify-service","render_template",37950,700,2],["notify-service","send_notification",37960,3000,1],["notify-service","render_template",37970,700,2],["notify-service","send_notification",37980,3000,1],["notify-service","render_template",37990,700,2],["notify-service","send_notification",38000,3000,1],["notify-service","render_template",38010,700,2],["notify-service","send_notification",38020,3000,1],["notify-service","render_template",38030,700,2],["notify-service","send_notification",38040,3000,1],["notify-service","render_template",38050,700,2],["notify-service","send_notification",38060,3000,1],["notify-service","render_template",38070,700,2],["notify-service","send_notification",38080,3000,1],["notify-service","render_template",38090,700,2],["smtp-relay","smtp.send",38100,2000,2],["notify-service","render_template",38110,700,2],["smtp-relay","smtp.send",38120,2000,2],["notify-service","render_template",38130,700,2],["smtp-relay","smtp.send",38140,2000,2],["smtp-relay","smtp.send",38160,2000,2],["smtp-relay","smtp.send",38180,2000,2],["smtp-relay","smtp.send",38200,2000,2],["smtp-relay","smtp.send",38220,2000,2],["smtp-relay","smtp.send",38240,2000,2],["smtp-relay","smtp.send",38260,2000,2],["smtp-relay","smtp.send",38280,2000,2],["smtp-relay","smtp.send",38300,2000,2],["smtp-relay","smtp.send",38320,2000,2],["smtp-relay","smtp.send",38340,2000,2],["smtp-relay","smtp.send",38360,2000,2],["smtp-relay","smtp.send",38380,2000,2],["smtp-relay","smtp.send",38400,2000,2],["smtp-relay","smtp.send",38420,2000,2],["smtp-relay","smtp.send",38440,2000,2],["smtp-relay","smtp.send",38460,2000,2],["smtp-relay","smtp.send",38480,2000,2],["smtp-relay","smtp.send",38500,2000,2],["smtp-relay","smtp.send",38520,2000,2],["smtp-relay","smtp.send",38540,2000,2],["smtp-relay","smtp.send",38560,2000,2],["smtp-relay","smtp.send",38580,2000,2],["smtp-relay","smtp.send",38600,2000,2],["smtp-relay","smtp.send",38620,2000,2],["smtp-relay","smtp.send",38640,2000,2],["smtp-relay","smtp.send",38660,2000,2],["smtp-relay","smtp.send",38680,2000,2],["smtp-relay","smtp.send",38700,2000,2],["smtp-relay","smtp.send",38720,2000,2],["smtp-relay","smtp.send",38740,2000,2],["smtp-relay","smtp.send",38760,2000,2],["smtp-relay","smtp.send",38780,2000,2],["smtp-relay","smtp.send",38800,2000,2],["smtp-relay","smtp.send",38820,2000,2],["smtp-relay","smtp.send",38840,2000,2],["smtp-relay","smtp.send",38860,2000,2],["smtp-relay","smtp.send",38880,2000,2],["audit-service","audit.write",41300,200,1],["audit-db","INSERT audit",41330,150,2],["audit-service","audit.write",41550,200,1],["audit-db","INSERT audit",41580,150,2],["audit-service","audit.write",41800,200,1],["audit-db","INSERT audit",41830,150,2],["audit-service","audit.write",42050,200,1],["audit-db","INSERT audit",42080,150,2],["audit-service","audit.write",42300,200,1],["audit-db","INSERT audit",42330,150,2],["audit-service","audit.write",42550,200,1],["audit-db","INSERT audit",42580,150,2],["audit-service","audit.write",42800,200,1],["audit-db","INSERT audit",42830,150,2],["audit-service","audit.write",43050,200,1],["audit-db","INSERT audit",43080,150,2],["audit-service","audit.write",43300,200,1],["audit-db","INSERT audit",43330,150,2],["audit-service","audit.write",43550,200,1],["audit-db","INSERT audit",43580,150,2],["audit-service","audit.write",43800,200,1],["audit-db","INSERT audit",43830,150,2],["audit-service","audit.write",44050,200,1],["audit-db","INSERT audit",44080,150,2],["audit-service","audit.write",44300,200,1],["audit-db","INSERT audit",44330,150,2],["audit-service","audit.write",44550,200,1],["audit-db","INSERT audit",44580,150,2],["audit-service","audit.write",44800,200,1],["audit-db","INSERT audit",44830,150,2],["audit-service","audit.write",45050,200,1],["audit-db","INSERT audit",45080,150,2],["audit-service","audit.write",45300,200,1],["audit-db","INSERT audit",45330,150,2],["audit-service","audit.write",45550,200,1],["audit-db","INSERT audit",45580,150,2],["audit-service","audit.write",45800,200,1],["audit-db","INSERT audit",45830,150,2],["audit-service","audit.write",46050,200,1],["audit-db","INSERT audit",46080,150,2]]</script>
+      <script>
+        (function () {
+          const dataEl = document.getElementById("showcase-raw-data");
+          const wf = document.getElementById("sc-waterfall");
+          if (!dataEl || !wf) return;
+          const rows = JSON.parse(dataEl.textContent || "[]");
+          const total = rows.reduce((m, r) => Math.max(m, r[2] + r[3]), 1);
+          const services = Array.from(new Set(rows.map((r) => r[0]))).sort();
+          const select = document.getElementById("sc-service");
+          const search = document.getElementById("sc-search");
+          const shown = document.getElementById("sc-shown");
+          const root = document.getElementById("sc-split-root");
+          const slider = document.getElementById("sc-split");
+          services.forEach((svc) => {
+            const opt = document.createElement("option");
+            opt.value = svc;
+            opt.textContent = svc;
+            select.appendChild(opt);
+          });
+          const frag = document.createDocumentFragment();
+          const els = rows.map((r) => {
+            const row = document.createElement("div");
+            row.className = "sc-row";
+            row.setAttribute("role", "listitem");
+            row.dataset.hue = String(services.indexOf(r[0]) % 5);
+            row.title = r[0] + " · " + r[1] + " · " + (r[3] / 1000).toFixed(2) + " ms";
+            const name = document.createElement("div");
+            name.className = "sc-row-name";
+            name.style.setProperty("--d", String(Math.min(r[4], 6)));
+            name.textContent = r[1];
+            const track = document.createElement("div");
+            track.className = "sc-row-track";
+            const bar = document.createElement("div");
+            bar.className = "sc-row-bar";
+            bar.style.left = ((r[2] / total) * 100).toFixed(3) + "%";
+            bar.style.width = ((r[3] / total) * 100).toFixed(3) + "%";
+            track.appendChild(bar);
+            row.append(name, track);
+            frag.appendChild(row);
+            return row;
+          });
+          wf.appendChild(frag);
+          function applyFilter() {
+            const svc = select.value;
+            const q = search.value.trim().toLowerCase();
+            let n = 0;
+            els.forEach((el, i) => {
+              const r = rows[i];
+              const ok = (!svc || r[0] === svc) && (!q || r[1].toLowerCase().includes(q));
+              el.hidden = !ok;
+              if (ok) n += 1;
+            });
+            shown.textContent = n + " / " + rows.length + " spans";
+          }
+          select.addEventListener("change", applyFilter);
+          search.addEventListener("input", applyFilter);
+          slider.addEventListener("input", () => {
+            root.style.setProperty("--sc-left", slider.value + "%");
+          });
+          applyFilter();
+        })();
+      </script>
     </section>
 
   </main>

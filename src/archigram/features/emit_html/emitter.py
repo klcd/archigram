@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from archigram.domain.concurrency import PosetCotreeNode, PosetModuleKind, decompose_causal_poset
+from archigram.domain.drift import DriftAuditReport, DriftCitation, DriftFinding, DriftKind
 from archigram.domain.ir import (
     CanonicalIR,
     InteractionTraceIR,
@@ -1273,7 +1274,97 @@ def _render_svg_edges(edges: Sequence[_RenderedEdge], out: list[str]) -> None:
     out.append("</g>")
 
 
-def _render_scene_svg(scene: _CanvasScene) -> str:
+def _audit_is_active(drift_audit: DriftAuditReport | None) -> bool:
+    return drift_audit is not None and drift_audit.has_anomalies
+
+
+def _finding_target_node_ids(finding: DriftFinding) -> tuple[str, ...]:
+    ordered: list[str] = []
+    for nid in (*finding.affected_node_ids, finding.source_id, finding.target_id):
+        if nid and nid not in ordered:
+            ordered.append(nid)
+    return tuple(ordered)
+
+
+def _stamp_finding_node_rings(
+    finding: DriftFinding,
+    box_by_id: Mapping[str, _Box],
+    seen_node_rings: set[tuple[str, str]],
+    out: list[str],
+) -> None:
+    fid_esc = _escape_html(finding.finding_id)
+    kind_cls = _escape_html(finding.kind.value)
+    for nid in _finding_target_node_ids(finding):
+        box = box_by_id.get(nid)
+        if box is None or (nid, finding.finding_id) in seen_node_rings:
+            continue
+        seen_node_rings.add((nid, finding.finding_id))
+        nid_esc = _escape_html(nid)
+        out.append(
+            f'<rect x="{_fmt_num(box.x - 4.0)}" y="{_fmt_num(box.y - 4.0)}" '
+            f'width="{_fmt_num(box.width + 8.0)}" height="{_fmt_num(box.height + 8.0)}" '
+            f'rx="11" class="ag-audit-ring ag-audit-{kind_cls}" '
+            f'data-finding-id="{fid_esc}" data-node-id="{nid_esc}" />'
+        )
+
+
+def _stamp_finding_edge_rings(
+    finding: DriftFinding,
+    edge_idx: int,
+    box_by_id: Mapping[str, _Box],
+    edge_by_pair: Mapping[tuple[str, str], list[_RenderedEdge]],
+    out: list[str],
+) -> None:
+    fid_esc = _escape_html(finding.finding_id)
+    kind_cls = _escape_html(finding.kind.value)
+    src_esc = _escape_html(finding.source_id)
+    dst_esc = _escape_html(finding.target_id)
+    matching = edge_by_pair.get((finding.source_id, finding.target_id), [])
+    for edge in matching:
+        out.append(
+            f'<path d="{edge.path_d}" '
+            f'class="ag-audit-ring ag-audit-edge-ring ag-audit-{kind_cls}" '
+            f'data-finding-id="{fid_esc}" data-src="{src_esc}" data-dst="{dst_esc}" />'
+        )
+    if (
+        finding.kind is DriftKind.SHADOW_RUNTIME_EDGE
+        and not matching
+        and finding.source_id in box_by_id
+        and finding.target_id in box_by_id
+    ):
+        shadow_d = _build_edge_path(
+            box_by_id[finding.source_id], box_by_id[finding.target_id], edge_idx
+        )
+        out.append(
+            f'<path d="{shadow_d}" class="ag-audit-ring ag-audit-shadow_edge" '
+            f'data-finding-id="{fid_esc}" data-src="{src_esc}" data-dst="{dst_esc}" />'
+        )
+
+
+def _render_svg_audit_overlay(
+    scene: _CanvasScene,
+    drift_audit: DriftAuditReport,
+    out: list[str],
+) -> None:
+    box_by_id: dict[str, _Box] = {n.node_id: n.box for n in scene.nodes}
+    for g in scene.groups:
+        box_by_id.setdefault(g.group_id, g.box)
+    edge_by_pair: dict[tuple[str, str], list[_RenderedEdge]] = {}
+    for edge in scene.edges:
+        edge_by_pair.setdefault((edge.src_id, edge.dst_id), []).append(edge)
+
+    seen_node_rings: set[tuple[str, str]] = set()
+    out.append('<g class="ag-audit-layer">')
+    for idx, finding in enumerate(drift_audit.findings):
+        _stamp_finding_node_rings(finding, box_by_id, seen_node_rings, out)
+        _stamp_finding_edge_rings(finding, idx, box_by_id, edge_by_pair, out)
+    out.append("</g>")
+
+
+def _render_scene_svg(
+    scene: _CanvasScene,
+    drift_audit: DriftAuditReport | None = None,
+) -> str:
     children_groups: dict[str | None, list[_RenderedGroup]] = {}
     for g in scene.groups:
         children_groups.setdefault(g.parent_group_id, []).append(g)
@@ -1310,12 +1401,52 @@ def _render_scene_svg(scene: _CanvasScene) -> str:
             '<text x="240" y="90" text-anchor="middle" class="ag-nt">'
             "Empty diagram (0 nodes / 0 spans).</text>"
         )
-    parts.append("</g></g></svg>")
+    parts.append("</g>")
+    if _audit_is_active(drift_audit) and drift_audit is not None:
+        _render_svg_audit_overlay(scene, drift_audit, parts)
+    parts.append("</g></svg>")
     return "".join(parts)
 
 
-def _build_client_payload(scene: _CanvasScene) -> dict[str, object]:
+def _build_audit_payload(drift_audit: DriftAuditReport) -> dict[str, object]:
     return {
+        "has_anomalies": drift_audit.has_anomalies,
+        "shadow_edge_count": drift_audit.shadow_edge_count,
+        "dead_coupling_count": drift_audit.dead_coupling_count,
+        "false_parallel_count": drift_audit.false_parallel_count,
+        "evidence_grade": drift_audit.evidence_grade,
+        "git_sha": drift_audit.git_sha,
+        "findings": [
+            {
+                "id": f.finding_id,
+                "kind": f.kind.name,
+                "severity": f.severity.value,
+                "src": f.source_id,
+                "dst": f.target_id,
+                "nodes": list(_finding_target_node_ids(f)),
+                "msg": f.message,
+                "remediation": f.remediation,
+                "citations": [
+                    {
+                        "file": c.file_path,
+                        "lines": list(c.line_span) if c.line_span else None,
+                        "span_id": c.span_id,
+                        "trace_id": c.trace_id,
+                        "evidence": c.evidence,
+                    }
+                    for c in f.citations
+                ],
+            }
+            for f in drift_audit.findings
+        ],
+    }
+
+
+def _build_client_payload(
+    scene: _CanvasScene,
+    drift_audit: DriftAuditReport | None = None,
+) -> dict[str, object]:
+    payload: dict[str, object] = {
         "doc_id": scene.doc_id,
         "ir_mode": scene.ir_mode,
         "nodes": [
@@ -1361,6 +1492,9 @@ def _build_client_payload(scene: _CanvasScene) -> dict[str, object]:
             for e in scene.edges
         ],
     }
+    if _audit_is_active(drift_audit) and drift_audit is not None:
+        payload["audit"] = _build_audit_payload(drift_audit)
+    return payload
 
 
 _VIEWER_CSS = """
@@ -1719,17 +1853,171 @@ _VIEWER_JS = """
 """.strip()
 
 
+_AUDIT_CSS = """
+@keyframes ag-audit-pulse{0%,100%{opacity:.95;stroke-width:2.8}50%{opacity:.35;stroke-width:4.8}}
+.ag-audit-ring{fill:none;stroke:var(--err);stroke-width:2.8;pointer-events:none;
+animation:ag-audit-pulse 1.8s ease-in-out infinite}
+.ag-audit-ring.ag-audit-dead_static_coupling{stroke:var(--dn);stroke-dasharray:6 3}
+.ag-audit-ring.ag-audit-false_parallel_bottleneck{stroke:var(--pri)}
+.ag-audit-ring.ag-audit-shadow_edge{stroke:var(--err);stroke-dasharray:5 4}
+.ag-audit-ring.ag-audit-focus{stroke-width:4.4;opacity:1}
+@media(prefers-reduced-motion:reduce){.ag-audit-ring{animation:none;opacity:.92}}
+.ag-audit-badge{border-color:var(--err);background:var(--err-s);color:var(--err);font-weight:700}
+.ag-audit-drawer{grid-column:1 / -1}
+.ag-audit-drawer[hidden]{display:none}
+.ag-audit-list{padding:.75rem;display:flex;flex-direction:column;gap:.55rem;
+max-height:36vh;overflow-y:auto}
+.ag-audit-item{width:100%;text-align:left;border:1px solid var(--bd);background:var(--bg);
+color:var(--ink);border-radius:8px;padding:.55rem .75rem;cursor:pointer;font-family:var(--sans);
+display:flex;flex-direction:column;gap:.25rem}
+.ag-audit-item:hover,.ag-audit-item.active{border-color:var(--err);background:var(--err-s)}
+.ag-audit-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-family:var(--mono);
+font-size:.72rem}
+.ag-audit-kind{padding:.1rem .45rem;border-radius:999px;font-weight:700;border:1px solid var(--err);
+color:var(--err);background:var(--err-s)}
+.ag-audit-kind.dead{border-color:var(--dn);color:var(--dn);background:var(--dn-s)}
+.ag-audit-kind.fp{border-color:var(--pri);color:var(--pri);background:var(--pri-s)}
+.ag-audit-msg{font-size:.82rem;color:var(--ink)}
+.ag-audit-cite{font-family:var(--mono);font-size:.7rem;color:var(--ink-m)}
+.ag-audit-rem{font-size:.75rem;color:var(--ink-m)}
+""".strip()
+
+_AUDIT_JS = """
+(function(){
+  const el=document.getElementById("archigram-data");
+  if(!el)return;
+  const data=JSON.parse(el.textContent);
+  const audit=data.audit;
+  if(!audit||!audit.has_anomalies)return;
+  const tog=document.getElementById("ag-audit-toggle");
+  const drawer=document.getElementById("ag-audit-drawer");
+  if(tog&&drawer){
+    tog.addEventListener("click",()=>{
+      const nextHidden=!drawer.hidden;
+      drawer.hidden=nextHidden;
+      tog.setAttribute("aria-expanded",String(!nextHidden));
+    });
+  }
+  const items=[...document.querySelectorAll(".ag-audit-item[data-audit-finding]")];
+  items.forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const fid=btn.getAttribute("data-audit-finding")||"";
+      items.forEach(b=>b.classList.toggle("active",b===btn));
+      document.querySelectorAll("#ag-svg .ag-audit-ring").forEach(r=>{
+        r.classList.toggle("ag-audit-focus",r.getAttribute("data-finding-id")===fid);
+      });
+      const rawNodes=btn.getAttribute("data-audit-nodes")||"";
+      const targets=rawNodes?JSON.parse(rawNodes):[];
+      for(const nid of targets){
+        const esc=window.CSS&&CSS.escape?CSS.escape(nid):nid;
+        const nEl=document.querySelector('#ag-svg .ag-n[data-node-id="'+esc+'"]');
+        if(nEl){
+          nEl.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+          if(nEl.scrollIntoView)nEl.scrollIntoView({block:"nearest",inline:"nearest"});
+          break;
+        }
+      }
+    });
+  });
+})();
+""".strip()
+
+
 def _theme_attrs(theme: ThemeMode) -> tuple[str, dict[ThemeMode, str]]:
     html_attr = "" if theme is ThemeMode.AUTO else f' data-theme="{theme.value}"'
     pressed = {mode: ("true" if mode is theme else "false") for mode in ThemeMode}
     return html_attr, pressed
 
 
-def _render_html_document(scene: _CanvasScene, theme: ThemeMode) -> str:
+def _format_audit_citation(citation: DriftCitation) -> str:
+    parts: list[str] = []
+    if citation.file_path:
+        if citation.line_span is not None:
+            s_ln, e_ln = citation.line_span
+            loc = (
+                f"{citation.file_path}:{s_ln}"
+                if s_ln == e_ln
+                else f"{citation.file_path}:{s_ln}-{e_ln}"
+            )
+        else:
+            loc = citation.file_path
+        parts.append(loc)
+    if citation.span_id:
+        parts.append(f"span={citation.span_id}")
+    if citation.trace_id:
+        parts.append(f"trace={citation.trace_id}")
+    parts.append(f"evidence={citation.evidence}")
+    return " · ".join(parts)
+
+
+def _audit_kind_badge_cls(kind: DriftKind) -> str:
+    if kind is DriftKind.DEAD_STATIC_COUPLING:
+        return " dead"
+    if kind is DriftKind.FALSE_PARALLEL_BOTTLENECK:
+        return " fp"
+    return ""
+
+
+def _render_audit_toggle_button(drift_audit: DriftAuditReport) -> str:
+    total = len(drift_audit.findings)
+    label = (
+        f"Audit: {total} ({drift_audit.shadow_edge_count} shadow · "
+        f"{drift_audit.dead_coupling_count} dead · "
+        f"{drift_audit.false_parallel_count} false-par)"
+    )
+    return (
+        '<button id="ag-audit-toggle" class="ag-btn ag-audit-badge" type="button" '
+        f'aria-expanded="true" aria-controls="ag-audit-drawer">{_escape_html(label)}</button>'
+    )
+
+
+def _render_audit_drawer_html(drift_audit: DriftAuditReport) -> str:
+    sha_txt = f" · sha:{drift_audit.git_sha[:12]}" if drift_audit.git_sha else ""
+    hdr_meta = f"{drift_audit.evidence_grade}{sha_txt} · {len(drift_audit.findings)} finding(s)"
+    items_html: list[str] = []
+    for finding in drift_audit.findings:
+        fid_esc = _escape_html(finding.finding_id)
+        nodes_esc = _escape_html(json.dumps(list(_finding_target_node_ids(finding))))
+        kind_cls = _audit_kind_badge_cls(finding.kind)
+        cites_html = "".join(
+            f'<div class="ag-audit-cite">{_escape_html(_format_audit_citation(c))}</div>'
+            for c in finding.citations
+        )
+        items_html.append(
+            f'<button type="button" class="ag-audit-item" data-audit-finding="{fid_esc}" '
+            f'data-audit-nodes="{nodes_esc}">'
+            f'<div class="ag-audit-row">'
+            f'<span class="ag-audit-kind{kind_cls}">{_escape_html(finding.kind.name)}</span>'
+            f'<span class="ag-pill">{_escape_html(finding.severity.value.upper())}</span>'
+            f"<span>{_escape_html(finding.source_id)} -&gt; "
+            f"{_escape_html(finding.target_id)}</span>"
+            "</div>"
+            f'<div class="ag-audit-msg">{_escape_html(finding.message)}</div>'
+            f"{cites_html}"
+            f'<div class="ag-audit-rem">Fix: {_escape_html(finding.remediation)}</div>'
+            "</button>"
+        )
+    return (
+        '\n    <section id="ag-audit-drawer" class="ag-panel ag-audit-drawer" '
+        'aria-label="Drift Audit Findings">\n'
+        '      <div class="ag-panel-h"><span>Drift Audit Findings</span>'
+        f"<span>{_escape_html(hdr_meta)}</span></div>\n"
+        f'      <div class="ag-audit-list">{"".join(items_html)}</div>\n'
+        "    </section>"
+    )
+
+
+def _render_html_document(
+    scene: _CanvasScene,
+    theme: ThemeMode,
+    drift_audit: DriftAuditReport | None = None,
+) -> str:
+    has_audit = _audit_is_active(drift_audit)
+    active_audit = drift_audit if has_audit and drift_audit is not None else None
     title_esc = _escape_html(scene.title)
     doc_id_esc = _escape_html(scene.doc_id)
-    svg_markup = _render_scene_svg(scene)
-    payload_json = _safe_json_for_script(_build_client_payload(scene))
+    svg_markup = _render_scene_svg(scene, active_audit)
+    payload_json = _safe_json_for_script(_build_client_payload(scene, active_audit))
     html_theme_attr, pressed = _theme_attrs(theme)
     pills_html = "".join(
         f'<span class="ag-pill">{_escape_html(k)}: {_escape_html(v)}</span>'
@@ -1741,6 +2029,12 @@ def _render_html_document(scene: _CanvasScene, theme: ThemeMode) -> str:
         if scene.groups
         else ""
     )
+    style_text = f"{_VIEWER_CSS}\n{_AUDIT_CSS}" if active_audit is not None else _VIEWER_CSS
+    audit_btn = (
+        f"        {_render_audit_toggle_button(active_audit)}\n" if active_audit is not None else ""
+    )
+    audit_drawer = _render_audit_drawer_html(active_audit) if active_audit is not None else ""
+    script_text = f"{_VIEWER_JS}\n{_AUDIT_JS}" if active_audit is not None else _VIEWER_JS
     return (
         "<!DOCTYPE html>\n"
         f'<html lang="en"{html_theme_attr}>\n'
@@ -1748,7 +2042,7 @@ def _render_html_document(scene: _CanvasScene, theme: ThemeMode) -> str:
         '  <meta charset="utf-8" />\n'
         '  <meta name="viewport" content="width=device-width, initial-scale=1" />\n'
         f"  <title>{title_esc}</title>\n"
-        f'  <style id="ag-style">{_VIEWER_CSS}</style>\n'
+        f'  <style id="ag-style">{style_text}</style>\n'
         "</head>\n"
         "<body>\n"
         '  <header class="ag-hd">\n'
@@ -1780,6 +2074,7 @@ def _render_html_document(scene: _CanvasScene, theme: ThemeMode) -> str:
         '        <button id="ag-clear-sel" class="ag-btn" type="button">Clear</button>\n'
         "      </div>\n"
         '      <div class="ag-btns">\n'
+        f"{audit_btn}"
         '        <span id="ag-reach-info" class="ag-pill">Causal Reach: click any node</span>\n'
         '        <button id="ag-zoom-out" class="ag-btn" type="button">-</button>\n'
         '        <button id="ag-zoom-fit" class="ag-btn" type="button">Fit</button>\n'
@@ -1796,10 +2091,10 @@ def _render_html_document(scene: _CanvasScene, theme: ThemeMode) -> str:
         '    <aside class="ag-panel">\n'
         '      <div class="ag-panel-h"><span>Node Card &amp; Causal Reach</span></div>\n'
         '      <div id="ag-node-card" class="ag-card"></div>\n'
-        "    </aside>\n"
+        f"    </aside>{audit_drawer}\n"
         "  </main>\n"
         f'  <script type="application/json" id="archigram-data">{payload_json}</script>\n'
-        f"  <script>{_VIEWER_JS}</script>\n"
+        f"  <script>{script_text}</script>\n"
         "</body>\n"
         "</html>\n"
     )
@@ -1815,7 +2110,7 @@ def _resolve_title(ir: CanonicalIR, view: DiagramViewSpec | None, title: str | N
     return f"ArchiGram Trace · {ir.trace_id}"
 
 
-def compile_interactive_html(
+def compile_interactive_html(  # noqa: PLR0913
     ir: CanonicalIR,
     *,
     view: DiagramViewSpec | None = None,
@@ -1823,6 +2118,7 @@ def compile_interactive_html(
     anchors: HtmlAnchorManifest | None = None,
     theme: ThemeMode | str = ThemeMode.AUTO,
     collapsed_groups: Sequence[str] = (),
+    drift_audit: DriftAuditReport | None = None,
 ) -> HtmlCompileResult:
     """Compile a Canonical IR into standalone offline interactive HTML+SVG and updated anchors."""
     resolved_theme = theme if isinstance(theme, ThemeMode) else ThemeMode(theme.strip().lower())
@@ -1843,12 +2139,12 @@ def compile_interactive_html(
             collapsed_groups=collapsed,
         )
     return HtmlCompileResult(
-        html=_render_html_document(scene, resolved_theme),
+        html=_render_html_document(scene, resolved_theme, drift_audit=drift_audit),
         anchors=scene.anchors,
     )
 
 
-def render_interactive_html(
+def render_interactive_html(  # noqa: PLR0913
     ir: CanonicalIR,
     view: DiagramViewSpec | None = None,
     *,
@@ -1856,6 +2152,7 @@ def render_interactive_html(
     anchors: HtmlAnchorManifest | None = None,
     theme: ThemeMode | str = ThemeMode.AUTO,
     collapsed_groups: Sequence[str] = (),
+    drift_audit: DriftAuditReport | None = None,
 ) -> str:
     """Render standalone offline interactive HTML+SVG (<300 KB) for any Canonical IR."""
     return compile_interactive_html(
@@ -1865,10 +2162,11 @@ def render_interactive_html(
         anchors=anchors,
         theme=theme,
         collapsed_groups=collapsed_groups,
+        drift_audit=drift_audit,
     ).html
 
 
-def write_interactive_html(
+def write_interactive_html(  # noqa: PLR0913
     ir: CanonicalIR,
     out_path: Path,
     *,
@@ -1876,6 +2174,7 @@ def write_interactive_html(
     title: str | None = None,
     anchors_path: Path | None = None,
     theme: ThemeMode | str = ThemeMode.AUTO,
+    drift_audit: DriftAuditReport | None = None,
 ) -> Path:
     """Render and write standalone HTML+SVG, loading and saving persistent anchors if provided."""
     existing_anchors = (
@@ -1889,6 +2188,7 @@ def write_interactive_html(
         title=title,
         anchors=existing_anchors,
         theme=theme,
+        drift_audit=drift_audit,
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(compiled.html, encoding="utf-8")
@@ -1906,10 +2206,12 @@ class HtmlInteractiveEmitter:
         theme: ThemeMode | str = ThemeMode.AUTO,
         anchors: HtmlAnchorManifest | None = None,
         title: str | None = None,
+        drift_audit: DriftAuditReport | None = None,
     ) -> None:
         self._theme = theme if isinstance(theme, ThemeMode) else ThemeMode(theme.strip().lower())
         self._anchors = anchors
         self._title = title
+        self._drift_audit = drift_audit
 
     @property
     def target_format(self) -> str:
@@ -1923,6 +2225,7 @@ class HtmlInteractiveEmitter:
         *,
         anchors: HtmlAnchorManifest | None = None,
         title: str | None = None,
+        drift_audit: DriftAuditReport | None = None,
     ) -> str:
         """Emit deterministic self-contained interactive HTML+SVG for Canonical IR."""
         return render_interactive_html(
@@ -1931,6 +2234,7 @@ class HtmlInteractiveEmitter:
             title=title if title is not None else self._title,
             anchors=anchors if anchors is not None else self._anchors,
             theme=self._theme,
+            drift_audit=drift_audit if drift_audit is not None else self._drift_audit,
         )
 
 

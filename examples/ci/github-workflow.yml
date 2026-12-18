@@ -1,0 +1,32 @@
+# Example: zero-token `archigram diff` on every pull request.
+# Copy to .github/workflows/archigram-diff.yml in your repository.
+name: ArchiGram diff
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  archigram-diff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout with full history (needed for the git merge base)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: ArchiGram diff
+        uses: klcd/archigram@main
+        with:
+          spec: docs/architecture/diagram-views.yaml
+          mode: proactive
+          preflight: auto
+          svg-out-dir: archigram-diff-svg
+          # Optional OTLP trace deltas (committed or downloaded earlier in the job):
+          # traces-base: traces/base.otlp.json
+          # traces-head: traces/head.otlp.json

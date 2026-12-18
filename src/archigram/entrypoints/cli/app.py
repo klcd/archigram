@@ -11,8 +11,16 @@ import typer
 from pydantic import ValidationError
 
 from archigram.domain.diagnostics import QualityProfile, resolve_quality_profile
+from archigram.domain.diff_wedge import DiffGovernanceMode
+from archigram.domain.ir import InteractionTraceIR, StructuralGraphIR
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
+from archigram.entrypoints.cli.diff_wedge import (
+    compute_trace_regression_delta,
+    is_git_ref,
+    load_trace_ir,
+    resolve_git_merge_base_snapshots,
+)
 from archigram.entrypoints.cli.edit_trace_viewer import viewer_app
 from archigram.entrypoints.cli.guardrails import guardrails_app
 from archigram.entrypoints.cli.html_target import html_app
@@ -39,8 +47,12 @@ from archigram.entrypoints.mcp.stateful import (
     DEFAULT_MCP_PORT,
     McpTransport,
 )
+from archigram.features.emit_html import write_interactive_html
+from archigram.features.lint_drift import audit_static_vs_runtime_drift
 
 if TYPE_CHECKING:
+    from archigram.domain.diff_wedge import TraceRegressionDelta
+    from archigram.domain.drift import DriftAuditReport
     from archigram.domain.ir import CanonicalIR
 
 EXIT_CLEAN = 0
@@ -99,6 +111,15 @@ class DiffOptions:
     input_format: InputFormat = InputFormat.AUTO
     output_json: bool = False
     mermaid_theme: Path | None = None
+    base_ref: str | None = None
+    head_ref: str | None = None
+    repo_root: Path | None = None
+    traces_base: Path | None = None
+    traces_head: Path | None = None
+    governance_mode: DiffGovernanceMode = DiffGovernanceMode.PROACTIVE
+    enable_preflight: bool | None = None
+    force_material: bool = False
+    svg_out_dir: Path | None = None
 
 
 @app.command("version")
@@ -224,22 +245,53 @@ def _load_optional_base(
         return None, f"base input '{base_path}' could not be loaded ({type(exc).__name__}: {exc})"
 
 
+def _load_trace_delta(options: DiffOptions) -> TraceRegressionDelta | None:
+    """Compute the OTLP / SP-Poset delta when `--traces-base` / `--traces-head` were given."""
+    if options.traces_base is None and options.traces_head is None:
+        return None
+    base_trace = load_trace_ir(options.traces_base) if options.traces_base is not None else None
+    head_trace = load_trace_ir(options.traces_head) if options.traces_head is not None else None
+    return compute_trace_regression_delta(base_trace, head_trace)
+
+
 def execute_diff(options: DiffOptions) -> PrDiffSummary:
     """Run deterministic baseline-vs-PR `diff` pipeline without Typer framing.
 
     `head` and `spec` must load (errors propagate -> usage error). An omitted or unreadable base
     degrades to head-only Gate 1-5 validation reported via `base_available=False`.
+
+    When `head_ref` is set the inputs are git refs: the baseline is the 3-dot *merge base* of
+    `base_ref` and `head_ref`, and the materiality preflight is enabled unless disabled.
     """
-    head_ir = load_canonical_ir(options.head_path, options.input_format)
     spec = load_curation_spec(options.spec_path)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
-    base_ir, reason = _load_optional_base(options.base_path, options.input_format)
+    git_range = None
+    if options.head_ref is not None:
+        snapshots = resolve_git_merge_base_snapshots(
+            options.repo_root or Path.cwd(),
+            options.base_ref,
+            options.head_ref,
+            options.input_format,
+        )
+        head_ir, base_ir = snapshots.head_ir, snapshots.base_ir
+        reason, git_range = snapshots.base_unavailable_reason, snapshots.git_range
+        preflight = options.enable_preflight is not False
+    else:
+        head_ir = load_canonical_ir(options.head_path, options.input_format)
+        base_ir, reason = _load_optional_base(options.base_path, options.input_format)
+        preflight = bool(options.enable_preflight)
     return compute_pr_regression_diff(
         base_ir,
         head_ir,
         spec,
         base_unavailable_reason=reason,
         mermaid_theme=theme,
+        git_range=git_range,
+        trace_delta=_load_trace_delta(options),
+        enable_preflight=preflight,
+        governance_mode=options.governance_mode,
+        force_material=options.force_material,
+        svg_out_dir=options.svg_out_dir,
     )
 
 
@@ -408,23 +460,43 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
         raise typer.Exit(code=EXIT_LINT_OR_DRIFT)
 
 
+def _resolve_diff_sources(
+    head: str, base: str | None, repo_root: Path | None
+) -> tuple[Path, Path | None, str | None, str | None]:
+    """Map `--head` / `--base` onto filesystem paths or (when no such file exists) git refs.
+
+    Returns `(head_path, base_path, head_ref, base_ref)`. An existing filesystem path always
+    wins, and a non-existent `--head` that is not a resolvable git ref stays a path so it
+    surfaces as a `FileNotFoundError` usage error.
+    """
+    head_path = Path(head)
+    if not head_path.exists() and is_git_ref(repo_root or Path.cwd(), head):
+        return head_path, None, head, base
+    return head_path, (Path(base) if base is not None else None), None, None
+
+
 @app.command("diff")
-def diff_cmd(
+def diff_cmd(  # noqa: PLR0913, PLR0917
     head: Annotated[
-        Path,
-        typer.Option("--head", "--head-input", help="PR head input topology/trace file."),
+        str,
+        typer.Option(
+            "--head",
+            "--head-input",
+            help="PR head input topology/trace file, or a git ref/SHA (3-dot merge-base mode).",
+        ),
     ],
     spec: Annotated[
         Path,
         typer.Option("--spec", "-s", help="Path to CurationSpecV1 YAML (diagram-views.yaml)."),
     ],
     base: Annotated[
-        Path | None,
+        str | None,
         typer.Option(
             "--base",
             "--base-input",
             help=(
-                "Baseline input topology/trace file. If omitted or unreadable, only head is "
+                "Baseline input topology/trace file, or a git ref/SHA whose merge base with "
+                "--head is the baseline. If omitted or unreadable, only head is "
                 "validated (exit status reflects head Gates 1-5)."
             ),
         ),
@@ -446,17 +518,58 @@ def diff_cmd(
             help="Optional path to mermaid-theme.yaml (defaults to sibling of --spec).",
         ),
     ] = None,
+    traces_base: Annotated[
+        Path | None,
+        typer.Option("--traces-base", help="Baseline InteractionTraceIR / OTLP JSON|NDJSON trace."),
+    ] = None,
+    traces_head: Annotated[
+        Path | None,
+        typer.Option("--traces-head", help="PR head InteractionTraceIR / OTLP JSON|NDJSON trace."),
+    ] = None,
+    mode: Annotated[
+        DiffGovernanceMode,
+        typer.Option("--mode", help="Governance: proactive | ask | on-demand."),
+    ] = DiffGovernanceMode.PROACTIVE,
+    preflight: Annotated[
+        bool | None,
+        typer.Option(
+            "--preflight/--no-preflight",
+            help="Materiality preflight (default: on in git-range mode, off for file inputs).",
+        ),
+    ] = None,
+    force_material: Annotated[
+        bool,
+        typer.Option("--force-material", help="Render the full diff even when not material."),
+    ] = False,
+    repo_root: Annotated[
+        Path | None,
+        typer.Option("--repo-root", help="Git repository root for ref resolution (default: cwd)."),
+    ] = None,
+    svg_out_dir: Annotated[
+        Path | None,
+        typer.Option("--svg-out-dir", help="Directory to write 1-hop delta SVG artifacts."),
+    ] = None,
 ) -> None:
     """Compare baseline vs PR head across views and render PR Markdown regression summary."""
     try:
+        head_path, base_path, head_ref, base_ref = _resolve_diff_sources(head, base, repo_root)
         summary = execute_diff(
             DiffOptions(
-                base_path=base,
-                head_path=head,
+                base_path=base_path,
+                head_path=head_path,
                 spec_path=spec,
                 input_format=input_format,
                 output_json=output_json,
                 mermaid_theme=mermaid_theme,
+                base_ref=base_ref,
+                head_ref=head_ref,
+                repo_root=repo_root,
+                traces_base=traces_base,
+                traces_head=traces_head,
+                governance_mode=mode,
+                enable_preflight=preflight,
+                force_material=force_material,
+                svg_out_dir=svg_out_dir,
             )
         )
     except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:
@@ -471,7 +584,7 @@ def diff_cmd(
         )
     if output_json:
         typer.echo(summary.model_dump_json(indent=2))
-    else:
+    elif summary.markdown_report:
         typer.echo(summary.markdown_report)
 
     if not summary.passed:
@@ -809,6 +922,141 @@ def schema_xref_subcmd(
 ) -> None:
     """Cross-check Pydantic v2 schemas, FastMCP tools, SKILL.md, llms.txt, and llms-full.txt."""
     schema_xref_cmd(root=root, output_json=output_json)
+
+
+@dataclass(frozen=True, slots=True)
+class AuditOptions:
+    """Configuration options for `archigram audit`."""
+
+    static_source: Path
+    trace_source: Path
+    static_format: InputFormat = InputFormat.AUTO
+    trace_format: InputFormat = InputFormat.AUTO
+    html_out: Path | None = None
+    output_json: bool = False
+    fail_on_drift: bool = False
+
+
+def execute_audit(options: AuditOptions) -> tuple[DriftAuditReport, Path | None]:
+    """Correlate static StructuralGraphIR and runtime InteractionTraceIR for drift."""
+    static_ir = load_canonical_ir(options.static_source, options.static_format)
+    if not isinstance(static_ir, StructuralGraphIR):
+        msg = (
+            f"Static source '{options.static_source}' resolved to '{static_ir.ir_mode}', "
+            "expected 'structural_graph'."
+        )
+        raise ValueError(msg)
+    trace_ir = load_canonical_ir(options.trace_source, options.trace_format)
+    if not isinstance(trace_ir, InteractionTraceIR):
+        msg = (
+            f"Trace source '{options.trace_source}' resolved to '{trace_ir.ir_mode}', "
+            "expected 'interaction_trace'."
+        )
+        raise ValueError(msg)
+    report = audit_static_vs_runtime_drift(static_ir, trace_ir)
+    written_html: Path | None = None
+    if options.html_out is not None:
+        target_ir: CanonicalIR = static_ir if static_ir.nodes else trace_ir
+        written_html = write_interactive_html(
+            target_ir,
+            options.html_out,
+            drift_audit=report,
+        )
+    return report, written_html
+
+
+def _format_audit_report_text(report: DriftAuditReport, written_html: Path | None) -> str:
+    status = "DRIFT DETECTED" if report.has_anomalies else "CLEAN"
+    lines = [
+        f"ArchiGram Drift Audit: {status} "
+        f"(shadow={report.shadow_edge_count}, dead={report.dead_coupling_count}, "
+        f"false_parallel={report.false_parallel_count}, evidence={report.evidence_grade})"
+    ]
+    for finding in report.findings:
+        lines.append(
+            f"  [{finding.severity.value.upper()}] {finding.kind.name} "
+            f"({finding.source_id} -> {finding.target_id}): {finding.message}"
+        )
+        for cite in finding.citations:
+            loc = cite.file_path or "-"
+            if cite.line_span is not None:
+                loc = f"{loc}:{cite.line_span[0]}"
+            lines.append(
+                f"    Cite: {loc} span={cite.span_id or '-'} "
+                f"trace={cite.trace_id or '-'} ({cite.evidence})"
+            )
+        lines.append(f"    Fix: {finding.remediation}")
+    if written_html is not None:
+        lines.append(f"  [WROTE] {written_html}")
+    return "\n".join(lines)
+
+
+@app.command("audit")
+def audit_cmd(  # noqa: PLR0913, PLR0917
+    static_source: Annotated[
+        Path,
+        typer.Argument(help="Path to static codebase directory, AST/SCIP/DOT file, or IR JSON."),
+    ],
+    trace_source: Annotated[
+        Path,
+        typer.Argument(help="Path to runtime OTLP JSON/NDJSON or InteractionTraceIR JSON."),
+    ],
+    static_format: Annotated[
+        InputFormat,
+        typer.Option(
+            "--static-format",
+            help="Static input format (auto, treesitter, python_ast, scip, dot, ir_json).",
+        ),
+    ] = InputFormat.AUTO,
+    trace_format: Annotated[
+        InputFormat,
+        typer.Option(
+            "--trace-format",
+            help="Trace input format (auto, otlp_json, python_trace, ir_json).",
+        ),
+    ] = InputFormat.AUTO,
+    html_out: Annotated[
+        Path | None,
+        typer.Option(
+            "--html-out",
+            help="Optional path for standalone interactive HTML with self-hiding Audit Overlay.",
+        ),
+    ] = None,
+    output_json: Annotated[
+        bool,
+        typer.Option("--json", help="Emit structured DriftAuditReport JSON."),
+    ] = False,
+    fail_on_drift: Annotated[
+        bool,
+        typer.Option(
+            "--fail-on-drift/--no-fail-on-drift",
+            help="Exit with code 1 when drift anomalies are detected.",
+        ),
+    ] = False,
+) -> None:
+    """Audit static StructuralGraphIR against runtime InteractionTraceIR for architectural drift."""
+    options = AuditOptions(
+        static_source=static_source,
+        trace_source=trace_source,
+        static_format=static_format,
+        trace_format=trace_format,
+        html_out=html_out,
+        output_json=output_json,
+        fail_on_drift=fail_on_drift,
+    )
+    try:
+        report, written_html = execute_audit(options)
+    except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:
+        typer.echo(f"Input/Usage Error: {exc}", err=True)
+        raise typer.Exit(code=EXIT_USAGE_ERROR) from exc
+
+    if output_json:
+        typer.echo(report.model_dump_json(indent=2))
+    else:
+        typer.echo(_format_audit_report_text(report, written_html))
+
+    if fail_on_drift and report.has_anomalies:
+        raise typer.Exit(code=EXIT_LINT_OR_DRIFT)
 
 
 def main() -> None:
