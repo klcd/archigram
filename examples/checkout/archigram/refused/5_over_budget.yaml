@@ -1,0 +1,22 @@
+# Refused: same rules as views.yaml, but the human allows only four boxes (Gate 4).
+schema_version: '1.0'
+views:
+- id: checkout
+  title: Checkout flow
+  ir_mode: structural_graph
+  target_renderer: mermaid
+  diagram_variant: architecture
+  rules:
+    # Show modules, not their classes and functions.
+    - {op: prune_leaves, id: hide_members, node_id_globs: ['checkout.*.*'], direction: both}
+    # ---- rules proposed by the agent ----
+    - {op: prune_leaves, id: drop_logging, node_id_globs: [checkout.log_util]}
+    - {op: bypass_vertices, id: skip_retry, node_id_globs: [checkout.retry_helper]}
+    - {op: collapse_partition, id: persistence, target_node_id: persistence, label: Persistence, member_globs: [checkout.order_repo, checkout.postgres_driver]}
+  # Human-owned contract. An agent may add rules above, but must not edit this block.
+  invariants:
+    protected_nodes: [checkout.auth_guard, checkout.stripe_client]
+    preserve_reachability:
+      - {from_node: checkout.checkout_api, to_node: checkout.stripe_client}
+    node_budget: {min_count: 2, max_count: 4}
+    edge_budget_max: 10

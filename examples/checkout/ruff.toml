@@ -1,0 +1,7 @@
+# Inherit the repository's ruff settings.
+extend = "../../pyproject.toml"
+
+[lint.per-file-ignores]
+# The sample keeps plain runtime imports on purpose: they are the edges the
+# extractor reports, and readers should see them exactly as written.
+"src/**" = ["TC001"]

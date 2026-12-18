@@ -1867,6 +1867,140 @@
         border-top: 1px solid var(--border);
       }
     }
+
+    /* Examples dropdown, toolchain & worked example cards */
+    .nav-menu { position: relative; }
+    .nav-menu > summary {
+      list-style: none;
+      cursor: pointer;
+      color: var(--ink-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .nav-menu > summary::-webkit-details-marker { display: none; }
+    .nav-menu > summary::after {
+      content: "";
+      width: 0.4rem;
+      height: 0.4rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-2px) rotate(45deg);
+      transition: transform 0.15s ease;
+    }
+    .nav-menu[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+    .nav-menu > summary:hover,
+    .nav-menu[open] > summary { color: var(--ink); }
+    .menu-panel {
+      position: absolute;
+      top: calc(100% + 0.75rem);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(340px, calc(100vw - 2rem));
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      padding: 0.4rem;
+      display: grid;
+      gap: 0.15rem;
+      z-index: 40;
+    }
+    @media (max-width: 720px) {
+      .topbar-inner { position: relative; }
+      .nav-menu { position: static; }
+      .menu-panel { top: calc(100% - 0.25rem); left: 1rem; right: 1rem; width: auto; transform: none; }
+    }
+    .nav-links .menu-item {
+      display: grid;
+      gap: 0.05rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      white-space: normal;
+      text-decoration: none;
+    }
+    .nav-links .menu-item:hover,
+    .nav-links .menu-item:focus-visible { background: var(--bg-subtle); }
+    .menu-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .menu-title { color: var(--ink); font-weight: 600; font-size: 0.92rem; }
+    .menu-desc { color: var(--ink-muted); font-size: 0.8rem; font-weight: 400; }
+    .nav-links .menu-footer {
+      border-top: 1px solid var(--border);
+      margin-top: 0.2rem;
+      padding: 0.55rem 0.75rem 0.4rem;
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+    .tool-flow {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+      margin-top: 1.75rem;
+    }
+    @media (max-width: 920px) { .tool-flow { grid-template-columns: 1fr; } }
+    .tool-col {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+    }
+    .tool-col:nth-child(2) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .tool-step { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; margin-bottom: 0.85rem; }
+    .tool-step span {
+      width: 1.7rem;
+      height: 1.7rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .tool-list { margin: 0; display: grid; gap: 0.75rem; }
+    .tool-list dt { font-weight: 600; font-size: 0.92rem; }
+    .tool-list dd { margin: 0.1rem 0 0; font-size: 0.87rem; color: var(--ink-muted); line-height: 1.55; }
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1.15rem;
+      margin-top: 1.75rem;
+    }
+    .example-card {
+      display: block;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem 1.35rem;
+      color: var(--ink);
+      text-decoration: none;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .example-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .example-card h3 { margin: 0.6rem 0 0.4rem; }
+    .example-card p { margin: 0 0 0.9rem; color: var(--ink-muted); font-size: 0.93rem; }
+    .example-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+    }
+    .example-tag.study { background: var(--accent-soft); color: var(--accent); }
+    .example-tag.dogfood { background: var(--violet-soft); color: var(--violet); }
+    .example-tag.external { background: var(--amber-soft); color: var(--amber); }
+    .example-stat { font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-faint); }
+    .footnote { font-size: 0.85rem; color: var(--ink-faint); margin: 0.9rem 0 0; max-width: 780px; }
   </style>
 </head>
 <body>
@@ -1877,12 +2011,34 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="#why">Why ArchiGram</a>
+        <details class="nav-menu">
+          <summary>Examples</summary>
+          <div class="menu-panel">
+            <a class="menu-item" href="examples/checkout.html">
+              <span class="menu-kicker">Guided tour</span>
+              <span class="menu-title">Checkout service</span>
+              <span class="menu-desc">Nine modules, every step from source code to diagram</span>
+            </a>
+            <a class="menu-item" href="examples/archigram.html">
+              <span class="menu-kicker">Self-hosted docs</span>
+              <span class="menu-title">ArchiGram on its own code</span>
+              <span class="menu-desc">342 nodes and runtime traces, drift-checked in CI</span>
+            </a>
+            <a class="menu-item" href="examples/external.html">
+              <span class="menu-kicker">Field test</span>
+              <span class="menu-title">click & Starlette</span>
+              <span class="menu-desc">Real libraries with import cycles and dense coupling</span>
+            </a>
+            <a class="menu-footer" href="index.html#examples">All examples →</a>
+          </div>
+        </details>
         <a href="#moves">Agent Moves</a>
         <a href="#architecture">Architecture</a>
         <a href="#triage">3-Stage Triage</a>
         <a href="#animated">Animated Traces</a>
         <a href="#edit-trace">Edit Traces</a>
         <a href="#showcase">CI Showcase</a>
+        <a href="#toolchain">Toolchain</a>
         <div class="theme-switch" role="group" aria-label="Color theme">
           <button class="theme-btn" type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
           <button class="theme-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
@@ -1919,6 +2075,7 @@
 
     <!-- 2. THE PROBLEM AND THE IDEA -->
     <section id="why">
+      <span id="purpose"></span>
       <div class="prose-wrap">
         <div class="section-kicker">01 · The Problem</div>
         <h2>Why architecture diagrams go wrong</h2>
@@ -2699,6 +2856,99 @@
           applyFilter();
         })();
       </script>
+    </section>
+
+    <!-- 9. TOOLCHAIN -->
+    <section id="toolchain">
+      <div class="wide-wrap">
+        <div class="section-kicker">09 · Toolchain</div>
+        <h2>What draws the diagrams</h2>
+        <p class="section-lede">
+          No language model draws anything. Every diagram, including the raw "before" picture, comes
+          out of the tools below. An agent's only input is the YAML rules in the middle column.
+        </p>
+
+        <div class="tool-flow">
+          <div class="tool-col">
+            <div class="tool-step"><span>1</span> Read the source</div>
+            <dl class="tool-list">
+              <div><dt>Python <code>ast</code></dt><dd>Parses Python packages into modules, classes, functions, imports, calls, inheritance and composition. Standard library only.</dd></div>
+              <div><dt><code>sys.monitoring</code></dt><dd>Records a live Python run as a call trace (Python 3.12+; <code>setprofile</code> as a fallback).</dd></div>
+              <div><dt>OpenTelemetry</dt><dd>Reads OTLP JSON spans, including parallel and async work.</dd></div>
+              <div><dt>SCIP</dt><dd>Reads a SCIP index exported as JSON, so any language with a SCIP indexer can be read.</dd></div>
+              <div><dt>Graphviz DOT, pyreverse</dt><dd>Imports existing <code>.dot</code> and <code>.puml</code> graphs, parsed with <code>pydot</code>.</dd></div>
+            </dl>
+          </div>
+          <div class="tool-col">
+            <div class="tool-step"><span>2</span> Curate and check</div>
+            <dl class="tool-list">
+              <div><dt><code>rustworkx</code></dt><dd>Graph algorithms: reductions, cycle checks, reachability, and the PageRank and cluster figures in the agent's digest.</dd></div>
+              <div><dt>Pydantic</dt><dd>Validates the YAML spec against a closed schema, so unknown fields or verbs are rejected.</dd></div>
+              <div><dt><code>archigram curate</code> / MCP tools</dt><dd>The only ways a human or an agent changes a view: by adding rules to the spec.</dd></div>
+              <div><dt>Five gates</dt><dd>Grounding, protected nodes, topology, budgets and syntax, run on every <code>lint</code>, <code>apply</code> and MCP call.</dd></div>
+            </dl>
+          </div>
+          <div class="tool-col">
+            <div class="tool-step"><span>3</span> Write and render</div>
+            <dl class="tool-list">
+              <div><dt>ArchiGram emitters</dt><dd>Write the diagram text for Mermaid, D2, PlantUML, LikeC4 and DOT. Same input, same bytes.</dd></div>
+              <div><dt><code>d2</code> CLI</dt><dd>Renders D2 to SVG, including the animated step-by-step SVGs and the three-stage triage images.</dd></div>
+              <div><dt>Graphviz <code>dot</code></dt><dd>Renders DOT to SVG (<code>dot -Tsvg</code>).</dd></div>
+              <div><dt>Mermaid</dt><dd>Not rendered by ArchiGram. GitHub, Gitea or your docs site draws the <code>.mmd</code>. On these pages it is Mermaid 11 with the ELK layout, in your browser.</dd></div>
+              <div><dt>PlantUML, LikeC4</dt><dd>Written as text and rendered with their own tools.</dd></div>
+            </dl>
+          </div>
+        </div>
+        <p class="footnote">
+          Gate 5 checks syntax before a file is written. It runs <code>d2 fmt</code>,
+          <code>dot -Tcanon</code> and <code>plantuml -checkonly</code> when those tools are
+          installed, and built-in checkers for Mermaid and LikeC4. The dev shell
+          (<code>nix develop</code>) provides <code>d2</code> and Graphviz.
+        </p>
+      </div>
+    </section>
+
+    <!-- 10. EXAMPLES -->
+    <section id="examples">
+      <div class="wide-wrap">
+        <div class="section-kicker">10 · Examples</div>
+        <h2>Three examples, from nine modules to a real library</h2>
+        <p class="section-lede">
+          Each example runs the same pipeline. A program extracts the graph, a spec of rules
+          curates it, and five gates check the result. Every number and every output on these
+          pages is regenerated from real runs by
+          <code>uv run python examples/build_site_data.py</code>.
+        </p>
+        <div class="example-grid">
+          <a class="example-card" href="./examples/checkout.html">
+            <span class="example-tag study">Guided tour</span>
+            <h3>Checkout service</h3>
+            <p>
+              Nine small Python modules written for this page. You can read all of the code,
+              every extracted node and edge, and every gate decision.
+            </p>
+            <span class="example-stat">19 nodes · 13 edges → 6 boxes</span>
+          </a>
+          <a class="example-card" href="./examples/archigram.html">
+            <span class="example-tag dogfood">Self-hosted docs</span>
+            <h3>ArchiGram on its own code</h3>
+            <p>
+              ArchiGram documents its own codebase and runtime traces, and CI rejects any
+              diagram that no longer matches the code.
+            </p>
+            <span class="example-stat">342 nodes · 495 edges → 17 nodes</span>
+          </a>
+          <a class="example-card" href="./examples/external.html">
+            <span class="example-tag external">Field test</span>
+            <h3>click &amp; Starlette</h3>
+            <p>
+              Two popular open-source libraries we did not write. Both have import cycles and dense
+              coupling, which forces some honest trade-offs.
+            </p>
+            <span class="example-stat">163–171 nodes · 255–340 edges each</span>
+          </a>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -4343,6 +4593,19 @@
         if (e.key === "Escape" && lb.classList.contains("open")) {
           closeLightbox();
         }
+      });
+
+      document.querySelectorAll(".nav-menu").forEach((menu) => {
+        document.addEventListener("click", (e) => {
+          if (menu.open && !menu.contains(e.target)) menu.open = false;
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menu.open) {
+            menu.open = false;
+            menu.querySelector("summary").focus();
+          }
+        });
+        menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { menu.open = false; }));
       });
     })();
   </script>

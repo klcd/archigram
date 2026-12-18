@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guided Tour · ArchiGram</title>
+  <meta
+    name="description"
+    content="A step-by-step ArchiGram study on nine real Python modules: the source, what the deterministic extractor finds, the agent briefing, accepted and refused edits, and the compiled diagram."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark">IR → 5 GATES → SVG</span>
+        <span>ArchiGram</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html#purpose">Overview</a>
+        <details class="nav-menu is-current">
+          <summary>Examples</summary>
+          <div class="menu-panel">
+            <a class="menu-item" href="../examples/checkout.html" aria-current="page">
+              <span class="menu-kicker">Guided tour</span>
+              <span class="menu-title">Checkout service</span>
+              <span class="menu-desc">Nine modules, every step from source code to diagram</span>
+            </a>
+            <a class="menu-item" href="../examples/archigram.html">
+              <span class="menu-kicker">Self-hosted docs</span>
+              <span class="menu-title">ArchiGram on its own code</span>
+              <span class="menu-desc">342 nodes and runtime traces, drift-checked in CI</span>
+            </a>
+            <a class="menu-item" href="../examples/external.html">
+              <span class="menu-kicker">Field test</span>
+              <span class="menu-title">click & Starlette</span>
+              <span class="menu-desc">Real libraries with import cycles and dense coupling</span>
+            </a>
+            <a class="menu-footer" href="../index.html#examples">All examples →</a>
+          </div>
+        </details>
+        <a href="../index.html#toolchain">Toolchain</a>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="theme-btn" type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+          <button class="theme-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button class="theme-btn" type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+        <a href="https://github.com/klcd/archigram" class="nav-cta">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wide-wrap">
+        <div class="breadcrumb"><a href="../index.html#examples">Examples</a> / Guided tour</div>
+        <h1 class="page-title">Guided tour: a nine-module checkout service</h1>
+        <p class="section-lede">
+          This page follows one small codebase through the whole pipeline: the code, what the
+          extractor finds in it, the briefing an agent gets, the edits the agent may make, and the
+          diagram that comes out. The code is real Python and runs. Everything below the prose is
+          generated from it.
+        </p>
+        <div class="source-strip">
+          <span><strong>Code</strong> <code>examples/checkout/src/checkout/</code></span>
+          <span><strong>Specs</strong> <code>examples/checkout/archigram/</code></span>
+          <span><strong>Regenerate</strong> <code>uv run python examples/build_site_data.py</code></span>
+        </div>
+        <div class="made-with"><span class="made-label">Made with</span><span class="made-tool">Python <code>ast</code> → ArchiGram IR</span><span class="made-tool">ArchiGram Mermaid emitter</span><span class="made-tool">Mermaid 11 + ELK, in your browser</span><span class="made-tool">Hand-drawn SVG for the edit explorer</span><a href="../index.html#toolchain">Toolchain →</a></div>
+        <ol class="toc">
+          <li><a href="#code">The code</a></li>
+          <li><a href="#extract">What the extractor finds</a></li>
+          <li><a href="#briefing">The agent's briefing</a></li>
+          <li><a href="#contract">The human's rules</a></li>
+          <li><a href="#edits">Agent edits: one accepted, five refused</a></li>
+          <li><a href="#result">The compiled diagram</a></li>
+          <li><a href="#loop">How this runs day to day</a></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 1. CODE -->
+    <section id="code">
+      <div class="wide-wrap">
+        <div class="section-kicker">Step 1 · The code</div>
+        <h2>Nine modules, one request path</h2>
+        <p class="section-lede">
+          A request enters at <code>checkout_api</code>, passes <code>auth_guard</code>, and
+          <code>order_service</code> saves the order and takes payment through a retry wrapper. Two
+          modules matter more than the rest: <code>auth_guard</code> is the security check and
+          <code>stripe_client</code> is where money leaves the system. Pick a file to read it.
+        </p>
+        <div class="workbench code-bench">
+          <div class="workbench-toolbar">
+            <div class="seg-group file-tabs" role="tablist" aria-label="Source files" id="file-tabs"></div>
+          </div>
+          <pre class="code-view" id="code-view" tabindex="0"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. EXTRACTION -->
+    <section id="extract">
+      <div class="wide-wrap">
+        <div class="section-kicker">Step 2 · Deterministic extraction (no AI)</div>
+        <h2>What the extractor finds, line by line</h2>
+        <p class="section-lede">
+          <code>archigram</code> parses the files with Python's own <code>ast</code> module. It
+          records every package, module, class and function as a node, and every import, call,
+          inheritance and composition it can resolve as an edge. Each fact is stamped with the
+          file, the line and a hash of the input, so any box or arrow in a diagram can be traced
+          back to source.
+        </p>
+        <div class="kpi-row" id="ir-kpis"></div>
+
+        <div class="extract-grid">
+          <div class="table-card">
+            <div class="table-head">Nodes <span id="node-count"></span></div>
+            <div class="table-scroll"><table class="ir-table" id="node-table"></table></div>
+          </div>
+          <div class="table-card">
+            <div class="table-head">Edges <span id="edge-count"></span></div>
+            <div class="table-scroll"><table class="ir-table" id="edge-table"></table></div>
+          </div>
+        </div>
+
+        <div class="extract-grid">
+          <div>
+            <div class="sc-label">One edge as stored in the IR, with provenance</div>
+            <pre class="mini-code" id="sample-edge"></pre>
+          </div>
+          <div class="callout note-callout">
+            <strong>What it does not see.</strong> The AST extractor follows imports and direct
+            calls across files (like <code>pay_with_retry(…)</code> and <code>log_event(…)</code>),
+            but it does <strong>not</strong> run type inference or track what object a variable or
+            attribute holds. Even though <code>__init__</code> annotates
+            <code>repo: OrderRepo</code>, <code>self._repo</code> could hold a subclass, mock, or
+            <code>Protocol</code> implementation at runtime, so <code>self._repo.save(…)</code> is
+            not recorded as a <code>calls</code> edge. Real runtime calls come from a separate trace
+            ingester (<code>sys.monitoring</code> or OpenTelemetry), not from guessing.
+          </div>
+        </div>
+
+        <div class="workbench">
+          <div class="result-head" style="padding: 1rem 1.25rem 0;">
+            <span class="sc-label" style="margin: 0;">Everything at once: the raw view with no rules (<code>archigram/raw.yaml</code>)</span>
+            <span class="pill neutral mono-pill" id="raw-stats"></span>
+          </div>
+          <div class="mermaid-live-stage raw-stage" id="raw-mmd"></div>
+          <p class="stage-caption" style="padding: 0 1.25rem 1.25rem;">
+            Even nine modules give a busy picture once classes and functions are included. Real
+            codebases give hundreds of nodes, which is why the next steps exist.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BRIEFING -->
+    <section id="briefing">
+      <div class="wide-wrap">
+        <div class="section-kicker">Step 3 · The agent's briefing</div>
+        <h2>The agent reads a summary, not the code</h2>
+        <p class="section-lede">
+          An agent connected over MCP calls <code>get_ir_digest</code> and gets this Markdown, capped
+          at a fixed token budget. It lists hubs, clusters, and nodes that look safe to hide or
+          skip. These are suggestions, not permissions: <code>stripe_client</code> appears as a
+          leaf candidate here, but the human protected it.
+        </p>
+        <pre class="mini-code digest" id="digest"></pre>
+      </div>
+    </section>
+
+    <!-- 4. CONTRACT -->
+    <section id="contract">
+      <div class="wide-wrap">
+        <div class="section-kicker">Step 4 · The human's rules</div>
+        <h2>What must stay true in this view</h2>
+        <div class="extract-grid">
+          <div>
+            <p class="section-lede">
+              The view's owner writes an <code>invariants:</code> block once. The gates hold every
+              agent edit to it:
+            </p>
+            <ul class="plain-list">
+              <li><strong>Keep visible:</strong> <code>checkout.auth_guard</code> and <code>checkout.stripe_client</code>.</li>
+              <li><strong>Keep connected:</strong> <code>checkout.checkout_api</code> must still reach <code>checkout.stripe_client</code>.</li>
+              <li><strong>Size:</strong> at most 7 boxes. The <code>checkout</code> package frame counts as one, so that leaves six components.</li>
+            </ul>
+            <p class="note">
+              The gates enforce these limits, but they do not check who wrote them. An agent submits
+              the whole YAML, so review any diff that touches <code>invariants:</code>.
+            </p>
+          </div>
+          <pre class="mini-code" id="contract-yaml"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. EDITS -->
+    <section id="edits">
+      <div class="wide-wrap">
+        <div class="section-kicker">Step 5 · Agent edits</div>
+        <h2>One accepted edit, five refused</h2>
+        <p class="section-lede">
+          Every scenario starts from the same base rule, <code>hide_members</code>, which shows
+          modules instead of their classes and functions. <strong>Initial view</strong> shows that
+          starting state on its own; each scenario then adds the rules shown. Node IDs are
+          <code>checkout.&lt;module&gt;</code>; the graph labels drop the prefix. The output is what
+          <code>archigram lint</code> prints for the spec file named.
+        </p>
+        <div class="rules-grid">
+          <div class="rules-card allow">
+            <div class="rules-head"><span class="pill keep">Allowed</span> The agent's entire vocabulary</div>
+            <dl class="verb-list">
+              <div>
+                <dt><code>prune_leaves</code></dt>
+                <dd>Hide a dead end: a node with nothing below it, like a logging helper.</dd>
+              </div>
+              <div>
+                <dt><code>bypass_vertices</code></dt>
+                <dd>Skip a pass-through node. Its callers are wired straight to its callees, so no connection is lost.</dd>
+              </div>
+              <div>
+                <dt><code>collapse_partition</code></dt>
+                <dd>Group real nodes into one labelled box that keeps all of their outside connections.</dd>
+              </div>
+              <div>
+                <dt><code>k_hop_neighborhood</code></dt>
+                <dd>Zoom in: keep only what is within <em>k</em> calls of a focal node.</dd>
+              </div>
+            </dl>
+            <p class="rules-foot">
+              Runtime traces get a fifth option: fold repeated loops and parallel calls
+              (<code>R1–R6</code>).
+            </p>
+          </div>
+          <div class="rules-card deny">
+            <div class="rules-head"><span class="pill remove">Not possible</span> No verb exists for these</div>
+            <ul class="deny-list">
+              <li><strong>Add a node or an edge.</strong> The spec schema is closed (<code>extra="forbid"</code>), and every name must match an observed symbol.</li>
+              <li><strong>Write diagram syntax.</strong> Mermaid, D2 and PlantUML text only comes out of the compiler.</li>
+              <li><strong>Pick colours.</strong> Styling comes from one human-owned theme file.</li>
+              <li>
+                <strong>Weaken the human's rules.</strong> Protected nodes, required paths and budgets
+                live under <code>invariants:</code> in the same YAML. The gates do not check who
+                edited them, so a change there needs the same review as a change to a test.
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="workbench agent-bench">
+          <div class="workbench-toolbar">
+            <div class="seg-group" role="tablist" aria-label="Agent edit scenarios" id="scenario-tabs">
+              <button class="seg-btn" type="button" role="tab" data-scenario="initial" aria-selected="true"><span class="tick neutral">○</span> Initial view</button>
+              <button class="seg-btn" type="button" role="tab" data-scenario="ok" aria-selected="false"><span class="tick ok">✓</span> Tidy the view</button>
+              <button class="seg-btn" type="button" role="tab" data-scenario="halluc" aria-selected="false"><span class="tick bad">✕</span> Invent a component</button>
+              <button class="seg-btn" type="button" role="tab" data-scenario="auth" aria-selected="false"><span class="tick bad">✕</span> Hide the auth check</button>
+              <button class="seg-btn" type="button" role="tab" data-scenario="sever" aria-selected="false"><span class="tick bad">✕</span> Drop the payment provider</button>
+              <button class="seg-btn" type="button" role="tab" data-scenario="cycle" aria-selected="false"><span class="tick bad">✕</span> Group unrelated things</button>
+              <button class="seg-btn" type="button" role="tab" data-scenario="budget" aria-selected="false"><span class="tick bad">✕</span> Too much on one page</button>
+            </div>
+          </div>
+
+          <div class="scenario-body">
+            <div class="scenario-text" aria-live="polite">
+              <div class="scenario-verdict" id="sc-verdict"></div>
+              <h3 id="sc-title"></h3>
+              <p class="sc-intent" id="sc-intent"></p>
+              <div class="sc-label">Rules the agent adds · <span id="sc-spec-path"></span></div>
+              <pre class="sc-cmd" id="sc-cmd"></pre>
+              <div class="sc-label">Why it passes or fails</div>
+              <p class="sc-why" id="sc-why"></p>
+            </div>
+
+            <figure class="scenario-graph">
+              <svg id="toy-graph" viewBox="0 0 660 450" role="img" aria-labelledby="toy-graph-title">
+                <title id="toy-graph-title">The checkout modules and their imports, annotated with the selected edit</title>
+              </svg>
+              <figcaption class="graph-legend">
+                <span><i class="lg protected"></i>protected by the human</span>
+                <span><i class="lg removed"></i>hidden</span>
+                <span><i class="lg bypass"></i>bypassed</span>
+                <span><i class="lg collapse"></i>grouped</span>
+                <span><i class="lg error"></i>refused</span>
+                <span><i class="lg path"></i>witness path</span>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="cli-drawer">
+            <div class="drawer-label" id="sc-out-label"></div>
+            <pre id="sc-out"></pre>
+            <div id="sc-out-extra"></div>
+          </div>
+        </div>
+        <p class="footnote">
+          Gate 5, the syntax check, does not appear above. Agents never write diagram syntax, so
+          Gate 5 checks the compiler's own output, including Gitea's
+          <code>5,000</code>-character Mermaid limit.
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. RESULT -->
+    <section id="result">
+      <div class="wide-wrap">
+        <div class="section-kicker">Step 6 · The compiled diagram</div>
+        <h2>What <code class="h-code">archigram apply</code> writes</h2>
+        <div class="extract-grid">
+          <div>
+            <div class="sc-label">examples/checkout/archigram/views.yaml</div>
+            <pre class="mini-code" id="views-yaml"></pre>
+          </div>
+          <div class="workbench" style="margin-top: 0;">
+            <div class="result-head" style="padding: 1rem 1.25rem 0;">
+              <span class="sc-label" style="margin: 0;">checkout.mmd (rendered live)</span>
+              <span class="pill keep mono-pill" id="curated-stats"></span>
+            </div>
+            <div class="mermaid-live-stage" id="curated-mmd"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. LOOP -->
+    <section id="loop">
+      <div class="wide-wrap">
+        <div class="section-kicker">Step 7 · Day to day</div>
+        <h2>How this runs day to day</h2>
+        <ol class="loop-steps">
+          <li>
+            <span class="loop-no">1</span>
+            <div>
+              <h4>Extract (no AI)</h4>
+              <p>
+                <code>archigram</code> reads the code, as in <a href="#extract">step 2</a>. The same
+                input always gives the same graph, hash for hash.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="loop-no">2</span>
+            <div>
+              <h4>Brief and propose</h4>
+              <p>
+                An agent connected to ArchiGram's MCP server calls <code>get_ir_digest</code>
+                (<a href="#briefing">step 3</a>). There is no CLI command to start the server yet;
+                it runs from <code>archigram.entrypoints.mcp.run_mcp_stdio_server()</code>. The
+                agent then writes rules: either the YAML directly or
+                <code>archigram curate prune-leaves | bypass | collapse | scope-khop …</code>, which
+                edit the file for it.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="loop-no">3</span>
+            <div>
+              <h4>Check and repair, within a fixed number of turns</h4>
+              <p>
+                <code>validate_curation_spec</code> runs the five gates and returns structured
+                diagnostics: the rule, the offending symbols, the witness path and a repair hint. The
+                agent fixes the rules and checks again. <code>archigram propose</code> runs the same
+                loop with a built-in proposer and stops after three turns. A spec that still fails is
+                not written.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="loop-no">4</span>
+            <div>
+              <h4>Review the YAML like code</h4>
+              <p>
+                The spec is a short file in the repository, so a change is a one-line diff such as
+                <code>+ {op: bypass_vertices, id: skip_retry, …}</code>. Look most carefully at
+                diffs that touch <code>invariants:</code>.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="loop-no">5</span>
+            <div>
+              <h4>CI enforces it, with no AI</h4>
+              <p>
+                <code>archigram apply … --check</code> recompiles every diagram and compares it byte
+                for byte with the committed files. If someone adds an import that changes the graph,
+                the check fails until the diagram is regenerated and reviewed.
+              </p>
+            </div>
+          </li>
+        </ol>
+        <div class="next-links">
+          <a class="example-card" href="./archigram.html">
+            <span class="example-tag dogfood">Next · Self-hosted docs</span>
+            <h3>The same pipeline on ArchiGram's own code →</h3>
+            <p>342 nodes, a runtime trace, and docs that CI rejects whenever they drift from the code.</p>
+          </a>
+          <a class="example-card" href="./external.html">
+            <span class="example-tag external">Next · Field test</span>
+            <h3>click and Starlette →</h3>
+            <p>What happens on code we did not write: import cycles, dense coupling, and the trade-offs they force.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>ArchiGram</strong> · MIT License · Created by Cedric Klinkert
+      </div>
+      <div>
+        <a href="https://github.com/klcd/archigram">GitHub Mirror</a> ·
+        <a href="https://github.com/klcd/archigram/actions/workflows/verify.yml">8-Gate CI Status</a> ·
+        <a href="https://github.com/klcd/archigram/blob/main/docs/architecture/README.md">Architecture Index</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Zoom/Pan Inspector -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-bar">
+      <span id="lb-title">Diagram Inspector</span>
+      <div class="lightbox-controls">
+        <button class="lb-btn" type="button" id="lb-zoom-out">−</button>
+        <span id="lb-zoom-label">100%</span>
+        <button class="lb-btn" type="button" id="lb-zoom-in">+</button>
+        <button class="lb-btn" type="button" id="lb-zoom-reset">Reset</button>
+        <button class="lb-btn" type="button" id="lb-close">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lb-stage">
+      <img id="lb-img" src="" alt="Zoomable architecture diagram" />
+    </div>
+  </div>
+  <script src="./data/checkout.js"></script>
+  <script src="../mermaid-theme.js"></script>
+  <script src="../assets/site.js"></script>
+  <script src="../assets/mermaid-loader.js"></script>
+  <script src="../assets/checkout-study.js"></script>
+</body>
+</html>

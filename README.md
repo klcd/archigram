@@ -71,6 +71,14 @@ ArchiGram 5-Gate Linter: FAILED (1 error(s), 0 warning(s))
 
 Each move is one runnable spec in [`examples/agent-moves/`](examples/agent-moves/README.md), with the resulting diagrams. The [website](https://klcd.github.io/archigram/#moves) plays them as an animation. The gates check rules against the contract, not the contract against your intent: an agent that edits the contract itself is caught only in review, so review spec changes like code.
 
+## Examples
+
+The [website](https://klcd.github.io/archigram/) has three worked examples and a [toolchain overview](https://klcd.github.io/archigram/#toolchain) of what draws each diagram, generated from [`examples/`](examples/README.md) by `uv run python examples/build_site_data.py`:
+
+- **[Guided tour: checkout service](https://klcd.github.io/archigram/examples/checkout.html):** nine small Python modules, every extracted node and edge, the agent briefing, one accepted edit and five refused ones.
+- **[Self-hosted docs](https://klcd.github.io/archigram/examples/archigram.html):** ArchiGram's own architecture docs (below), built with ArchiGram.
+- **[Field test: click & Starlette](https://klcd.github.io/archigram/examples/external.html):** click and Starlette, including the trade-offs real import cycles force.
+
 ## Architecture Documentation (4 Zoom Levels + UML 2.5 Showcase)
 
 ArchiGram dogfoods itself to generate and lint its own architecture docs (`0` hand-drawn drift, verified by `--sync-md --check` across all 5 Gates). Start at **[docs/architecture/README.md](docs/architecture/README.md)** or jump straight to the abstraction level you need:

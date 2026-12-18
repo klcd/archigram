@@ -1,0 +1,57 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+classDiagram
+  class c0["auth_guard"]
+  class c1["AuthGuard"] {
+    +init(orders: OrderService, valid_tokens: frozenset~str~) None
+    +place_order(token: str, customer_id: str, amount_cents: int) str
+  }
+  class c2["checkout_api"]
+  class c3["handle_checkout"]
+  class c4["log_util"]
+  class c5["log_event"]
+  class c6["order_repo"]
+  class c7["OrderRepo"] {
+    +init(driver: PostgresDriver) None
+    +save(customer_id: str, amount_cents: int) int
+  }
+  class c8["order_service"]
+  class c9["OrderService"] {
+    +init(repo: OrderRepo, payments: PaymentService) None
+    +place_order(customer_id: str, amount_cents: int) str
+  }
+  class c10["payment_service"]
+  class c11["PaymentService"] {
+    +init(client: StripeClient) None
+    +pay(customer_id: str, amount_cents: int) str
+  }
+  class c12["postgres_driver"]
+  class c13["PostgresDriver"] {
+    +init() None
+    +insert(row: dict~str, object~) int
+  }
+  class c14["retry_helper"]
+  class c15["pay_with_retry"]
+  class c16["stripe_client"]
+  class c17["StripeClient"] {
+    +charge(customer_id: str, amount_cents: int) str
+  }
+  c0 ..> c8 : imports
+  c2 ..> c0 : imports
+  c6 ..> c12 : imports
+  c8 ..> c6 : imports
+  c8 ..> c14 : imports
+  c9 --> c5 : calls
+  c9 --> c15 : calls
+  c10 ..> c4 : imports
+  c10 ..> c16 : imports
+  c11 --> c5 : calls
+  c14 ..> c10 : imports

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Field Test · ArchiGram</title>
+  <meta
+    name="description"
+    content="ArchiGram run on open-source libraries it did not write (click and Starlette): raw extraction size, the curation spec, the gate result, and the compiled diagram."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark">IR → 5 GATES → SVG</span>
+        <span>ArchiGram</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html#purpose">Overview</a>
+        <details class="nav-menu is-current">
+          <summary>Examples</summary>
+          <div class="menu-panel">
+            <a class="menu-item" href="../examples/checkout.html">
+              <span class="menu-kicker">Guided tour</span>
+              <span class="menu-title">Checkout service</span>
+              <span class="menu-desc">Nine modules, every step from source code to diagram</span>
+            </a>
+            <a class="menu-item" href="../examples/archigram.html">
+              <span class="menu-kicker">Self-hosted docs</span>
+              <span class="menu-title">ArchiGram on its own code</span>
+              <span class="menu-desc">342 nodes and runtime traces, drift-checked in CI</span>
+            </a>
+            <a class="menu-item" href="../examples/external.html" aria-current="page">
+              <span class="menu-kicker">Field test</span>
+              <span class="menu-title">click & Starlette</span>
+              <span class="menu-desc">Real libraries with import cycles and dense coupling</span>
+            </a>
+            <a class="menu-footer" href="../index.html#examples">All examples →</a>
+          </div>
+        </details>
+        <a href="../index.html#toolchain">Toolchain</a>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="theme-btn" type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+          <button class="theme-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button class="theme-btn" type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+        <a href="https://github.com/klcd/archigram" class="nav-cta">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wide-wrap">
+        <div class="breadcrumb"><a href="../index.html#examples">Examples</a> / Field test</div>
+        <h1 class="page-title">Field test: code we did not write</h1>
+        <p class="section-lede">
+          The guided tour's checkout service was written to be tidy. Real libraries are not. Here ArchiGram runs on
+          the installed releases of two well-known Python libraries. Each card shows how big the
+          raw extraction is, the spec a human wrote, what the gates said, and the diagram that
+          came out.
+        </p>
+        <div class="source-strip">
+          <span><strong>Specs</strong> <code>examples/external/&lt;project&gt;/views.yaml</code></span>
+          <span><strong>Input</strong> the package directory from this repo's <code>uv.lock</code> environment</span>
+          <span><strong>Regenerate</strong> <code>uv run python examples/build_site_data.py</code></span>
+        </div>
+        <div class="made-with"><span class="made-label">Made with</span><span class="made-tool">Python <code>ast</code> on the installed packages</span><span class="made-tool">ArchiGram Mermaid emitter</span><span class="made-tool">Mermaid 11 + ELK, in your browser</span><a href="../index.html#toolchain">Toolchain →</a></div>
+      </div>
+    </section>
+
+    <section id="lessons">
+      <div class="wide-wrap">
+        <div class="section-kicker">What real code changes</div>
+        <h2>Four things the gates forced while writing these views</h2>
+        <div class="lesson-grid">
+          <article class="card">
+            <span class="card-num rot">Cycles exist</span>
+            <h3>The first click spec was refused</h3>
+            <p>
+              Grouping <code>click.core</code> failed with <code>INDUCED_PARTITION_CYCLE</code>,
+              because <code>core</code> and <code>exceptions</code> already import each other. The
+              spec now says <code>forbid_new_cycles: false</code> and turns off SCC condensation,
+              so the cycle is drawn and not hidden inside one merged box.
+            </p>
+          </article>
+          <article class="card">
+            <span class="card-num hairball">Dense coupling</span>
+            <h3>53 arrows do not fit</h3>
+            <p>
+              Even after grouping into eight boxes, click has 53 group-to-group edges. Gate 4
+              refused that. With <code>overflow_strategy: spanning_tree_table</code>, the
+              diagram keeps 14 edges and the other 39 go into a table, each with its provenance.
+            </p>
+          </article>
+          <article class="card">
+            <span class="card-num hallucination">Wrong verb</span>
+            <h3>Hubs cannot be bypassed</h3>
+            <p>
+              An early Starlette spec tried to bypass whole modules to hide import edges. The gates
+              refused it with <code>BICLIQUE_FANOUT_EXCEEDED</code>: splicing through
+              <code>starlette.responses</code> would have created 102 new edges. Bypass is for
+              small pass-through nodes.
+            </p>
+          </article>
+          <article class="card">
+            <span class="card-num rot">Typos get caught</span>
+            <h3>A glob that matched nothing</h3>
+            <p>
+              The Starlette spec once grouped <code>'starlette.types.*'</code>. That module has no
+              classes or functions, so Gate 1 failed it with <code>ZERO_MATCH_GLOB</code>. A
+              human-written rule gets exactly the same check as an agent's.
+            </p>
+          </article>
+        </div>
+        <p class="footnote">
+          The extractor also has limits. In PyYAML, <code>Loader</code> inherits from six mixins
+          imported with <code>from .reader import *</code>, and star imports are not resolved, so
+          none of those inheritance edges appear. ArchiGram draws what it can prove, not what it
+          guesses.
+        </p>
+      </div>
+    </section>
+
+    <div id="projects"></div>
+
+    <section>
+      <div class="wide-wrap">
+        <div class="next-links">
+          <a class="example-card" href="./checkout.html">
+            <span class="example-tag study">Guided tour</span>
+            <h3>← Start with the nine-module tour</h3>
+            <p>Every node, edge and gate decision on a codebase small enough to read in full.</p>
+          </a>
+          <a class="example-card" href="./archigram.html">
+            <span class="example-tag dogfood">Self-hosted docs</span>
+            <h3>ArchiGram on its own code →</h3>
+            <p>Codebase views, runtime traces, and CI that fails when the docs drift.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>ArchiGram</strong> · MIT License · Created by Cedric Klinkert
+      </div>
+      <div>
+        <a href="https://github.com/klcd/archigram">GitHub Mirror</a> ·
+        <a href="https://github.com/klcd/archigram/actions/workflows/verify.yml">8-Gate CI Status</a> ·
+        <a href="https://github.com/klcd/archigram/blob/main/docs/architecture/README.md">Architecture Index</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Zoom/Pan Inspector -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-bar">
+      <span id="lb-title">Diagram Inspector</span>
+      <div class="lightbox-controls">
+        <button class="lb-btn" type="button" id="lb-zoom-out">−</button>
+        <span id="lb-zoom-label">100%</span>
+        <button class="lb-btn" type="button" id="lb-zoom-in">+</button>
+        <button class="lb-btn" type="button" id="lb-zoom-reset">Reset</button>
+        <button class="lb-btn" type="button" id="lb-close">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lb-stage">
+      <img id="lb-img" src="" alt="Zoomable architecture diagram" />
+    </div>
+  </div>
+  <script src="./data/external.js"></script>
+  <script src="../mermaid-theme.js"></script>
+  <script src="../assets/site.js"></script>
+  <script src="../assets/mermaid-loader.js"></script>
+  <script src="../assets/external.js"></script>
+</body>
+</html>

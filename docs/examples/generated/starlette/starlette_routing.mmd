@@ -1,0 +1,48 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+flowchart TD
+  classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
+  subgraph n1["starlette"]
+    n0["Core plumbing (types, datastructures, exceptions, …)"]
+    n2["applications"]
+    subgraph n3["middleware"]
+      n4["body_limit"]
+    end
+    n5["requests"]
+    n6["responses"]
+    n7["routing"]
+    n8["websockets"]
+  end
+  style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n2 -.->|"imports"| n0
+  n6 -.->|"imports"| n0
+  n4 -.->|"imports"| n0
+  n0 -.->|"imports"| n5
+  n7 -.->|"imports"| n0
+  n5 -.->|"imports"| n0
+  n8 -.->|"imports"| n0
+  n0 -.->|"imports"| n8
+  n2 -.->|"imports"| n4
+  n2 -.->|"imports"| n3
+  n2 -.->|"imports"| n5
+  n2 -.->|"imports"| n6
+  n2 -.->|"imports"| n7
+  n4 -.->|"imports"| n6
+  n6 -.->|"imports"| n5
+  n7 -.->|"imports"| n4
+  n7 -.->|"imports"| n3
+  n7 -.->|"imports"| n5
+  n7 -.->|"imports"| n6
+  n7 -.->|"imports"| n8
+  n8 -.->|"imports"| n5
+  n8 -.->|"imports"| n6
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5

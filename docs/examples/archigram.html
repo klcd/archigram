@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Self-Hosted Docs · ArchiGram</title>
+  <meta
+    name="description"
+    content="ArchiGram documenting its own codebase: 3-stage triage of a 342-node AST, compacted runtime traces, animated D2 diagrams, the central theme policy, and zero-drift CI."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark">IR → 5 GATES → SVG</span>
+        <span>ArchiGram</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html#purpose">Overview</a>
+        <details class="nav-menu is-current">
+          <summary>Examples</summary>
+          <div class="menu-panel">
+            <a class="menu-item" href="../examples/checkout.html">
+              <span class="menu-kicker">Guided tour</span>
+              <span class="menu-title">Checkout service</span>
+              <span class="menu-desc">Nine modules, every step from source code to diagram</span>
+            </a>
+            <a class="menu-item" href="../examples/archigram.html" aria-current="page">
+              <span class="menu-kicker">Self-hosted docs</span>
+              <span class="menu-title">ArchiGram on its own code</span>
+              <span class="menu-desc">342 nodes and runtime traces, drift-checked in CI</span>
+            </a>
+            <a class="menu-item" href="../examples/external.html">
+              <span class="menu-kicker">Field test</span>
+              <span class="menu-title">click & Starlette</span>
+              <span class="menu-desc">Real libraries with import cycles and dense coupling</span>
+            </a>
+            <a class="menu-footer" href="../index.html#examples">All examples →</a>
+          </div>
+        </details>
+        <a href="../index.html#toolchain">Toolchain</a>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="theme-btn" type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+          <button class="theme-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button class="theme-btn" type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+        <a href="https://github.com/klcd/archigram" class="nav-cta">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wide-wrap">
+        <div class="breadcrumb"><a href="../index.html#examples">Examples</a> / Self-hosted docs</div>
+        <h1 class="page-title">Self-hosted docs: ArchiGram on its own code</h1>
+        <p class="section-lede">
+          ArchiGram builds its own architecture docs with the verbs and gates from the
+          <a href="./checkout.html">guided tour</a>, on a codebase of 342 symbols instead of
+          nineteen. CI recompiles every diagram on each push and fails if one no longer matches
+          the code.
+        </p>
+        <div class="source-strip">
+          <span><strong>Specs</strong> <code>docs/architecture/*.yaml</code></span>
+          <span><strong>Input</strong> <code>src/archigram</code> + a recorded runtime trace</span>
+          <span><strong>Check</strong> <code>just docs-check</code></span>
+        </div>
+        <div class="made-with"><span class="made-label">Made with</span><span class="made-tool">Python <code>ast</code> + <code>sys.monitoring</code> trace</span><span class="made-tool">ArchiGram D2, Mermaid &amp; DOT emitters</span><span class="made-tool"><code>d2</code> CLI → static &amp; animated SVG</span><span class="made-tool">Graphviz <code>dot -Tsvg</code></span><span class="made-tool">Mermaid 11 + ELK, in your browser</span><a href="../index.html#toolchain">Toolchain →</a></div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE 3-STAGE TRIAGE EXPLORER -->
+    <section id="triage">
+      <div class="wide-wrap">
+        <div class="section-kicker">1 · Curating a 342-node codebase</div>
+        <h2>Interactive 3-Stage Triage: Before, What Gets Removed, and After</h2>
+        <p style="max-width: 780px; color: var(--ink-muted);">
+          When ArchiGram ingests its own <code>src/archigram</code> Python AST, the unedited graph
+          contains <code>342</code> symbols and <code>495</code> edges (<code>51,814</code> Mermaid
+          characters—over <code>10×</code> Gitea’s <code>5,000</code>-char parser limit). Instead of
+          letting an LLM redraw it by hand, <code>archigram triage</code> renders the exact
+          three-stage SVG audit trail computed from CLI rules. Click any diagram to zoom and pan.
+        </p>
+
+        <div class="workbench">
+          <div class="workbench-toolbar">
+            <div class="seg-group" role="tablist" aria-label="Triage dataset">
+              <button class="seg-btn" type="button" role="tab" data-dataset="structural" aria-selected="true">
+                Codebase AST (342 → 17 nodes)
+              </button>
+              <button class="seg-btn" type="button" role="tab" data-dataset="trace" aria-selected="false">
+                Runtime Trace (193 → 49 spans)
+              </button>
+            </div>
+
+            <div class="seg-group" role="tablist" aria-label="Triage stage">
+              <button class="seg-btn" type="button" role="tab" data-stage="compare" aria-selected="true">
+                All 3 Stages
+              </button>
+              <button class="seg-btn" type="button" role="tab" data-stage="1" aria-selected="false">
+                1 · Raw Original
+              </button>
+              <button class="seg-btn" type="button" role="tab" data-stage="2" aria-selected="false">
+                2 · Triage Overlay
+              </button>
+              <button class="seg-btn" type="button" role="tab" data-stage="3" aria-selected="false">
+                3 · Curated Result
+              </button>
+            </div>
+          </div>
+
+          <div class="metrics-strip" id="triage-metrics">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="triage-stage-view" id="triage-viewport">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="cli-drawer">
+            <pre id="triage-cli"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LIVE ANIMATED D2 RUNTIME & UML SHOWCASE -->
+    <section id="animated">
+      <div class="wide-wrap">
+        <div class="section-kicker">2 · Moving architecture diagrams</div>
+        <h2>Self-Contained Animated Runtime Traces &amp; UML 2.5 Flows</h2>
+        <p style="max-width: 780px; color: var(--ink-muted);">
+          Static boxes struggle to convey order of execution, concurrency fan-out, and state
+          transitions. ArchiGram captures live Python <code>sys.monitoring</code> or OpenTelemetry
+          traces, folds repeating loops and parallel branches via <code>R1–R6</code> +
+          Series-Parallel poset decomposition, and compiles pure CSS-animated <code>.d2.svg</code>
+          files that play natively inside Markdown, Gitea, GitHub, and browsers—with zero JavaScript
+          runtime.
+        </p>
+
+        <div class="anim-grid">
+          <div class="anim-selector" role="tablist" aria-label="Animated diagram views">
+            <button class="anim-tab" type="button" role="tab" data-anim="steps" aria-selected="true">
+              <span class="anim-tab-tag">D2 steps · 1,400ms Keyframe Playback</span>
+              <span class="anim-tab-title">Step-by-Step Pipeline &amp; Self-Repair</span>
+              <span class="anim-tab-desc">
+                Reveals each runtime stage sequentially: AST ingestion → deterministic reduction →
+                5-Gate validation → 3-turn MCP repair convergence.
+              </span>
+            </button>
+            <button class="anim-tab" type="button" role="tab" data-anim="sequence" aria-selected="false">
+              <span class="anim-tab-tag">sys.monitoring · R1–R6 Compacted</span>
+              <span class="anim-tab-title">Live Self-Hosted Sequence Trace</span>
+              <span class="anim-tab-desc">
+                183 raw Python call events compacted to 48 causal interactions across 15
+                participants with zero async-to-sync upgrade violations.
+              </span>
+            </button>
+            <button class="anim-tab" type="button" role="tab" data-anim="activity" aria-selected="false">
+              <span class="anim-tab-tag">UML 2.5 · Activity Swimlanes</span>
+              <span class="anim-tab-title">Animated Activity Swimlane Flow</span>
+              <span class="anim-tab-desc">
+                Projects the exact same runtime trace into caller/callee swimlanes with flowing
+                <code>stroke-dashoffset</code> call pulses.
+              </span>
+            </button>
+            <button class="anim-tab" type="button" role="tab" data-anim="communication" aria-selected="false">
+              <span class="anim-tab-tag">UML 2.5 · Numbered Collaboration</span>
+              <span class="anim-tab-title">Communication &amp; Message Graph</span>
+              <span class="anim-tab-desc">
+                Aggregates runtime interactions into numbered <code>1..N: signature()</code> edges
+                over participant topology.
+              </span>
+            </button>
+            <button class="anim-tab" type="button" role="tab" data-anim="state" aria-selected="false">
+              <span class="anim-tab-tag">UML 2.5 · Lifecycle Automaton</span>
+              <span class="anim-tab-title">Derived Participant State Machine</span>
+              <span class="anim-tab-desc">
+                Synthesizes a deterministic <code>[*] → state → [*]</code> transition graph directly
+                from observed runtime trace spans.
+              </span>
+            </button>
+          </div>
+
+          <div class="diagram-frame">
+            <div class="diagram-header">
+              <span class="mono-title" id="anim-filename">l3_runtime_pipeline_steps_d2.d2.svg</span>
+              <button
+                class="zoom-hint"
+                type="button"
+                id="anim-zoom-btn"
+                data-zoom-src="../architecture/diagrams/l3_runtime_pipeline_steps_d2.d2.svg"
+                data-zoom-title="Step-by-Step Pipeline & Self-Repair Playback"
+              >
+                Fullscreen Zoom ⤢
+              </button>
+            </div>
+            <div
+              class="diagram-canvas"
+              id="anim-canvas"
+              style="min-height: 480px;"
+              data-zoom-src="../architecture/diagrams/l3_runtime_pipeline_steps_d2.d2.svg"
+              data-zoom-title="Step-by-Step Pipeline & Self-Repair Playback"
+            >
+              <img
+                id="anim-img"
+                data-dual-svg
+                src="../architecture/diagrams/l3_runtime_pipeline_steps_d2.d2.svg"
+                alt="Step-by-Step Pipeline and Self-Repair Animated D2 SVG"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CENTRALIZED MERMAID & DUAL-MODE GOVERNANCE -->
+    <section id="theming">
+      <div class="wide-wrap">
+        <div class="section-kicker">3 · Centralized dual-mode governance</div>
+        <h2>One Human-Owned Theme Policy—Never Per-Diagram AI Colors</h2>
+        <p style="max-width: 800px; color: var(--ink-muted);">
+          Letting an AI agent invent <code>themeVariables</code> or custom colors per diagram causes
+          palette drift, wastes Gitea’s <code>5,000</code>-character Mermaid budget, and triggers
+          dark-mode landmines like Mermaid’s <code>khroma</code> <code>primaryColor: transparent</code>
+          black-text bug or D2’s <code>shape: class</code> header inversion. ArchiGram enforces
+          <code>extra="forbid"</code> on AI curation specs and compiles every diagram from one
+          WCAG-validated <code>docs/architecture/mermaid-theme.yaml</code> policy. Toggle
+          <strong>Light</strong> and <strong>Dark</strong> in the top bar to inspect live contrast.
+        </p>
+
+        <div class="theme-grid">
+          <div class="workbench" style="margin-top: 0;">
+            <div class="workbench-toolbar">
+              <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);">
+                docs/architecture/mermaid-theme.yaml → docs/mermaid-theme.js
+              </span>
+              <div class="seg-group" role="tablist" aria-label="Dual-mode target preview">
+                <button class="seg-btn" type="button" role="tab" data-dual-tab="mermaid" aria-selected="true">
+                  Live Mermaid
+                </button>
+                <button class="seg-btn" type="button" role="tab" data-dual-tab="d2class" aria-selected="false">
+                  D2 UML Class
+                </button>
+                <button class="seg-btn" type="button" role="tab" data-dual-tab="dot" aria-selected="false">
+                  Graphviz DOT
+                </button>
+              </div>
+            </div>
+            <div class="cli-drawer" style="border-top: 0;">
+              <pre style="margin: 0;"># Central human-owned policy (WCAG AAA &gt;= 7.0:1 text contrast verified)
+# AI curation specs (CurationSpecV1) cannot override colors per diagram!
+layout_engine: elk
+flowchart_curve: linear
+node_fill: transparent
+node_border_hex: "#64748b"
+
+web_light:
+  background_hex: "#ffffff"
+  surface_hex: "#f8fafc"   # Real hex avoids Mermaid khroma NaN trap
+  text_hex: "#0f172a"      # 17.9:1 contrast on #ffffff
+  border_hex: "#64748b"
+
+web_dark:
+  background_hex: "#0b0f19"
+  surface_hex: "#111827"   # Real hex avoids dark-mode black text
+  text_hex: "#e2e8f0"      # 14.8:1 contrast on #0b0f19
+  line_hex: "#94a3b8"</pre>
+            </div>
+          </div>
+
+          <div class="diagram-frame">
+            <div class="diagram-header">
+              <span class="mono-title" id="dual-preview-title">l0_hexagonal_rings_mermaid.mmd (Central Theme)</span>
+              <span class="pill keep" style="font-family: var(--font-mono); font-size: 0.72rem;">WCAG AAA ≥ 7:1</span>
+            </div>
+            <div class="diagram-canvas" style="min-height: 430px;" id="dual-preview-canvas">
+              <div class="mermaid-live-stage" id="dual-mermaid-stage" data-mermaid-src="---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+flowchart TD
+  classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
+  subgraph n0[&quot;archigram&quot;]
+    subgraph n1[&quot;entrypoints&quot;]
+      n3[&quot;CLI Data Plane (entrypoints.cli)&quot;]
+      n10[&quot;MCP Control Plane (entrypoints.mcp)&quot;]
+    end
+    subgraph n2[&quot;features&quot;]
+      n5[&quot;Digest Slice&quot;]
+      n6[&quot;Emitter Slices (Mermaid, D2, PlantUML)&quot;]
+      n7[&quot;Ingestor Slices (DOT, SCIP, OTLP, Python)&quot;]
+      n8[&quot;5-Gate Linter Slices&quot;]
+      n9[&quot;Reducer Slices (Structural + Trace)&quot;]
+    end
+    n4[&quot;Domain Core (IR, Spec, Style Policy)&quot;]
+    n11[&quot;Ports &amp; Contracts (archigram.ports)&quot;]
+  end
+  style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n2 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n3 --&gt;|&quot;calls&quot;| n7
+  n3 --&gt;|&quot;calls&quot;| n10
+  n10 --&gt;|&quot;calls&quot;| n8
+  n8 -.-&gt;|&quot;implements&quot;| n11
+  n7 -.-&gt;|&quot;implements&quot;| n11
+  n9 --&gt;|&quot;calls&quot;| n4
+  n6 --&gt;|&quot;composes&quot;| n4
+  n11 -.-&gt;|&quot;imports&quot;| n4
+  linkStyle 0,1,2,5 stroke:#3b82f6,stroke-width:1.75px
+  linkStyle 3,4 stroke:#a855f7,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 6 stroke:#14b8a6,stroke-width:1.75px
+  linkStyle 7 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5"></div>
+              <img
+                id="dual-svg-stage"
+                data-dual-svg
+                src="../architecture/diagrams/l2c_oop_syntax_validators_d2.d2.svg"
+                alt="Dual-mode compiled SVG preview"
+                style="display: none; cursor: zoom-in;"
+                data-zoom-src="../architecture/diagrams/l2c_oop_syntax_validators_d2.d2.svg"
+                data-zoom-title="L2c OOP Syntax Validators (Dual-Mode D2 Class SVG)"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ARCHITECTURE DOCS MATRIX -->
+    <section id="docs">
+      <div class="wide-wrap">
+        <div class="section-kicker">4 · Self-dogfooded documentation</div>
+        <h2>Explore All Four Zoom Levels &amp; Benchmarks</h2>
+        <p style="max-width: 740px; color: var(--ink-muted);">
+          Every diagram in this repository is compiled from ArchiGram’s own source tree and verified
+          on every push by 8 CI quality gates (<code>lint-imports</code>, <code>ruff</code> McCabe
+          <code>C901 ≤ 10</code>, strict <code>pyright</code>, Hypothesis fuzzing,
+          <code>pytest-benchmark</code>, and zero-drift <code>archigram apply --check</code>).
+        </p>
+
+        <div class="docs-grid">
+          <a class="doc-link-card" href="https://github.com/klcd/archigram/blob/main/docs/architecture/L0-system-and-rings.md">
+            <span class="lvl">LEVEL L0 · SYSTEM</span>
+            <h3>System &amp; Hexagonal Rings</h3>
+            <p>9 capability groups, inward dependency rules, and CLI Data Plane vs. MCP Control Plane.</p>
+          </a>
+          <a class="doc-link-card" href="https://github.com/klcd/archigram/blob/main/docs/architecture/L1-feature-slices.md">
+            <span class="lvl">LEVEL L1 · SLICES</span>
+            <h3>16 Independent Feature Slices</h3>
+            <p>Zero cross-slice imports enforced by import-linter across ingestors, reducers, gates, and emitters.</p>
+          </a>
+          <a class="doc-link-card" href="https://github.com/klcd/archigram/blob/main/docs/architecture/L2-subsystem-guides.md">
+            <span class="lvl">LEVEL L2 · SUBSYSTEMS</span>
+            <h3>K-Hop Subsystem Zooms</h3>
+            <p>Focused 9–18 node neighborhoods for Domain/Ports, Reducers, 5-Gate Linter, and CLI/MCP adapters.</p>
+          </a>
+          <a class="doc-link-card" href="https://github.com/klcd/archigram/blob/main/docs/architecture/uml-and-curation-showcase.md">
+            <span class="lvl">SHOWCASE · 14 UML TYPES</span>
+            <h3>UML 2.5 &amp; CLI Triage Guide</h3>
+            <p>Full 14-diagram UML 2.5 taxonomy across Mermaid (&lt; 5k chars), D2, and PlantUML.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>ArchiGram</strong> · MIT License · Created by Cedric Klinkert
+      </div>
+      <div>
+        <a href="https://github.com/klcd/archigram">GitHub Mirror</a> ·
+        <a href="https://github.com/klcd/archigram/actions/workflows/verify.yml">8-Gate CI Status</a> ·
+        <a href="https://github.com/klcd/archigram/blob/main/docs/architecture/README.md">Architecture Index</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Zoom/Pan Inspector -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-bar">
+      <span id="lb-title">Diagram Inspector</span>
+      <div class="lightbox-controls">
+        <button class="lb-btn" type="button" id="lb-zoom-out">−</button>
+        <span id="lb-zoom-label">100%</span>
+        <button class="lb-btn" type="button" id="lb-zoom-in">+</button>
+        <button class="lb-btn" type="button" id="lb-zoom-reset">Reset</button>
+        <button class="lb-btn" type="button" id="lb-close">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lb-stage">
+      <img id="lb-img" src="" alt="Zoomable architecture diagram" />
+    </div>
+  </div>
+  <script src="../mermaid-theme.js"></script>
+  <script src="../assets/site.js"></script>
+  <script src="../assets/mermaid-loader.js"></script>
+  <script src="../assets/dogfood.js"></script>
+</body>
+</html>
