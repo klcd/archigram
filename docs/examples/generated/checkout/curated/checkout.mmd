@@ -1,0 +1,27 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+flowchart TD
+  classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
+  subgraph n0["checkout"]
+    n1["auth_guard"]
+    n2["checkout_api"]
+    n3["order_service"]
+    n4["payment_service"]
+    n5["stripe_client"]
+    n6["Persistence"]
+  end
+  style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n3 -.->|"imports"| n6
+  n1 -.->|"imports"| n3
+  n2 -.->|"imports"| n1
+  n3 -.->|"imports"| n4
+  n4 -.->|"imports"| n5
+  linkStyle 0,1,2,3,4 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5

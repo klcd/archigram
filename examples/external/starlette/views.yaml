@@ -1,0 +1,21 @@
+# Starlette: the modules around routing. Run against the installed starlette package.
+schema_version: '1.0'
+views:
+- id: starlette_routing
+  title: Starlette — modules around routing
+  ir_mode: structural_graph
+  target_renderer: mermaid
+  # "package" would add <<package>> stereotypes, which Mermaid currently strips to "<>".
+  diagram_variant: architecture
+  scope: {mode: k_hop_neighborhood, focal_nodes: [starlette.routing], upstream_depth: 1, downstream_depth: 1}
+  rules:
+    - {op: collapse_partition, id: plumbing, target_node_id: plumbing, label: "Core plumbing (types, datastructures, exceptions, …)", member_globs: ['starlette._utils', 'starlette._utils.*', 'starlette.types', 'starlette.concurrency', 'starlette.concurrency.*', 'starlette.datastructures', 'starlette.datastructures.*', 'starlette.exceptions', 'starlette.exceptions.*', 'starlette._exception_handler', 'starlette._exception_handler.*', 'starlette.convertors', 'starlette.convertors.*']}
+    - {op: prune_leaves, id: drop_optional_callers, node_id_globs: [starlette.schemas, starlette.middleware.opentelemetry], direction: root}
+  # The real import graph has cycles (e.g. core <-> exceptions). Keep them visible
+  # instead of letting SCC condensation merge whole groups into one box.
+  simplify: {condense_sccs: false, transitive_reduction: false}
+  invariants:
+    protected_nodes: [starlette.routing]
+    forbid_new_cycles: false  # cycles already exist in the code; this view does not hide them
+    node_budget: {min_count: 3, max_count: 10}
+    edge_budget_max: 25

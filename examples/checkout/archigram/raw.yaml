@@ -1,0 +1,11 @@
+# Everything the extractor found, with no curation rules applied.
+schema_version: '1.0'
+views:
+- id: checkout_raw
+  title: Checkout (raw extraction)
+  ir_mode: structural_graph
+  target_renderer: mermaid
+  rules: []
+  invariants:
+    node_budget: {min_count: 1, max_count: 25}
+    edge_budget_max: 40

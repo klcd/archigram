@@ -1,0 +1,780 @@
+{
+  "schema_version": "1.0",
+  "ir_mode": "structural_graph",
+  "graph_id": "checkout",
+  "nodes": {
+    "checkout": {
+      "symbol_id": "checkout",
+      "label": "checkout",
+      "kind": "package",
+      "parent_id": null,
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "__init__.py",
+        "line_span": [
+          1,
+          1
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.auth_guard": {
+      "symbol_id": "checkout.auth_guard",
+      "label": "auth_guard",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "auth_guard.py",
+        "line_span": [
+          1,
+          19
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.auth_guard.AuthGuard": {
+      "symbol_id": "checkout.auth_guard.AuthGuard",
+      "label": "AuthGuard",
+      "kind": "class",
+      "parent_id": "checkout.auth_guard",
+      "members": [
+        {
+          "name": "__init__",
+          "visibility": "+",
+          "signature": "(orders: OrderService, valid_tokens: frozenset[str]) -> None",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        },
+        {
+          "name": "place_order",
+          "visibility": "+",
+          "signature": "(token: str, customer_id: str, amount_cents: int) -> str",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        }
+      ],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "auth_guard.py",
+        "line_span": [
+          8,
+          19
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.checkout_api": {
+      "symbol_id": "checkout.checkout_api",
+      "label": "checkout_api",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "checkout_api.py",
+        "line_span": [
+          1,
+          13
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.checkout_api.handle_checkout": {
+      "symbol_id": "checkout.checkout_api.handle_checkout",
+      "label": "handle_checkout",
+      "kind": "function",
+      "parent_id": "checkout.checkout_api",
+      "members": [],
+      "attributes": {
+        "signature": "(guard: AuthGuard, request: dict[str, str]) -> dict[str, str]"
+      },
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "checkout_api.py",
+        "line_span": [
+          8,
+          13
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.log_util": {
+      "symbol_id": "checkout.log_util",
+      "label": "log_util",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "log_util.py",
+        "line_span": [
+          1,
+          9
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.log_util.log_event": {
+      "symbol_id": "checkout.log_util.log_event",
+      "label": "log_event",
+      "kind": "function",
+      "parent_id": "checkout.log_util",
+      "members": [],
+      "attributes": {
+        "signature": "(event: str, **fields: object) -> None"
+      },
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "log_util.py",
+        "line_span": [
+          6,
+          9
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.order_repo": {
+      "symbol_id": "checkout.order_repo",
+      "label": "order_repo",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_repo.py",
+        "line_span": [
+          1,
+          16
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.order_repo.OrderRepo": {
+      "symbol_id": "checkout.order_repo.OrderRepo",
+      "label": "OrderRepo",
+      "kind": "class",
+      "parent_id": "checkout.order_repo",
+      "members": [
+        {
+          "name": "__init__",
+          "visibility": "+",
+          "signature": "(driver: PostgresDriver) -> None",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        },
+        {
+          "name": "save",
+          "visibility": "+",
+          "signature": "(customer_id: str, amount_cents: int) -> int",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        }
+      ],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_repo.py",
+        "line_span": [
+          8,
+          16
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.order_service": {
+      "symbol_id": "checkout.order_service",
+      "label": "order_service",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          1,
+          23
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.order_service.OrderService": {
+      "symbol_id": "checkout.order_service.OrderService",
+      "label": "OrderService",
+      "kind": "class",
+      "parent_id": "checkout.order_service",
+      "members": [
+        {
+          "name": "__init__",
+          "visibility": "+",
+          "signature": "(repo: OrderRepo, payments: PaymentService) -> None",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        },
+        {
+          "name": "place_order",
+          "visibility": "+",
+          "signature": "(customer_id: str, amount_cents: int) -> str",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        }
+      ],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          11,
+          23
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.payment_service": {
+      "symbol_id": "checkout.payment_service",
+      "label": "payment_service",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "payment_service.py",
+        "line_span": [
+          1,
+          19
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.payment_service.PaymentService": {
+      "symbol_id": "checkout.payment_service.PaymentService",
+      "label": "PaymentService",
+      "kind": "class",
+      "parent_id": "checkout.payment_service",
+      "members": [
+        {
+          "name": "__init__",
+          "visibility": "+",
+          "signature": "(client: StripeClient) -> None",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        },
+        {
+          "name": "pay",
+          "visibility": "+",
+          "signature": "(customer_id: str, amount_cents: int) -> str",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        }
+      ],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "payment_service.py",
+        "line_span": [
+          9,
+          19
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.postgres_driver": {
+      "symbol_id": "checkout.postgres_driver",
+      "label": "postgres_driver",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "postgres_driver.py",
+        "line_span": [
+          1,
+          15
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.postgres_driver.PostgresDriver": {
+      "symbol_id": "checkout.postgres_driver.PostgresDriver",
+      "label": "PostgresDriver",
+      "kind": "class",
+      "parent_id": "checkout.postgres_driver",
+      "members": [
+        {
+          "name": "__init__",
+          "visibility": "+",
+          "signature": "() -> None",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        },
+        {
+          "name": "insert",
+          "visibility": "+",
+          "signature": "(row: dict[str, object]) -> int",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        }
+      ],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "postgres_driver.py",
+        "line_span": [
+          6,
+          15
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.retry_helper": {
+      "symbol_id": "checkout.retry_helper",
+      "label": "retry_helper",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "retry_helper.py",
+        "line_span": [
+          1,
+          16
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.retry_helper.pay_with_retry": {
+      "symbol_id": "checkout.retry_helper.pay_with_retry",
+      "label": "pay_with_retry",
+      "kind": "function",
+      "parent_id": "checkout.retry_helper",
+      "members": [],
+      "attributes": {
+        "signature": "(payments: PaymentService, customer_id: str, amount_cents: int) -> str"
+      },
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "retry_helper.py",
+        "line_span": [
+          8,
+          16
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.stripe_client": {
+      "symbol_id": "checkout.stripe_client",
+      "label": "stripe_client",
+      "kind": "module",
+      "parent_id": "checkout",
+      "members": [],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "stripe_client.py",
+        "line_span": [
+          1,
+          11
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    "checkout.stripe_client.StripeClient": {
+      "symbol_id": "checkout.stripe_client.StripeClient",
+      "label": "StripeClient",
+      "kind": "class",
+      "parent_id": "checkout.stripe_client",
+      "members": [
+        {
+          "name": "charge",
+          "visibility": "+",
+          "signature": "(customer_id: str, amount_cents: int) -> str",
+          "is_method": true,
+          "modifiers": [],
+          "generic_params": []
+        }
+      ],
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "stripe_client.py",
+        "line_span": [
+          6,
+          11
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    }
+  },
+  "edges": [
+    {
+      "edge_id": "e:checkout.auth_guard->checkout.order_service:imports",
+      "source": "checkout.auth_guard",
+      "target": "checkout.order_service",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "auth_guard.py",
+        "line_span": [
+          5,
+          5
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.checkout_api->checkout.auth_guard:imports",
+      "source": "checkout.checkout_api",
+      "target": "checkout.auth_guard",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "checkout_api.py",
+        "line_span": [
+          5,
+          5
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.order_repo->checkout.postgres_driver:imports",
+      "source": "checkout.order_repo",
+      "target": "checkout.postgres_driver",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_repo.py",
+        "line_span": [
+          5,
+          5
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.order_service->checkout.log_util:imports",
+      "source": "checkout.order_service",
+      "target": "checkout.log_util",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          5,
+          5
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.order_service->checkout.order_repo:imports",
+      "source": "checkout.order_service",
+      "target": "checkout.order_repo",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          6,
+          6
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.order_service->checkout.payment_service:imports",
+      "source": "checkout.order_service",
+      "target": "checkout.payment_service",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          7,
+          7
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.order_service->checkout.retry_helper:imports",
+      "source": "checkout.order_service",
+      "target": "checkout.retry_helper",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          8,
+          8
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.order_service.OrderService->checkout.log_util.log_event:calls",
+      "source": "checkout.order_service.OrderService",
+      "target": "checkout.log_util.log_event",
+      "relation": "calls",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          22,
+          22
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.order_service.OrderService->checkout.retry_helper.pay_with_retry:calls",
+      "source": "checkout.order_service.OrderService",
+      "target": "checkout.retry_helper.pay_with_retry",
+      "relation": "calls",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "order_service.py",
+        "line_span": [
+          21,
+          21
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.payment_service->checkout.log_util:imports",
+      "source": "checkout.payment_service",
+      "target": "checkout.log_util",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "payment_service.py",
+        "line_span": [
+          5,
+          5
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.payment_service->checkout.stripe_client:imports",
+      "source": "checkout.payment_service",
+      "target": "checkout.stripe_client",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "payment_service.py",
+        "line_span": [
+          6,
+          6
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.payment_service.PaymentService->checkout.log_util.log_event:calls",
+      "source": "checkout.payment_service.PaymentService",
+      "target": "checkout.log_util.log_event",
+      "relation": "calls",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "payment_service.py",
+        "line_span": [
+          18,
+          18
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    },
+    {
+      "edge_id": "e:checkout.retry_helper->checkout.payment_service:imports",
+      "source": "checkout.retry_helper",
+      "target": "checkout.payment_service",
+      "relation": "imports",
+      "sync_kind": "sync",
+      "weight": 1.0,
+      "parallel_region_id": null,
+      "attributes": {},
+      "provenance": {
+        "grade": "observed",
+        "extractor": "python_ast_v1",
+        "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+        "file_path": "retry_helper.py",
+        "line_span": [
+          5,
+          5
+        ],
+        "rule_id": null,
+        "backing_ids": []
+      }
+    }
+  ],
+  "metadata": {
+    "extractor": "python_ast_v1",
+    "input_sha256": "e719ab1b54f76935799d102d1f0a808831bbdb1d598af3930ea219888bef857e",
+    "file_count": "10"
+  }
+}

@@ -1,0 +1,28 @@
+# click: grouped module overview. Run against the installed click package.
+schema_version: '1.0'
+views:
+- id: click_overview
+  title: click — module overview
+  ir_mode: structural_graph
+  target_renderer: mermaid
+  diagram_variant: architecture
+  rules:
+    - {op: collapse_partition, id: core, target_node_id: core, label: "Core (Context, Command, Parameter)", member_globs: ['click.core', 'click.core.*', 'click.globals', 'click.globals.*']}
+    - {op: collapse_partition, id: params, target_node_id: params, label: "Types & parsing", member_globs: ['click.types', 'click.types.*', 'click.parser', 'click.parser.*', 'click._utils', 'click._utils.*']}
+    - {op: collapse_partition, id: decorators, target_node_id: decorators, label: "Decorators (@command, @option)", member_globs: ['click.decorators', 'click.decorators.*']}
+    - {op: collapse_partition, id: terminal, target_node_id: terminal, label: "Terminal UI & help formatting", member_globs: ['click.termui', 'click.termui.*', 'click._termui_impl', 'click._termui_impl.*', 'click.formatting', 'click.formatting.*', 'click._textwrap', 'click._textwrap.*']}
+    - {op: collapse_partition, id: compat, target_node_id: compat, label: "Platform compat", member_globs: ['click._compat', 'click._compat.*', 'click._winconsole', 'click._winconsole.*', 'click.utils', 'click.utils.*']}
+    - {op: collapse_partition, id: errors, target_node_id: errors, label: "Exceptions", member_globs: ['click.exceptions', 'click.exceptions.*']}
+    - {op: collapse_partition, id: completion, target_node_id: completion, label: "Shell completion", member_globs: ['click.shell_completion', 'click.shell_completion.*']}
+    - {op: collapse_partition, id: testing, target_node_id: testing, label: "CliRunner (testing)", member_globs: ['click.testing', 'click.testing.*']}
+  # The real import graph has cycles (e.g. core <-> exceptions). Keep them visible
+  # instead of letting SCC condensation merge whole groups into one box.
+  simplify: {condense_sccs: false, transitive_reduction: false}
+  invariants:
+    protected_nodes: [testing]
+    forbid_new_cycles: false  # cycles already exist in the code; this view does not hide them
+    node_budget: {min_count: 3, max_count: 12}
+    edge_budget_max: 14
+    # Too many real edges to draw: keep a spanning tree in the diagram and
+    # list every other edge (with provenance) in click_overview.overflow.md.
+    overflow_strategy: spanning_tree_table

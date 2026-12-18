@@ -1,0 +1,20 @@
+# Refused: groups two modules into a box that would call itself (Gate 3).
+schema_version: '1.0'
+views:
+- id: checkout
+  title: Checkout flow
+  ir_mode: structural_graph
+  target_renderer: mermaid
+  diagram_variant: architecture
+  rules:
+    # Show modules, not their classes and functions.
+    - {op: prune_leaves, id: hide_members, node_id_globs: ['checkout.*.*'], direction: both}
+    # ---- rules proposed by the agent ----
+    - {op: collapse_partition, id: edge, target_node_id: edge_layer, label: Edge, member_globs: [checkout.checkout_api, checkout.order_repo]}
+  # Human-owned contract. An agent may add rules above, but must not edit this block.
+  invariants:
+    protected_nodes: [checkout.auth_guard, checkout.stripe_client]
+    preserve_reachability:
+      - {from_node: checkout.checkout_api, to_node: checkout.stripe_client}
+    node_budget: {min_count: 2, max_count: 25}
+    edge_budget_max: 10
