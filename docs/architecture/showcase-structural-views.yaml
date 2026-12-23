@@ -87,6 +87,7 @@ views:
     - archigram.entrypoints.cli.markdown_sync*
     - archigram.entrypoints.cli.self_trace*
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.inline_flags*
     exclude_ids: []
   - op: collapse_partition
     id: fold_digest
@@ -220,6 +221,7 @@ views:
     - archigram.entrypoints.cli.markdown_sync*
     - archigram.entrypoints.cli.self_trace*
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.inline_flags*
     exclude_ids: []
   - op: collapse_partition
     id: fold_digest
@@ -1017,6 +1019,7 @@ views:
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.inline_flags*
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
@@ -1152,6 +1155,7 @@ views:
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.inline_flags*
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*
@@ -1287,6 +1291,7 @@ views:
     summary: ''
     member_globs:
     - archigram.entrypoints.cli.curate_cli*
+    - archigram.entrypoints.cli.inline_flags*
     - archigram.entrypoints.cli.invariant_lock*
     - archigram.entrypoints.cli.triage*
     - archigram.entrypoints.cli.edit_trace_viewer*

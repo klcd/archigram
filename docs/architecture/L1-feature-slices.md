@@ -71,7 +71,7 @@ flowchart TD
       n10["ingest_class"]
       n11["ingest_dot"]
       n12["ingest_otel"]
-      n13["ingest_python + ingest_treesitter"]
+      n13["ingest_python + ingest_treesitter + ingest_depcruise"]
       n14["ingest_scip"]
       n15["lint_budget"]
       n16["lint_grounding"]

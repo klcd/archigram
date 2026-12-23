@@ -95,42 +95,45 @@ flowchart TD
   classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
   subgraph n0["archigram"]
     subgraph n1["domain"]
-      n9["Domain Core (Canonical IR, Spec, Diagnostics)"]
-      n10["Canonical Dual-Mode Style Policy (domain.style)"]
+      n2["corpus_scope"]
+      n10["Domain Core (Canonical IR, Spec, Diagnostics)"]
+      n11["Canonical Dual-Mode Style Policy (domain.style)"]
     end
-    subgraph n2["entrypoints"]
-      subgraph n3["cli"]
-        n4["pipeline"]
-        n8["CLI Commands (app, triage, diff, sync)"]
+    subgraph n3["entrypoints"]
+      subgraph n4["cli"]
+        n5["pipeline"]
+        n9["CLI Commands (app, triage, diff, sync)"]
       end
-      subgraph n5["mcp"]
-        n6["propose_loop"]
+      subgraph n6["mcp"]
+        n7["propose_loop"]
       end
     end
-    subgraph n7["features"]
-      n11["Ingestor Slices (5 Extractors)"]
-      n12["5-Gate Linter Slices"]
-      n13["Reducer Slices (Graph & Trace)"]
+    subgraph n8["features"]
+      n12["Ingestor Slices (5 Extractors)"]
+      n13["5-Gate Linter Slices"]
+      n14["Reducer Slices (Graph & Trace)"]
     end
   end
   style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n1 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n2 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
   style n3 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n5 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  style n7 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
-  n3 -.->|"imports"| n8
-  n8 -.->|"imports"| n0
-  n8 -.->|"imports"| n4
-  n9 -.->|"imports"| n1
-  n6 -.->|"imports"| n10
-  n10 -.->|"imports"| n9
-  n4 -.->|"imports"| n11
-  n6 -.->|"imports"| n12
-  n6 -.->|"imports"| n13
-  n4 -.->|"imports"| n6
-  n5 -.->|"imports"| n6
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n6 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n8 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n4 -.->|"imports"| n9
+  n9 -.->|"imports"| n0
+  n9 -.->|"imports"| n5
+  n10 -.->|"imports"| n1
+  n2 -.->|"imports"| n10
+  n7 -.->|"imports"| n11
+  n11 -.->|"imports"| n10
+  n5 -.->|"imports"| n12
+  n7 -.->|"imports"| n13
+  n7 -.->|"imports"| n14
+  n5 -.->|"imports"| n2
+  n5 -.->|"imports"| n7
+  n6 -.->|"imports"| n7
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end showcase_cli_triage_mermaid -->
 
@@ -536,6 +539,7 @@ flowchart LR
   u7 -.->|"<<include>>"| u6
   u7 -.->|"<<include>>"| u6
   u7 -.->|"<<include>>"| u1
+  u0 -->|"invokes"| u7
   u7 -.->|"<<include>>"| u1
   u0 -->|"invokes"| u7
   u0 -->|"invokes"| u7
@@ -566,7 +570,7 @@ flowchart LR
   u6 -.->|"<<include>>"| u11
   u11 -.->|"<<include>>"| u12
   u11 -.->|"<<include>>"| u12
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35 stroke:#3b82f6,stroke-width:1.75px
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36 stroke:#3b82f6,stroke-width:1.75px
 ```
 <!-- archigram:end showcase_uml_use_case_mermaid -->
 

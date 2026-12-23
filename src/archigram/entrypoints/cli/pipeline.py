@@ -54,6 +54,10 @@ from archigram.entrypoints.mcp.propose_loop import (
     emit_view_source as emit_view_source,
 )
 from archigram.features.ingest_class import ClassHierarchyIngestor
+from archigram.features.ingest_depcruise import (
+    DepcruiseStructuralIngestor,
+    looks_like_depcruise_payload,
+)
 from archigram.features.ingest_dot import DotStructuralIngestor
 from archigram.features.ingest_otel import OtelTraceIngestor
 from archigram.features.ingest_python import (
@@ -115,6 +119,7 @@ class InputFormat(StrEnum):
     PYTHON_AST = "python_ast"
     PYTHON_TRACE = "python_trace"
     TREESITTER = "treesitter"
+    DEPCRUISE = "depcruise"
 
 
 _RENDERER_EXTENSIONS: dict[TargetRenderer, str] = {
@@ -250,6 +255,8 @@ def _detect_json_format(payload: object) -> InputFormat:
         detected = InputFormat.OTLP_JSON
     elif isinstance(payload.get("events"), list):
         detected = InputFormat.PYTHON_TRACE
+    elif looks_like_depcruise_payload(payload):
+        detected = InputFormat.DEPCRUISE
     elif any(k in payload for k in ("documents", "external_symbols", "symbols")):
         detected = InputFormat.SCIP
     elif any(k in payload for k in ("classes", "entities", "types", "relationships")):
@@ -374,6 +381,8 @@ def _dispatch_format_ingestor(
         result = ScipStructuralIngestor().ingest(effective_arg, source_name=source_name)
     elif resolved_fmt is InputFormat.OTLP_JSON:
         result = OtelTraceIngestor().ingest(effective_arg, source_name=source_name)
+    elif resolved_fmt is InputFormat.DEPCRUISE:
+        result = DepcruiseStructuralIngestor().ingest(effective_arg)
     else:
         result = ClassHierarchyIngestor().ingest(effective_arg)
     return result

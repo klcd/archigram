@@ -13,6 +13,10 @@ archigram: "archigram" {
   "archigram.domain": "domain" {
     style.fill: transparent
     style.stroke: "#64748b"
+    "archigram.domain.corpus_scope": "corpus_scope" {
+      style.fill: transparent
+      style.stroke: "#64748b"
+    }
     domain_core: "Domain Core (Canonical IR, Spec, Diagnostics)" {
       style.fill: transparent
       style.stroke: "#64748b"
@@ -37,7 +41,7 @@ archigram: "archigram" {
       cli_commands: "CLI Commands (app, triage, diff, sync)" {
         style.fill: transparent
         style.stroke: "#64748b"
-        tooltip: "Derived via fold_cli_callers (5 backing nodes: archigram.entrypoints.cli.app, archigram.entrypoints.cli.diff_report, archigram.entrypoints.cli.diff_wedge, archigram.entrypoints.cli.self_trace, archigram.entrypoints.cli.triage)"
+        tooltip: "Derived via fold_cli_callers (6 backing nodes: archigram.entrypoints.cli.app, archigram.entrypoints.cli.diff_report, archigram.entrypoints.cli.diff_wedge, archigram.entrypoints.cli.inline_flags, archigram.entrypoints.cli.self_trace, ...)"
       }
     }
     "archigram.entrypoints.mcp": "mcp" {
@@ -55,7 +59,7 @@ archigram: "archigram" {
     ingestor_slices: "Ingestor Slices (5 Extractors)" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via fold_ingestors (6 backing nodes: archigram.features.ingest_class, archigram.features.ingest_dot, archigram.features.ingest_otel, archigram.features.ingest_python, archigram.features.ingest_scip, ...)"
+      tooltip: "Derived via fold_ingestors (7 backing nodes: archigram.features.ingest_class, archigram.features.ingest_depcruise, archigram.features.ingest_dot, archigram.features.ingest_otel, archigram.features.ingest_python, ...)"
     }
     linter_slices: "5-Gate Linter Slices" {
       style.fill: transparent
@@ -70,7 +74,15 @@ archigram: "archigram" {
   }
 }
 
+archigram."archigram.domain"."archigram.domain.corpus_scope" -> archigram."archigram.domain".domain_core: "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli".cli_commands: "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline" -> archigram."archigram.domain"."archigram.domain.corpus_scope": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }

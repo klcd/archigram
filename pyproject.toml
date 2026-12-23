@@ -124,6 +124,7 @@ modules = [
     "archigram.features.ingest_class",
     "archigram.features.ingest_python",
     "archigram.features.ingest_treesitter",
+    "archigram.features.ingest_depcruise",
     "archigram.features.reduce_structural",
     "archigram.features.reduce_trace",
     "archigram.features.lint_grounding",
