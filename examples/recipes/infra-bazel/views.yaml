@@ -1,0 +1,17 @@
+# Recipe: Bazel via `bazel query --output graph`. Contract only; curation is inline (README.md).
+schema_version: '1.0'
+metadata:
+  project: recipe-infra-bazel
+  purpose: Target graph of //app/server with test utilities hidden and Maven deps grouped
+views:
+  - id: targets
+    title: "//app/server target graph"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    invariants:
+      protected_nodes: ["app/server:server", "lib/storage:storage"]
+      require_reachability:
+        - {from_node: "app/server:server", to_node: "lib/logging:logging", via_relations: [imports]}
+      node_budget: {min_count: 3, max_count: 12}
+      edge_budget_max: 16

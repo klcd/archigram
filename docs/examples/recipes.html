@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recipes · ArchiGram</title>
+  <meta
+    name="description"
+    content="Recipes that pair ArchiGram with language-native generators (dependency-cruiser, cargo-modules, godepgraph, jdeps, pydeps, SCIP indexers, terraform graph, bazel query) and check every curated diagram with five gates."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="../assets/site.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../index.html" class="brand">
+        <span class="brand-mark">IR → 5 GATES → SVG</span>
+        <span>ArchiGram</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html#purpose">Overview</a>
+        <details class="nav-menu is-current">
+          <summary>Examples</summary>
+          <div class="menu-panel">
+            <a class="menu-item" href="../examples/checkout.html">
+              <span class="menu-kicker">Guided tour</span>
+              <span class="menu-title">Checkout service</span>
+              <span class="menu-desc">Nine modules, every step from source code to diagram</span>
+            </a>
+            <a class="menu-item" href="../examples/archigram.html">
+              <span class="menu-kicker">Self-hosted docs</span>
+              <span class="menu-title">ArchiGram on its own code</span>
+              <span class="menu-desc">342 nodes and runtime traces, drift-checked in CI</span>
+            </a>
+            <a class="menu-item" href="../examples/external.html">
+              <span class="menu-kicker">Field test</span>
+              <span class="menu-title">click & Starlette</span>
+              <span class="menu-desc">Real libraries with import cycles and dense coupling</span>
+            </a>
+            <a class="menu-item" href="../examples/recipes.html" aria-current="page">
+              <span class="menu-kicker">Recipes</span>
+              <span class="menu-title">Bring your own generator</span>
+              <span class="menu-desc">depcruise, cargo-modules, jdeps, SCIP, terraform and more</span>
+            </a>
+            <a class="menu-footer" href="../index.html#examples">All examples →</a>
+          </div>
+        </details>
+        <a href="../index.html#toolchain">Toolchain</a>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button class="theme-btn" type="button" data-theme-choice="auto" aria-pressed="true">Auto</button>
+          <button class="theme-btn" type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button class="theme-btn" type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+        </div>
+        <a href="https://github.com/klcd/archigram" class="nav-cta">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="wide-wrap">
+        <div class="breadcrumb"><a href="../index.html#examples">Examples</a> / Recipes</div>
+        <h1 class="page-title">Recipes: bring your own generator</h1>
+        <p class="section-lede">
+          ArchiGram does not re-implement language analyzers. Every ecosystem already has a tool
+          that resolves imports the way its compiler does. ArchiGram reads that tool's output,
+          applies your curation as rules, and writes a diagram only when all five gates pass.
+          Each recipe below is three steps: run the native tool, run <code>archigram apply
+          --from &lt;tool&gt;</code>, read the gate result.
+        </p>
+        <div class="source-strip">
+          <span><strong>Recipes</strong> <code>examples/recipes/&lt;recipe&gt;/</code></span>
+          <span><strong>Discover</strong> <code>uv run archigram adapters</code></span>
+          <span><strong>Replayed by</strong> <code>tests/fuzz/fuzz_generator_adapters.py</code></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="leave-out">
+      <div class="wide-wrap">
+        <div class="section-kicker">Two ways to leave things out</div>
+        <h2>Out of scope is not the same as out of view</h2>
+        <p class="section-lede">
+          A diagram gets smaller in two different ways, and ArchiGram keeps them apart because
+          only one of them can be checked.
+        </p>
+        <div class="scope-compare">
+          <article class="card">
+            <span class="card-num scope">Before the IR</span>
+            <h3><code>--exclude</code>: corpus scope</h3>
+            <p>"This file is not part of the system I am describing."</p>
+            <ul>
+              <li>Matches file paths: <code>tests/**</code>, <code>*_fake.go</code>, <code>node_modules</code>.</li>
+              <li>Excluded facts never exist, so no gate can protect them.</li>
+              <li>Use it for tests, generated code and vendored copies, nothing else.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="card-num scope">After the IR</span>
+            <h3><code>--prune</code>, <code>--bypass</code>, <code>--group</code>: curation</h3>
+            <p>"This is part of the system, but not of this view."</p>
+            <ul>
+              <li>Matches node ids: <code>shop.audit</code>, <code>npm:*</code>, <code>module.network.*</code>.</li>
+              <li>Compiles into <code>prune_leaves</code>, <code>bypass_vertices</code> and <code>collapse_partition</code> rules; <code>--emit-spec</code> shows them.</li>
+              <li>Runs through all five gates against the unmodified IR.</li>
+            </ul>
+          </article>
+        </div>
+        <h3 class="tour-heading">Why rules, not filters or prompts</h3>
+        <p class="section-lede">
+          A filter that drops nodes before the graph is built cannot tell you that it hid the
+          database layer, cut the only path from the API to storage, or matched nothing because a
+          package was renamed. Neither can a prompt asking a model to "leave out the tests and group
+          the standard library", and the model's answer changes from run to run. A compiled rule
+          can: Gate 1 fails a glob that matches nothing, Gate 2 fails a rule that hides a protected
+          node, Gate 3 fails a rule that severs a required path or creates a cycle, and the same
+          rules give the same bytes every time.
+        </p>
+      </div>
+    </section>
+
+    <section id="adapters">
+      <div class="wide-wrap">
+        <div class="section-kicker">Adapter discovery</div>
+        <h2>One flag names the tool, the rest is unchanged</h2>
+        <p class="section-lede">
+          <code>--from &lt;tool&gt;</code> is an alias for the existing <code>--format</code> and
+          <code>--dot-profile</code> selectors on <code>apply</code> and <code>lint</code>:
+          <code>--from jdeps</code> loads exactly what <code>--format dot --dot-profile jdeps</code>
+          loads. <code>uv run archigram adapters</code> prints the full list (add <code>--json</code>
+          for scripts).
+        </p>
+        <div class="recipe-table-wrap">
+          <table class="recipe-table">
+            <thead><tr><th>Ecosystem</th><th>--from</th><th>Reads</th><th>Native command</th></tr></thead>
+            <tbody>
+              <tr><td>TS/JS</td><td><code>depcruise</code>, <code>scip-typescript</code></td><td>dependency-cruiser JSON, SCIP</td><td><code>npx depcruise src --output-type json</code></td></tr>
+              <tr><td>Rust</td><td><code>cargo-modules</code>, <code>cargo-depgraph</code>, <code>rust-analyzer</code></td><td>DOT profiles, SCIP</td><td><code>cargo modules dependencies --lib</code></td></tr>
+              <tr><td>Go</td><td><code>godepgraph</code>, <code>go-callvis</code>, <code>scip-go</code></td><td>DOT profiles, SCIP</td><td><code>godepgraph -s &lt;pkg&gt;</code></td></tr>
+              <tr><td>Java/JVM</td><td><code>jdeps</code>, <code>scip-java</code></td><td>DOT profile, SCIP</td><td><code>jdeps -verbose:package -dotoutput out app.jar</code></td></tr>
+              <tr><td>Python</td><td><code>python</code>, <code>pydeps</code>, <code>scip-python</code></td><td>built-in <code>ast</code>, DOT profile, SCIP</td><td><code>pydeps pkg --show-dot --no-output</code></td></tr>
+              <tr><td>C/C++, C#, Ruby</td><td><code>scip-clang</code>, <code>cmake</code>, <code>scip-dotnet</code>, <code>scip-ruby</code></td><td>SCIP, DOT profile</td><td><code>scip print --json index.scip</code></td></tr>
+              <tr><td>Infrastructure</td><td><code>terraform</code>, <code>bazel</code></td><td>DOT profiles</td><td><code>terraform graph</code>, <code>bazel query --output graph</code></td></tr>
+              <tr><td>Runtime</td><td><code>otel</code></td><td>OTLP JSON / NDJSON spans</td><td>OpenTelemetry collector file exporter</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="recipes">
+      <div class="wide-wrap">
+        <div class="section-kicker">Recipes</div>
+        <h2>Eight generators, one pipeline</h2>
+        <p class="section-lede">
+          The inputs are small samples of each tool's real output, checked in under
+          <code>examples/recipes/</code> together with the <code>views.yaml</code> contract and the
+          compiled diagram. A fuzz test replays every recipe with <code>apply --check</code>, so the
+          commands on this page cannot silently stop working. Run them from the repository root.
+        </p>
+        <div class="recipe-list">
+          <article class="card recipe-card" id="ts-depcruise">
+            <span class="example-tag recipe">TS/JS</span>
+            <h3>dependency-cruiser → <code>--from depcruise</code></h3>
+            <p>dependency-cruiser already resolves tsconfig <code>paths</code>, barrels and workspaces. Tests are out of scope (<code>--exclude</code>); the type module, the test runner and Node built-ins are hidden by checked <code>--prune</code> rules. <code>npm:vitest</code> survives the exclude because it is a package, not a file, which is exactly why the prune rule exists.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+npx depcruise src --ts-config tsconfig.json --output-type json &gt; deps.json
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/ts-depcruise/deps.json --from depcruise \
+  --spec examples/recipes/ts-depcruise/views.yaml \
+  --out-dir examples/recipes/ts-depcruise/diagrams \
+  --exclude &#x27;**/*.test.ts&#x27; \
+  --prune src/types.ts --prune npm:vitest --prune &#x27;core:*&#x27;</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> routes.ts must still import its way to db.ts</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/ts-depcruise">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+          <article class="card recipe-card" id="rust-cargo-modules">
+            <span class="example-tag recipe">Rust</span>
+            <h3>cargo-modules → <code>--from cargo-modules</code></h3>
+            <p><code>owns</code> edges become nesting, <code>uses</code> edges become imports, and <code>crate::mod::Item</code> becomes <code>shop.repo.Store</code>. The spec folds <code>shop.repo</code> into one Storage box and prunes the <code>util</code> helper.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+cargo modules dependencies --lib --no-externs --no-fns &gt; modules.dot
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/rust-cargo-modules/modules.dot --from cargo-modules \
+  --spec examples/recipes/rust-cargo-modules/views.yaml \
+  --out-dir examples/recipes/rust-cargo-modules/diagrams</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> Router must still reach OrderService</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/rust-cargo-modules">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+          <article class="card recipe-card" id="go-godepgraph">
+            <span class="example-tag recipe">Go</span>
+            <h3>godepgraph → <code>--from godepgraph</code></h3>
+            <p>The mocks package is hidden and the standard library becomes one <code>stdlib</code> box, both as inline flags compiled into rules.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+godepgraph -s github.com/acme/shop/cmd/shop &gt; godeps.dot
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/go-godepgraph/godeps.dot --from godepgraph \
+  --spec examples/recipes/go-godepgraph/views.yaml \
+  --out-dir examples/recipes/go-godepgraph/diagrams \
+  --prune github.com/acme/shop/internal/mocks \
+  --group stdlib=net/http --group stdlib=os --group stdlib=database/sql</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> cmd/shop must still reach internal/store</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/go-godepgraph">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+          <article class="card recipe-card" id="scip-go">
+            <span class="example-tag recipe">Go, TS, Java, Rust, Python, C/C++, C#, Ruby</span>
+            <h3>any SCIP indexer → <code>--from scip-go</code></h3>
+            <p>SCIP gives symbol-level call edges. Test fakes are out of scope by file path; the store package is grouped by a spec rule. The same recipe works for <code>scip-typescript</code>, <code>scip-java</code>, <code>rust-analyzer scip</code>, <code>scip-python</code>, <code>scip-clang</code>, <code>scip-dotnet</code> and <code>scip-ruby</code>.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+scip-go &amp;&amp; scip print --json index.scip &gt; index.scip.json
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/scip-go/index.scip.json --from scip-go \
+  --spec examples/recipes/scip-go/views.yaml \
+  --out-dir examples/recipes/scip-go/diagrams \
+  --exclude &#x27;**/*_fake.go&#x27;</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> Handle() must still call its way to Log()</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/scip-go">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+          <article class="card recipe-card" id="java-jdeps">
+            <span class="example-tag recipe">Java/JVM</span>
+            <h3>jdeps → <code>--from jdeps</code></h3>
+            <p>Packages nest under their archive and JDK modules are marked external. The spec folds the JDK into one box and bypasses the service layer.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+jdeps -verbose:package -dotoutput jdeps-out build/libs/app.jar
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/java-jdeps/app.jar.dot --from jdeps \
+  --spec examples/recipes/java-jdeps/views.yaml \
+  --out-dir examples/recipes/java-jdeps/diagrams</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> api must still reach repo through the spliced edges</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/java-jdeps">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+          <article class="card recipe-card" id="python-pydeps">
+            <span class="example-tag recipe">Python</span>
+            <h3>pydeps (or built-in ast) → <code>--from pydeps</code></h3>
+            <p>Python needs no external tool: <code>--from python</code> reads a package directory with the standard-library <code>ast</code> module and yields the same module ids as pydeps.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+pydeps shop --show-dot --no-output --max-bacon 2 &gt; pydeps.dot
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/python-pydeps/pydeps.dot --from pydeps \
+  --spec examples/recipes/python-pydeps/views.yaml \
+  --out-dir examples/recipes/python-pydeps/diagrams \
+  --prune shop.audit</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> shop.api must still import its way to shop.repository</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/python-pydeps">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+          <article class="card recipe-card" id="infra-terraform">
+            <span class="example-tag recipe">Terraform</span>
+            <h3>terraform graph → <code>--from terraform</code></h3>
+            <p><code>[root]</code>, <code>(expand)</code>, <code>(close)</code> and <code>meta.*</code> bookkeeping is dropped, resources nest under their module, and the spec folds <code>module.network</code> into one box.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+terraform graph &gt; tf.dot
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/infra-terraform/tf.dot --from terraform \
+  --spec examples/recipes/infra-terraform/views.yaml \
+  --out-dir examples/recipes/infra-terraform/diagrams</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> aws_instance.web must still depend on the AWS provider</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/infra-terraform">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+          <article class="card recipe-card" id="infra-bazel">
+            <span class="example-tag recipe">Bazel</span>
+            <h3>bazel query → <code>--from bazel</code></h3>
+            <p>Labels become <code>package:target</code> ids nested under their package; the test-utility target is hidden and the Maven repository is grouped. CMake works the same way with <code>--from cmake</code>.</p>
+            <pre class="mini-code"><code># 1. native tool, in your project
+bazel query &#x27;deps(//app/server)&#x27; --output graph --nograph:factored &gt; bazel.dot
+
+# 2. ArchiGram: compile, run all five gates, write only if they pass
+uv run archigram apply examples/recipes/infra-bazel/bazel.dot --from bazel \
+  --spec examples/recipes/infra-bazel/views.yaml \
+  --out-dir examples/recipes/infra-bazel/diagrams \
+  --prune app/handlers:handlers_test_utils --group &#x27;maven=@maven*&#x27;</code></pre>
+            <div class="recipe-meta">
+              <span><strong>Contract</strong> the server must still reach lib/logging</span>
+              <span><a href="https://github.com/klcd/archigram/tree/main/examples/recipes/infra-bazel">Input, views.yaml and diagram →</a></span>
+            </div>
+          </article>
+        </div>
+        <p class="footnote">
+          In CI, commit the diagrams and add <code>--check</code> to the same command: it
+          recompiles in memory, runs the five gates and fails on any byte of drift, with zero model
+          calls. Templates for GitHub and GitLab are in <code>examples/ci/</code>.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wide-wrap">
+        <div class="next-links">
+          <a class="example-card" href="./checkout.html">
+            <span class="example-tag study">Guided tour</span>
+            <h3>← See every step on nine modules</h3>
+            <p>Every node, edge and gate decision on a codebase small enough to read in full.</p>
+          </a>
+          <a class="example-card" href="./external.html">
+            <span class="example-tag external">Field test</span>
+            <h3>Code we did not write →</h3>
+            <p>click and Starlette, including the trade-offs real import cycles force.</p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>ArchiGram</strong> · MIT License · Created by Cedric Klinkert
+      </div>
+      <div>
+        <a href="https://github.com/klcd/archigram">GitHub Mirror</a> ·
+        <a href="https://github.com/klcd/archigram/actions/workflows/verify.yml">8-Gate CI Status</a> ·
+        <a href="https://github.com/klcd/archigram/blob/main/docs/architecture/README.md">Architecture Index</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fullscreen Zoom/Pan Inspector -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox-bar">
+      <span id="lb-title">Diagram Inspector</span>
+      <div class="lightbox-controls">
+        <button class="lb-btn" type="button" id="lb-zoom-out">−</button>
+        <span id="lb-zoom-label">100%</span>
+        <button class="lb-btn" type="button" id="lb-zoom-in">+</button>
+        <button class="lb-btn" type="button" id="lb-zoom-reset">Reset</button>
+        <button class="lb-btn" type="button" id="lb-close">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="lb-stage">
+      <img id="lb-img" src="" alt="Zoomable architecture diagram" />
+    </div>
+  </div>
+  <script src="../assets/site.js"></script>
+</body>
+</html>

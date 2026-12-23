@@ -936,6 +936,51 @@ archigram: "archigram" {
     "archigram.entrypoints.cli": "cli" {
       style.fill: transparent
       style.stroke: "#64748b"
+      "archigram.entrypoints.cli.adapters": "adapters" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.entrypoints.cli.adapters.GeneratorAdapter": "GeneratorAdapter" {
+          shape: class
+          "+tool": "str"
+          "+ecosystem": "str"
+          "+input_format": "InputFormat"
+          "+dot_profile": "DotProfile"
+          "+native_command": "str"
+          "+to_json_dict()": "dict[str, str]"
+        }
+        "archigram.entrypoints.cli.adapters.adapter_for_selection": "adapter_for_selection" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.adapters.adapters_cmd": "adapters_cmd" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.adapters.format_adapter_table": "format_adapter_table" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.adapters.known_tool_names": "known_tool_names" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.adapters.normalize_tool_name": "normalize_tool_name" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.adapters.resolve_from_tool": "resolve_from_tool" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.adapters.resolve_input_selection": "resolve_input_selection" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.entrypoints.cli.adapters.select_input_or_exit": "select_input_or_exit" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
       "archigram.entrypoints.cli.app": "app" {
         style.fill: transparent
         style.stroke: "#64748b"
@@ -4867,6 +4912,48 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli" -> archigram."arch
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.features"."archigram.features.ingest_dot": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapters_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.format_adapter_table": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.normalize_tool_name": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram: "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -4880,6 +4967,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke-dash: 5
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
@@ -5024,6 +5115,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
     style.filled: true
   }
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
@@ -5145,6 +5240,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.animated: true
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_lint" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_mermaid_theme": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.lint_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -9904,6 +10003,35 @@ archigram."archigram.entrypoints".tooltip: "[KEEP]"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli".style.stroke: "#10b981"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli".style.stroke-dash: 0
 archigram."archigram.entrypoints"."archigram.entrypoints.cli".tooltip: "[KEEP]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters".style.stroke: "#8b5cf6"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters".tooltip: "[COLLAPSE] -> CLI Commands (app, triage, diff, sync)"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter".style.fill: "#fcdddd"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapter_for_selection".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapter_for_selection".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapter_for_selection".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapters_cmd".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapters_cmd".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapters_cmd".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.format_adapter_table".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.format_adapter_table".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.format_adapter_table".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.known_tool_names".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.known_tool_names".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.known_tool_names".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.normalize_tool_name".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.normalize_tool_name".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.normalize_tool_name".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection".tooltip: "[REMOVE]"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit".style.stroke: "#ef4444"
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit".style.stroke-dash: 5
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit".tooltip: "[REMOVE]"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app".style.stroke: "#8b5cf6"
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app".style.stroke-dash: 5
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app".tooltip: "[COLLAPSE] -> CLI Commands (app, triage, diff, sync)"
@@ -11529,6 +11657,24 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.markdown_sync")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline")[0].style.stroke: "#8b5cf6"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline")[0].style.stroke: "#8b5cf6"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.features"."archigram.features.ingest_dot")[0].style.stroke: "#8b5cf6"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters" -> archigram."archigram.features"."archigram.features.ingest_dot")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.GeneratorAdapter" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapters_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.format_adapter_table")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.adapters_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.format_adapter_table")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.normalize_tool_name")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.normalize_tool_name")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_from_tool")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.resolve_input_selection")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram)[0].style.stroke: "#8b5cf6"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram)[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.domain"."archigram.domain.diagnostics")[0].style.stroke: "#8b5cf6"
@@ -11537,6 +11683,8 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.domain"."archigram.domain.diff_wedge")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke: "#8b5cf6"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters")[0].style.stroke: "#8b5cf6"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.curate_cli")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.diff_report")[0].style.stroke: "#8b5cf6"
@@ -11591,6 +11739,8 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_apply")[0].style.stroke: "#ef4444"
@@ -11653,6 +11803,8 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_lint" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_curation_spec")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_lint" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_mermaid_theme")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_lint" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.load_mermaid_theme")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.lint_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.lint_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.adapters"."archigram.entrypoints.cli.adapters.select_input_or_exit")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.lint_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.lint_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.lint_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_lint")[0].style.stroke: "#ef4444"

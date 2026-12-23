@@ -1,0 +1,18 @@
+# Recipe: Python via pydeps. Same `shop` package and symbol ids as the built-in AST
+# quickstart (examples/python-quickstart), so the same contract works for both extractors.
+schema_version: '1.0'
+metadata:
+  project: recipe-python-pydeps
+  purpose: Module imports of the quickstart shop package, read from pydeps DOT
+views:
+  - id: imports
+    title: "shop imports (pydeps)"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    invariants:
+      protected_nodes: [shop.api, shop.repository]
+      require_reachability:
+        - {from_node: shop.api, to_node: shop.repository, via_relations: [imports]}
+      node_budget: {min_count: 3, max_count: 10}
+      edge_budget_max: 12

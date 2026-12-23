@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,8 @@ from archigram.domain.ir import (
     SyncKind,
 )
 from archigram.ports.contracts import StructuralIngestorPort
+
+_CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
 _SCIP_ROLE_DEFINITION = 1
 _SCIP_ROLE_IMPORT = 2
@@ -322,6 +325,24 @@ def _infer_kind_from_descriptor(symbol_id: str, parsed: _ParsedDescriptor) -> No
     if last_suffix == "/":
         return NodeKind.MODULE
     return NodeKind.COMPONENT
+
+
+def _snake_case_keys(value: Any) -> Any:
+    """Recursively rewrite protojson lowerCamelCase keys (`scip print --json`) to snake_case.
+
+    Only object keys change; values (SCIP symbol strings, ranges, roles) are kept verbatim, so
+    snake_case payloads pass through unchanged.
+    """
+    if isinstance(value, dict):
+        items: dict[Any, Any] = value  # pyright: ignore[reportUnknownVariableType]
+        return {
+            (_CAMEL_BOUNDARY.sub("_", k).lower() if isinstance(k, str) else k): _snake_case_keys(v)
+            for k, v in items.items()
+        }
+    if isinstance(value, list):
+        elems: list[Any] = value  # pyright: ignore[reportUnknownVariableType]
+        return [_snake_case_keys(v) for v in elems]
+    return value
 
 
 def _resolve_node_kind(raw_kind: Any, symbol_id: str, parsed: _ParsedDescriptor) -> NodeKind:
@@ -636,8 +657,10 @@ def _extract_doc_def_spans(
                 line_span=line_span,
             ),
         )
-        if parsed_range is not None:
-            _, start_pos, end_pos = parsed_range
+        # Real indexers put the whole body in `enclosing_range`; `range` is only the name.
+        body_range = _parse_scip_range(occ.get("enclosing_range")) or parsed_range
+        if body_range is not None:
+            _, start_pos, end_pos = body_range
             size = (end_pos[0] - start_pos[0], end_pos[1] - start_pos[1])
             def_spans.append(_DefSpan(sym, start_pos, end_pos, size))
     return def_spans
@@ -1050,7 +1073,7 @@ class ScipStructuralIngestor(StructuralIngestorPort):
             raise ValueError(msg)
 
         try:
-            payload = json.loads(text)
+            payload = _snake_case_keys(json.loads(text))
         except json.JSONDecodeError as exc:
             msg = f"Invalid SCIP JSON payload: {exc}"
             raise ValueError(msg) from exc

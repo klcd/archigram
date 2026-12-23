@@ -1,0 +1,31 @@
+# Recipe: Java via jdeps. Curation lives in the spec as reviewed rules.
+schema_version: '1.0'
+metadata:
+  project: recipe-java-jdeps
+  purpose: Package view of app.jar with the JDK folded and the service layer skipped
+views:
+  - id: packages
+    title: "app.jar: api -> repo (service layer skipped)"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    rules:
+      # Every JDK module (java.base, java.sql) becomes one JDK box.
+      - op: collapse_partition
+        id: jdk
+        target_node_id: jdk
+        label: JDK
+        member_globs: [java.base, java.base/*, java.sql, java.sql/*]
+      # Splice the service layer out: api now points straight at what service used.
+      - op: bypass_vertices
+        id: skip_service
+        node_id_globs: [app.jar/com.acme.shop.service]
+        preserve_edge_relations: [imports]
+    invariants:
+      protected_nodes: [app.jar/com.acme.shop.api, app.jar/com.acme.shop.repo]
+      require_reachability:
+        - from_node: app.jar/com.acme.shop.api
+          to_node: app.jar/com.acme.shop.repo
+          via_relations: [imports]
+      node_budget: {min_count: 3, max_count: 10}
+      edge_budget_max: 14

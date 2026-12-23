@@ -1,0 +1,24 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+flowchart TD
+  classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
+  n0["express"]
+  n1["pg"]
+  n2["src/api/routes.ts"]
+  n3["src/repo/db.ts"]
+  n4["src/services/orders.ts"]
+  n5["src/utils/log.ts"]
+  n2 -.->|"imports"| n0
+  n2 -.->|"imports"| n4
+  n3 -.->|"imports"| n1
+  n3 -.->|"imports"| n5
+  n4 -.->|"imports"| n3
+  linkStyle 0,1,2,3,4 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5

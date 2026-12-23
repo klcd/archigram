@@ -1,0 +1,23 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+flowchart TD
+  classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
+  n0["aws_db_instance.orders"]
+  n1["aws_instance.web"]
+  n2["aws_security_group.web"]
+  n3["network module"]
+  n4["provider.hashicorp/aws"]
+  n2 -.->|"imports"| n3
+  n0 -.->|"imports"| n3
+  n3 -.->|"imports"| n4
+  n1 -.->|"imports"| n2
+  n1 -.->|"imports"| n0
+  linkStyle 0,1,2,3,4 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5

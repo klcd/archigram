@@ -1,0 +1,12 @@
+digraph "app.jar" {
+    // Path: build/libs/app.jar
+   "com.acme.shop.api"                                -> "com.acme.shop.service (app.jar)";
+   "com.acme.shop.api"                                -> "java.lang (java.base)";
+   "com.acme.shop.api"                                -> "jakarta.ws.rs (jakarta.ws.rs-api-3.1.0.jar)";
+   "com.acme.shop.service"                            -> "com.acme.shop.repo (app.jar)";
+   "com.acme.shop.service"                            -> "com.acme.shop.util (app.jar)";
+   "com.acme.shop.service"                            -> "java.lang (java.base)";
+   "com.acme.shop.repo"                               -> "java.sql (java.sql)";
+   "com.acme.shop.repo"                               -> "java.lang (java.base)";
+   "com.acme.shop.util"                               -> "java.lang (java.base)";
+}

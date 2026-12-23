@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from archigram.domain.diagnostics import QualityProfile, resolve_quality_profile
 from archigram.domain.diff_wedge import DiffGovernanceMode
 from archigram.domain.ir import InteractionTraceIR, StructuralGraphIR
+from archigram.entrypoints.cli.adapters import FromOpt, adapters_cmd, select_input_or_exit
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
 from archigram.entrypoints.cli.diff_wedge import (
@@ -82,6 +83,7 @@ app.add_typer(viewer_app, name="edit-trace-viewer")
 app.add_typer(invariants_app, name="invariants")
 app.add_typer(guardrails_app, name="guardrails")
 app.add_typer(html_app, name="html")
+app.command("adapters")(adapters_cmd)
 
 
 @dataclass(frozen=True, slots=True)
@@ -398,8 +400,10 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
             help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
         ),
     ] = DotProfile.AUTO,
+    from_tool: FromOpt = None,
 ) -> None:
     """Compile Canonical IR + CurationSpecV1 into deterministic diagram files (or --check)."""
+    input_format, dot_profile = select_input_or_exit(from_tool, input_format, dot_profile)
     options = ApplyOptions(
         input_path=input_path,
         spec_path=spec,
@@ -480,8 +484,10 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
             help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
         ),
     ] = DotProfile.AUTO,
+    from_tool: FromOpt = None,
 ) -> None:
     """Run all 5 ArchiGram Linter Gates against input topology/trace and curation spec."""
+    input_format, dot_profile = select_input_or_exit(from_tool, input_format, dot_profile)
     try:
         compilation = execute_lint(
             LintOptions(

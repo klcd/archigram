@@ -1990,6 +1990,8 @@ views:
     - archigram.entrypoints.cli.curate_cli.*
     - archigram.entrypoints.cli.inline_flags
     - archigram.entrypoints.cli.inline_flags.*
+    - archigram.entrypoints.cli.adapters
+    - archigram.entrypoints.cli.adapters.*
     - archigram.entrypoints.cli.invariant_lock
     - archigram.entrypoints.cli.invariant_lock.*
     - archigram.entrypoints.cli.triage

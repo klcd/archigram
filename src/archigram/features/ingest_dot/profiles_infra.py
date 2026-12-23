@@ -94,6 +94,10 @@ def _tf_address(raw: str) -> str:
 
 
 def _terraform_ids(node: IRNode, _ctx: ProfileContext) -> tuple[str, ...]:
+    # `(close)` nodes are teardown bookkeeping; their edges point backwards (provider ->
+    # resource) and would fold into a fake cycle with the provider they close.
+    if node.symbol_id.endswith(" (close)"):
+        return ()
     address = _tf_address(node.symbol_id)
     if address in _TF_DROPPED or address.startswith("meta."):
         return ()

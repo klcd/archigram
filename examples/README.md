@@ -7,6 +7,7 @@ The pages under `docs/examples/` are generated from what is in this directory.
 | Guided tour: checkout service | [`checkout/src/checkout`](checkout/src/checkout) (nine small modules written for the docs) | [`checkout/archigram/`](checkout/archigram) | `docs/examples/checkout.html` |
 | Field test: click | the installed `click` package (version pinned by `uv.lock`) | [`external/click/views.yaml`](external/click/views.yaml) | `docs/examples/external.html` |
 | Field test: Starlette | the installed `starlette` package (version pinned by `uv.lock`) | [`external/starlette/views.yaml`](external/starlette/views.yaml) | `docs/examples/external.html` |
+| Recipes: bring your own generator | native-tool outputs checked in under [`recipes/`](recipes/README.md) (dependency-cruiser, cargo-modules, godepgraph, SCIP, jdeps, pydeps, terraform, bazel) | `recipes/<recipe>/views.yaml` | `docs/examples/recipes.html` (static; recipes replayed by `tests/fuzz/fuzz_generator_adapters.py`) |
 
 The self-hosted docs example (ArchiGram on its own source) lives in `docs/architecture/`.
 

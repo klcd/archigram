@@ -2208,3 +2208,75 @@ h2 .h-code {
   font-size: 0.82rem;
   margin-left: 0.25rem;
 }
+
+/* Recipes page (examples/recipes.html) and the corpus-scope vs curation comparison.
+   Body text stays >= 12.8px and uses --ink / --ink-muted only (AA contrast in both themes). */
+.example-tag.recipe { background: var(--emerald-soft); color: var(--ink); }
+
+.recipe-table-wrap {
+  overflow-x: auto;
+  margin-top: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+}
+
+.recipe-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.recipe-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.recipe-table td {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.recipe-table tr:last-child td { border-bottom: 0; }
+.recipe-table code { font-size: 0.82rem; }
+
+.scope-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 1.15rem;
+  margin-top: 1.5rem;
+}
+
+.scope-compare .card ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+}
+
+.recipe-list {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 1.5rem;
+}
+
+.recipe-card h3 { margin-top: 0; }
+.recipe-card .mini-code { font-size: 0.8rem; margin: 0.75rem 0; }
+.recipe-card .recipe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+.card-num.scope { background: var(--accent-soft); color: var(--ink); }
+#recipes .footnote,
+#leave-out .footnote { color: var(--ink-muted); }
