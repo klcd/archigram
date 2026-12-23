@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from archigram.domain import ProvenanceGrade, ProvenanceStamp
+from archigram.domain.corpus_scope import matches_corpus_path, normalize_corpus_excludes
 from archigram.domain.ir import (
     ClassMember,
     EdgeRelation,
@@ -225,9 +226,18 @@ def _parse_python_source(raw_bytes: bytes, rel_posix_path: str) -> tuple[str, as
     return source_text, tree
 
 
-def _load_directory_sources(root_dir: Path) -> tuple[str, list[_SourceFile]]:
+def _load_directory_sources(
+    root_dir: Path,
+    exclude_globs: tuple[str, ...] = (),
+) -> tuple[str, list[_SourceFile]]:
     """Load and parse all .py files in a directory with collision-safe dotted module names."""
     py_files = _discover_py_files(root_dir)
+    if exclude_globs:
+        py_files = [
+            path
+            for path in py_files
+            if not matches_corpus_path(path.relative_to(root_dir).as_posix(), exclude_globs)
+        ]
     root_has_init = (root_dir / "__init__.py").is_file()
     root_alias = _pyproject_root_package(root_dir) if root_has_init else None
     raw_items: list[tuple[Path, str, str, bool]] = []
@@ -263,7 +273,10 @@ def _load_directory_sources(root_dir: Path) -> tuple[str, list[_SourceFile]]:
     return graph_id, sources
 
 
-def _load_sources(source: Path | str) -> tuple[str, list[_SourceFile]]:
+def _load_sources(
+    source: Path | str,
+    exclude_globs: tuple[str, ...] = (),
+) -> tuple[str, list[_SourceFile]]:
     """Normalize a directory path, single .py file, or inline source string."""
     target_path: Path | None = source if isinstance(source, Path) else _try_existing_path(source)
     if target_path is not None:
@@ -272,7 +285,7 @@ def _load_sources(source: Path | str) -> tuple[str, list[_SourceFile]]:
             raise FileNotFoundError(msg)
         resolved = target_path.resolve()
         if resolved.is_dir():
-            return _load_directory_sources(resolved)
+            return _load_directory_sources(resolved, exclude_globs)
         rel_posix, mod_id, is_pkg = _resolve_single_file(resolved)
         raw_bytes = resolved.read_bytes()
         source_text, tree = _parse_python_source(raw_bytes, rel_posix)
@@ -1185,8 +1198,14 @@ def _deduplicate_edges(
 class PythonAstStructuralIngestor(StructuralIngestorPort):
     """Zero-dependency native Python AST ingestor producing Canonical StructuralGraphIR."""
 
-    def __init__(self, *, include_private: bool = False) -> None:
+    def __init__(
+        self,
+        *,
+        include_private: bool = False,
+        exclude_globs: Iterable[str] = (),
+    ) -> None:
         self._include_private = include_private
+        self._exclude_globs = normalize_corpus_excludes(exclude_globs)
 
     @property
     def extractor_name(self) -> str:
@@ -1194,7 +1213,7 @@ class PythonAstStructuralIngestor(StructuralIngestorPort):
 
     def ingest(self, source: Path | str) -> StructuralGraphIR:
         """Ingest a Python directory, single .py file, or inline Python source string."""
-        graph_id, sources = _load_sources(source)
+        graph_id, sources = _load_sources(source, self._exclude_globs)
         input_sha256 = _compute_input_sha256(sources)
         module_ids = frozenset(sf.module_id for sf in sources)
 
@@ -1230,5 +1249,10 @@ class PythonAstStructuralIngestor(StructuralIngestorPort):
                 "extractor": _EXTRACTOR_NAME,
                 "input_sha256": input_sha256,
                 "file_count": str(len(sources)),
+                **(
+                    {"corpus_excludes": ",".join(self._exclude_globs)}
+                    if self._exclude_globs
+                    else {}
+                ),
             },
         )

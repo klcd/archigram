@@ -15,6 +15,10 @@ from typing import TYPE_CHECKING, Protocol
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
+from archigram.domain.corpus_scope import (
+    filter_structural_ir_by_corpus_scope,
+    normalize_corpus_excludes,
+)
 from archigram.domain.diagnostics import (
     DiagnosticSeverity,
     GateId,
@@ -378,8 +382,16 @@ def _dispatch_format_ingestor(
 def load_canonical_ir(
     source: Path | str,
     input_format: InputFormat | str = InputFormat.AUTO,
+    *,
+    exclude_globs: Sequence[str] = (),
 ) -> CanonicalIR:
-    """Ingest or deserialize an input path/payload into a validated CanonicalIR."""
+    """Ingest or deserialize an input path/payload into a validated CanonicalIR.
+
+    `exclude_globs` is corpus scope only: directory ingestors skip matching files before IR
+    construction; other formats drop nodes whose provenance file_path matches.
+    """
+    if exclude_globs:
+        return _load_scoped_canonical_ir(source, input_format, tuple(exclude_globs))
     req_fmt = (
         input_format
         if isinstance(input_format, InputFormat)
@@ -406,6 +418,35 @@ def load_canonical_ir(
     raw_text, source_path = _read_source_text(source)
     resolved_fmt = detect_input_format(raw_text, source_path, req_fmt)
     return _dispatch_format_ingestor(resolved_fmt, raw_text, source_path)
+
+
+def _load_scoped_canonical_ir(
+    source: Path | str,
+    input_format: InputFormat | str,
+    exclude_globs: tuple[str, ...],
+) -> CanonicalIR:
+    globs = normalize_corpus_excludes(exclude_globs)
+    req_fmt = (
+        input_format
+        if isinstance(input_format, InputFormat)
+        else InputFormat(input_format.strip().lower())
+    )
+    dir_path = _resolve_existing_dir(source)
+    if dir_path is not None:
+        if req_fmt is InputFormat.AUTO:
+            req_fmt = _detect_dir_format(dir_path)
+        if req_fmt is InputFormat.TREESITTER:
+            return TreeSitterStructuralIngestor(exclude_globs=globs).ingest(dir_path)
+        if req_fmt is InputFormat.PYTHON_AST:
+            ir = PythonAstStructuralIngestor(exclude_globs=globs).ingest(dir_path)
+            if not ir.nodes:
+                msg = f"--exclude {list(globs)} removed every .py file under {dir_path}"
+                raise FileNotFoundError(msg)
+            return ir
+    loaded = load_canonical_ir(source, input_format)
+    if isinstance(loaded, StructuralGraphIR):
+        return filter_structural_ir_by_corpus_scope(loaded, globs)
+    return loaded
 
 
 def _reduce_single_view(
