@@ -802,12 +802,13 @@ views:
   - op: collapse_partition
     id: l1_mmd_ingest_python
     target_node_id: ingest_python
-    label: ingest_python + ingest_treesitter
+    label: ingest_python + ingest_treesitter + ingest_depcruise
     summary: ''
     member_globs:
     - archigram.features.ingest_python
     - archigram.features.ingest_python.*
     - archigram.features.ingest_treesitter*
+    - archigram.features.ingest_depcruise*
     exclude_ids: []
   - op: collapse_partition
     id: l1_mmd_reduce_structural
@@ -1023,12 +1024,13 @@ views:
   - op: collapse_partition
     id: l1_d2_ingest_python
     target_node_id: ingest_python
-    label: ingest_python + ingest_treesitter
+    label: ingest_python + ingest_treesitter + ingest_depcruise
     summary: ''
     member_globs:
     - archigram.features.ingest_python
     - archigram.features.ingest_python.*
     - archigram.features.ingest_treesitter*
+    - archigram.features.ingest_depcruise*
     exclude_ids: []
   - op: collapse_partition
     id: l1_d2_reduce_structural
