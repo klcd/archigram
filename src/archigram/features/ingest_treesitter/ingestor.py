@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import posixpath
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -68,8 +69,30 @@ _EXT_TO_LANG: dict[str, str] = {
     ".mts": "typescript",
     ".cts": "typescript",
     ".tsx": "tsx",
+    ".vue": "vue",
     ".go": "go",
     ".rs": "rust",
+}
+_VUE_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+_VUE_SCRIPT_RE = re.compile(
+    r"<script\b([^>]*)>(.*?)(?:</script\s*>|\Z)",
+    re.IGNORECASE | re.DOTALL,
+)
+_VUE_LANG_ATTR_RE = re.compile(
+    r"""\blang\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""",
+    re.IGNORECASE,
+)
+_VUE_SRC_ATTR_RE = re.compile(
+    r"""\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))""",
+    re.IGNORECASE,
+)
+_VUE_SCRIPT_LANGS: dict[str, str] = {
+    "ts": "typescript",
+    "typescript": "typescript",
+    "tsx": "tsx",
+    "js": "javascript",
+    "javascript": "javascript",
+    "jsx": "javascript",
 }
 _JS_TS_RESOLVE_EXTS = (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
 _JS_EXT_TO_TS = {
@@ -735,6 +758,52 @@ def _extract_jsts_file(root: Node, ctx: _ExtractionContext) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Vue SFC (<script> / <script setup>) extraction
+# ---------------------------------------------------------------------------
+
+
+def _extract_vue_attr(pattern: re.Pattern[str], attrs: str) -> str | None:
+    match = pattern.search(attrs)
+    if match is None:
+        return None
+    raw = match.group(1) or match.group(2) or match.group(3)
+    return raw.strip() if raw is not None else None
+
+
+def _resolve_vue_script_lang(attrs: str) -> str | None:
+    raw_lang = _extract_vue_attr(_VUE_LANG_ATTR_RE, attrs)
+    if raw_lang is None:
+        return "javascript"
+    return _VUE_SCRIPT_LANGS.get(raw_lang.lower())
+
+
+def _extract_vue_file(raw_bytes: bytes, ctx: _ExtractionContext) -> None:
+    """Extract JS/TS symbols, imports, heritage, and calls from Vue SFC <script> blocks."""
+    text = raw_bytes.decode("utf-8", errors="replace")
+    cleaned = (
+        _VUE_COMMENT_RE.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+        if "<!--" in text
+        else text
+    )
+    for match in _VUE_SCRIPT_RE.finditer(cleaned):
+        attrs = match.group(1)
+        src_spec = _extract_vue_attr(_VUE_SRC_ATTR_RE, attrs)
+        if src_spec:
+            tag_line = cleaned.count("\n", 0, match.start()) + 1
+            ctx.imports.append(
+                CachedImportRecord(src_spec, (), (), (tag_line, tag_line), src_spec.startswith("."))
+            )
+        script_lang = _resolve_vue_script_lang(attrs)
+        body = match.group(2)
+        if script_lang is None or not body.strip():
+            continue
+        # Preserve original 1-based line numbers by padding prior lines with newlines.
+        padded = ("\n" * cleaned.count("\n", 0, match.start(2))) + body
+        tree = _get_parser(script_lang).parse(padded.encode("utf-8"))
+        _extract_jsts_file(tree.root_node, ctx)
+
+
+# ---------------------------------------------------------------------------
 # Go extraction
 # ---------------------------------------------------------------------------
 
@@ -981,20 +1050,23 @@ def _parse_raw_bytes(
     blob_sha: str | None = None,
 ) -> ParsedFileSummary:
     """Parse raw source bytes via Tree-Sitter into a deterministic ParsedFileSummary."""
-    parser = _get_parser(language)
-    tree = parser.parse(raw_bytes)
-    root = tree.root_node
     line_count = max(1, raw_bytes.count(b"\n") + (0 if raw_bytes.endswith(b"\n") else 1))
     ctx = _ExtractionContext(rel_path=rel_posix_path, language=language)
     ctx.add_module(line_count)
-    if language == "python":
-        _extract_python_file(root, ctx)
-    elif language in {"javascript", "typescript", "tsx"}:
-        _extract_jsts_file(root, ctx)
-    elif language == "go":
-        _extract_go_file(root, ctx)
-    elif language == "rust":
-        _extract_rust_file(root, ctx)
+    if language == "vue":
+        _extract_vue_file(raw_bytes, ctx)
+    else:
+        parser = _get_parser(language)
+        tree = parser.parse(raw_bytes)
+        root = tree.root_node
+        if language == "python":
+            _extract_python_file(root, ctx)
+        elif language in {"javascript", "typescript", "tsx"}:
+            _extract_jsts_file(root, ctx)
+        elif language == "go":
+            _extract_go_file(root, ctx)
+        elif language == "rust":
+            _extract_rust_file(root, ctx)
 
     return ParsedFileSummary(
         rel_posix_path=rel_posix_path,
@@ -1213,7 +1285,7 @@ def _resolve_import_targets(
     index: _GlobalIndex,
 ) -> list[str]:
     lang = summary.language
-    if lang in {"javascript", "typescript", "tsx"}:
+    if lang in {"javascript", "typescript", "tsx", "vue"}:
         hit = _resolve_jsts_import(summary.rel_posix_path, imp.raw_specifier, index.summaries)
         return [hit] if hit is not None else []
     if lang == "python":
@@ -1497,6 +1569,7 @@ class TreeSitterStructuralIngestor(StructuralIngestorPort):
             "javascript": ".js",
             "typescript": ".ts",
             "tsx": ".tsx",
+            "vue": ".vue",
             "go": ".go",
             "rust": ".rs",
         }

@@ -35,6 +35,13 @@ def _populate_multilang_repo(root: Path, count: int) -> None:
             "export function Comp_{i}() {{ return <div>{i}</div>; }}\n",
         ),
         (
+            ".vue",
+            "<template><div>{i}</div></template>\n"
+            '<script setup lang="ts">\n'
+            "export function useComp_{i}(): number {{ return {i}; }}\n"
+            "</script>\n",
+        ),
+        (
             ".js",
             "export function fn_{i}(x) {{ return x + {i}; }}\n",
         ),

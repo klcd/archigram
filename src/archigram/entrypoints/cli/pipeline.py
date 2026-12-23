@@ -267,6 +267,7 @@ _SUFFIX_FORMATS: dict[str, InputFormat] = {
     ".mjs": InputFormat.TREESITTER,
     ".cjs": InputFormat.TREESITTER,
     ".jsx": InputFormat.TREESITTER,
+    ".vue": InputFormat.TREESITTER,
     ".go": InputFormat.TREESITTER,
     ".rs": InputFormat.TREESITTER,
     ".ndjson": InputFormat.OTLP_JSON,
@@ -274,7 +275,7 @@ _SUFFIX_FORMATS: dict[str, InputFormat] = {
 }
 
 _TREESITTER_DIR_EXTS = frozenset(
-    {".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".go", ".rs"}
+    {".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".vue", ".go", ".rs"}
 )
 
 

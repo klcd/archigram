@@ -370,7 +370,7 @@ def test_fuzz_treesitter_go_and_rust_extraction(
 
 @settings(max_examples=35, deadline=None)
 @given(
-    language=st.sampled_from(["python", "javascript", "typescript", "tsx", "go", "rust"]),
+    language=st.sampled_from(["python", "javascript", "typescript", "tsx", "vue", "go", "rust"]),
     garbage=st.text(min_size=0, max_size=300),
 )
 def test_fuzz_treesitter_malformed_syntax_never_crashes(
@@ -485,3 +485,124 @@ def test_fuzz_treesitter_corrupt_json_cache_fails_safe(seed_bytes: bytes) -> Non
         ir = TreeSitterStructuralIngestor(cache=cache).ingest(src)
         _assert_structural_invariants(ir)
         assert len(cache) == 1
+
+
+@settings(max_examples=20, deadline=None)
+@given(
+    comp_name=_UPPER_IDENT,
+    child_name=_UPPER_IDENT,
+    fn_name=_LOWER_IDENT,
+    api_fn=_LOWER_IDENT,
+    pad_lines=st.integers(min_value=1, max_value=12),
+    reverse_write=st.booleans(),
+)
+def test_fuzz_treesitter_vue_sfc_extraction_and_line_spans(
+    comp_name: str,
+    child_name: str,
+    fn_name: str,
+    api_fn: str,
+    pad_lines: int,
+    reverse_write: bool,
+) -> None:
+    """Vue SFCs extract dual script blocks, resolve .vue/.ts edges, and keep exact line spans."""
+    if child_name == comp_name:
+        child_name = f"{child_name}Child"
+    if api_fn == fn_name:
+        api_fn = f"{api_fn}Api"
+    template_pad = "\n".join(f"    <span>line {i}</span>" for i in range(pad_lines))
+    # template + pad + comment + <script> block + <script setup>
+    expected_import_line = 8 + pad_lines
+
+    api_ts = f"export function {api_fn}(): string {{ return 'ok'; }}\n"
+    index_ts = f"export {{ default as {comp_name} }} from './{comp_name}.vue';\n"
+    child_vue = "<template>\n  <svg></svg>\n</template>\n"
+    comp_vue = (
+        "<template>\n"
+        f"{template_pad}\n"
+        "</template>\n"
+        "<!-- <script setup lang=\"ts\">import Fake from './missing.ts'</script> -->\n"
+        '<script lang="ts">\n'
+        f"export interface {comp_name}Props {{ id: string; }}\n"
+        "</script>\n"
+        '<script setup lang="ts">\n'
+        f"import {{ {api_fn} }} from './api';\n"
+        f"import {child_name} from './{child_name}.vue';\n"
+        f"function {fn_name}() {{ return {api_fn}(); }}\n"
+        "</script>\n"
+    )
+    files = [
+        ("src/api.ts", api_ts),
+        ("src/index.ts", index_ts),
+        (f"src/{child_name}.vue", child_vue),
+        (f"src/{comp_name}.vue", comp_vue),
+    ]
+    if reverse_write:
+        files = list(reversed(files))
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write_files(root, files)
+        ir = TreeSitterStructuralIngestor().ingest(root)
+
+    _assert_structural_invariants(ir)
+    comp_id = f"src/{comp_name}.vue"
+    child_id = f"src/{child_name}.vue"
+    assert ir.nodes[comp_id].kind is NodeKind.MODULE
+    assert ir.nodes[comp_id].attributes["language"] == "vue"
+    assert ir.nodes[child_id].kind is NodeKind.MODULE
+    assert f"{comp_id}::{comp_name}Props" in ir.nodes
+    assert ir.nodes[f"{comp_id}::{comp_name}Props"].kind is NodeKind.INTERFACE
+    assert f"{comp_id}::{fn_name}" in ir.nodes
+    assert f"{comp_id}::Fake" not in ir.nodes
+
+    triples = {(e.source, e.target, e.relation) for e in ir.edges}
+    assert ("src/index.ts", comp_id, EdgeRelation.IMPORTS) in triples
+    assert (comp_id, "src/api.ts", EdgeRelation.IMPORTS) in triples
+    assert (comp_id, child_id, EdgeRelation.IMPORTS) in triples
+    assert (f"{comp_id}::{fn_name}", f"src/api.ts::{api_fn}", EdgeRelation.CALLS) in triples
+
+    api_imp_edge = next(
+        e
+        for e in ir.edges
+        if e.source == comp_id and e.target == "src/api.ts" and e.relation is EdgeRelation.IMPORTS
+    )
+    assert api_imp_edge.provenance.line_span == (expected_import_line, expected_import_line)
+
+
+@settings(max_examples=15, deadline=None)
+@given(
+    helper_fn=_LOWER_IDENT,
+    src_mode=st.sampled_from(["src_attr", "plain_js", "unknown_lang"]),
+)
+def test_fuzz_treesitter_vue_script_variants(helper_fn: str, src_mode: str) -> None:
+    """Vue script src attributes, plain JS scripts, and unknown langs behave deterministically."""
+    if src_mode == "src_attr":
+        vue_code = "<template><div /></template>\n<script src='./helper.js'></script>\n"
+    elif src_mode == "plain_js":
+        vue_code = (
+            "<template><div /></template>\n"
+            "<script>\n"
+            f"import {{ {helper_fn} }} from './helper';\n"
+            f"export function run() {{ return {helper_fn}(); }}\n"
+            "</script>\n"
+        )
+    else:
+        vue_code = "<template><div /></template>\n<script lang='coffee'>\nfoo = -> 42\n</script>\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        _write_files(
+            root,
+            [
+                ("helper.js", f"export function {helper_fn}() {{ return 1; }}\n"),
+                ("Comp.vue", vue_code),
+            ],
+        )
+        ir = TreeSitterStructuralIngestor().ingest(root)
+
+    _assert_structural_invariants(ir)
+    triples = {(e.source, e.target, e.relation) for e in ir.edges}
+    if src_mode in {"src_attr", "plain_js"}:
+        assert ("Comp.vue", "helper.js", EdgeRelation.IMPORTS) in triples
+    else:
+        assert ("Comp.vue", "helper.js", EdgeRelation.IMPORTS) not in triples
+    if src_mode == "plain_js":
+        assert ("Comp.vue::run", f"helper.js::{helper_fn}", EdgeRelation.CALLS) in triples
