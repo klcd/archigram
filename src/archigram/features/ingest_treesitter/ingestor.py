@@ -19,6 +19,7 @@ import tree_sitter_typescript
 from tree_sitter import Language, Node, Parser
 
 from archigram.domain import ProvenanceGrade, ProvenanceStamp
+from archigram.domain.corpus_scope import matches_corpus_path, normalize_corpus_excludes
 from archigram.domain.ir import (
     EdgeRelation,
     IREdge,
@@ -1463,9 +1464,11 @@ class TreeSitterStructuralIngestor(StructuralIngestorPort):
         *,
         cache: TreeSitterBlobCache | None = None,
         trust_stat: bool = True,
+        exclude_globs: Iterable[str] = (),
     ) -> None:
         self._cache = cache
         self._trust_stat = trust_stat
+        self._exclude_globs = normalize_corpus_excludes(exclude_globs)
         self._last_stats = CacheStats()
 
     @property
@@ -1600,6 +1603,7 @@ class TreeSitterStructuralIngestor(StructuralIngestorPort):
         root_key = str(root_dir)
         if (
             changed_paths is not None
+            and not self._exclude_globs
             and cache is not None
             and cache.last_root_key == root_key
             and len(cache) > 0
@@ -1607,6 +1611,10 @@ class TreeSitterStructuralIngestor(StructuralIngestorPort):
             return self._ingest_directory_changed_only(root_dir, cache, changed_paths)
 
         discovered = _discover_files(root_dir)
+        if self._exclude_globs:
+            discovered = [
+                item for item in discovered if not matches_corpus_path(item[0], self._exclude_globs)
+            ]
         summaries, counts, changed_files, added_count = self._resolve_directory_entries(
             discovered, cache
         )
