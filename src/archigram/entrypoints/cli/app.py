@@ -48,6 +48,7 @@ from archigram.entrypoints.mcp.stateful import (
     McpTransport,
 )
 from archigram.features.emit_html import write_interactive_html
+from archigram.features.ingest_dot import DotProfile
 from archigram.features.lint_drift import audit_static_vs_runtime_drift
 
 if TYPE_CHECKING:
@@ -86,6 +87,7 @@ class ApplyOptions:
     quality: QualityProfile | None = None
     output_json: bool = False
     layout_json: bool = False
+    dot_profile: DotProfile = DotProfile.AUTO
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +101,7 @@ class LintOptions:
     layout_json: bool = False
     mermaid_theme: Path | None = None
     quality: QualityProfile | None = None
+    dot_profile: DotProfile = DotProfile.AUTO
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,6 +147,8 @@ def apply_regeneration_command(options: ApplyOptions) -> str:
         flags.append(("--mermaid-theme", str(options.mermaid_theme)))
     if options.quality is not None:
         flags.append(("--quality", options.quality.value))
+    if options.dot_profile is not DotProfile.AUTO:
+        flags.append(("--dot-profile", options.dot_profile.value))
     return format_regeneration_command("apply", options.input_path, flags)
 
 
@@ -200,7 +205,7 @@ def _emit_apply_output(outcome: ApplySyncOutcome, options: ApplyOptions) -> None
 def execute_apply(options: ApplyOptions) -> ApplySyncOutcome:
     """Run deterministic `apply` (or `apply --check`) pipeline without Typer framing."""
     resolved_quality = resolve_quality_profile(options.quality)
-    observed_ir = load_canonical_ir(options.input_path, options.input_format)
+    observed_ir = load_canonical_ir(options.input_path, options.input_format, options.dot_profile)
     spec = load_curation_spec(options.spec_path)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
     compilation = compile_and_lint_pipeline(
@@ -221,7 +226,7 @@ def execute_apply(options: ApplyOptions) -> ApplySyncOutcome:
 def execute_lint(options: LintOptions) -> PipelineCompilationResult:
     """Run deterministic 5-Gate `lint` pipeline without Typer framing."""
     resolved_quality = resolve_quality_profile(options.quality)
-    observed_ir = load_canonical_ir(options.input_path, options.input_format)
+    observed_ir = load_canonical_ir(options.input_path, options.input_format, options.dot_profile)
     spec = load_curation_spec(options.spec_path)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
     return compile_and_lint_pipeline(
@@ -358,6 +363,13 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
             help="Emit structured diagnostic receipt JSON (with supportedFixes).",
         ),
     ] = False,
+    dot_profile: Annotated[
+        DotProfile,
+        typer.Option(
+            "--dot-profile",
+            help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
+        ),
+    ] = DotProfile.AUTO,
 ) -> None:
     """Compile Canonical IR + CurationSpecV1 into deterministic diagram files (or --check)."""
     options = ApplyOptions(
@@ -371,6 +383,7 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
         quality=quality,
         output_json=output_json,
         layout_json=layout_json,
+        dot_profile=dot_profile,
     )
     try:
         outcome = execute_apply(options)
@@ -424,6 +437,13 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
             help="Quality gate profile: 'draft' (Gates 1-3) or 'strict' (0 errors & warnings).",
         ),
     ] = None,
+    dot_profile: Annotated[
+        DotProfile,
+        typer.Option(
+            "--dot-profile",
+            help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
+        ),
+    ] = DotProfile.AUTO,
 ) -> None:
     """Run all 5 ArchiGram Linter Gates against input topology/trace and curation spec."""
     try:
@@ -436,6 +456,7 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
                 layout_json=layout_json,
                 mermaid_theme=mermaid_theme,
                 quality=quality,
+                dot_profile=dot_profile,
             )
         )
     except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:

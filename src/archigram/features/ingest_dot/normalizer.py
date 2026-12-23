@@ -20,6 +20,11 @@ from archigram.domain.ir import (
     StructuralGraphIR,
     SyncKind,
 )
+from archigram.features.ingest_dot.profiles import (
+    DotProfile,
+    apply_dot_profile,
+    resolve_dot_profile,
+)
 from archigram.ports.contracts import StructuralIngestorPort
 
 pyparsing.ParserElement.enable_packrat()
@@ -394,7 +399,19 @@ def _read_dot_source(source: Path | str) -> tuple[str, str, str | None]:
 
 
 class DotStructuralIngestor(StructuralIngestorPort):
-    """Ingest Graphviz `.dot` / `.gv` topology and visual styling into StructuralGraphIR."""
+    """Ingest Graphviz `.dot` / `.gv` topology and visual styling into StructuralGraphIR.
+
+    `profile` selects a tool-aware normalizer (cargo-modules, jdeps, terraform, ...). The
+    default `auto` detects a profile from the DOT text and falls back to the generic path.
+    """
+
+    def __init__(self, profile: DotProfile | str = DotProfile.AUTO) -> None:
+        self._profile = profile if isinstance(profile, DotProfile) else DotProfile(profile)
+
+    @property
+    def profile(self) -> DotProfile:
+        """Requested (possibly `auto`) DOT normalizer profile."""
+        return self._profile
 
     @property
     def extractor_name(self) -> str:
@@ -422,9 +439,10 @@ class DotStructuralIngestor(StructuralIngestorPort):
             _walk_container(root_graph, ctx, parent_cluster_sym=None)
 
         edges = _build_ir_edges(ctx)
-        return StructuralGraphIR(
+        generic_ir = StructuralGraphIR(
             graph_id=ctx.graph_id,
             nodes=ctx.nodes,
             edges=edges,
             metadata=ctx.metadata,
         )
+        return apply_dot_profile(generic_ir, resolve_dot_profile(self._profile, dot_text))

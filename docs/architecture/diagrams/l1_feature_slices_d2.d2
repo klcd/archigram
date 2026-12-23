@@ -55,7 +55,7 @@ archigram: "archigram" {
     ingest_dot: "ingest_dot" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l1_d2_ingest_dot (5 backing nodes: archigram.features.ingest_dot, archigram.features.ingest_dot.normalizer, archigram.features.ingest_dot.normalizer.DotStructuralIngestor, archigram.features.ingest_dot.normalizer._ParseContext, archigram.features.ingest_dot.normalizer._RawEdgeRecord)"
+      tooltip: "Derived via l1_d2_ingest_dot (18 backing nodes: archigram.features.ingest_dot, archigram.features.ingest_dot.normalizer, archigram.features.ingest_dot.normalizer.DotStructuralIngestor, archigram.features.ingest_dot.normalizer._ParseContext, archigram.features.ingest_dot.normalizer._RawEdgeRecord, ...)"
     }
     ingest_otel: "ingest_otel" {
       style.fill: transparent
@@ -186,6 +186,13 @@ archigram."archigram.entrypoints".entrypoints_cli -> archigram."archigram.entryp
 archigram."archigram.entrypoints".entrypoints_cli -> archigram."archigram.features".ingest_class: "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
+}
+archigram."archigram.entrypoints".entrypoints_cli -> archigram."archigram.features".ingest_dot: "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
 }
 archigram."archigram.entrypoints".entrypoints_cli -> archigram."archigram.features".ingest_dot: "imports" {
   style.stroke: "#64748b"

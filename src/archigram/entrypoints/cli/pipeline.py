@@ -50,7 +50,7 @@ from archigram.entrypoints.mcp.propose_loop import (
     emit_view_source as emit_view_source,
 )
 from archigram.features.ingest_class import ClassHierarchyIngestor
-from archigram.features.ingest_dot import DotStructuralIngestor
+from archigram.features.ingest_dot import DotProfile, DotStructuralIngestor
 from archigram.features.ingest_otel import OtelTraceIngestor
 from archigram.features.ingest_python import (
     PythonAstStructuralIngestor,
@@ -347,6 +347,7 @@ def _dispatch_format_ingestor(
     resolved_fmt: InputFormat,
     raw_text: str,
     source_path: Path | None,
+    dot_profile: DotProfile | str = DotProfile.AUTO,
 ) -> CanonicalIR:
     effective_arg: Path | str = source_path if source_path is not None else raw_text
     source_name = str(source_path) if source_path is not None else "<memory>"
@@ -365,7 +366,7 @@ def _dispatch_format_ingestor(
     elif resolved_fmt is InputFormat.PYTHON_TRACE:
         result = PythonTraceIngestor().ingest(effective_arg)
     elif resolved_fmt is InputFormat.DOT:
-        result = DotStructuralIngestor().ingest(effective_arg)
+        result = DotStructuralIngestor(dot_profile).ingest(effective_arg)
     elif resolved_fmt is InputFormat.SCIP:
         result = ScipStructuralIngestor().ingest(effective_arg, source_name=source_name)
     elif resolved_fmt is InputFormat.OTLP_JSON:
@@ -378,8 +379,12 @@ def _dispatch_format_ingestor(
 def load_canonical_ir(
     source: Path | str,
     input_format: InputFormat | str = InputFormat.AUTO,
+    dot_profile: DotProfile | str = DotProfile.AUTO,
 ) -> CanonicalIR:
-    """Ingest or deserialize an input path/payload into a validated CanonicalIR."""
+    """Ingest or deserialize an input path/payload into a validated CanonicalIR.
+
+    `dot_profile` selects the tool-aware DOT normalizer (only consulted for DOT input).
+    """
     req_fmt = (
         input_format
         if isinstance(input_format, InputFormat)
@@ -405,7 +410,7 @@ def load_canonical_ir(
 
     raw_text, source_path = _read_source_text(source)
     resolved_fmt = detect_input_format(raw_text, source_path, req_fmt)
-    return _dispatch_format_ingestor(resolved_fmt, raw_text, source_path)
+    return _dispatch_format_ingestor(resolved_fmt, raw_text, source_path, dot_profile)
 
 
 def _reduce_single_view(
