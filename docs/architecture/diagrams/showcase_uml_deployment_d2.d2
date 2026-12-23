@@ -175,6 +175,11 @@ archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features
   style.stroke-dash: 5
   style.animated: true
 }
+archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features".feature_ingestors: "<<deploy>>" {
+  style.stroke: "#3b82f6"
+  style.stroke-dash: 5
+  style.animated: true
+}
 archigram."archigram.entrypoints".mcp_controlplane -> archigram."archigram.features".feature_linters: "<<deploy>>" {
   style.stroke: "#3b82f6"
   style.stroke-dash: 5

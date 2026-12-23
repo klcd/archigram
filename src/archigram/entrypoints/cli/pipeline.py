@@ -58,7 +58,7 @@ from archigram.features.ingest_depcruise import (
     DepcruiseStructuralIngestor,
     looks_like_depcruise_payload,
 )
-from archigram.features.ingest_dot import DotStructuralIngestor
+from archigram.features.ingest_dot import DotProfile, DotStructuralIngestor
 from archigram.features.ingest_otel import OtelTraceIngestor
 from archigram.features.ingest_python import (
     PythonAstStructuralIngestor,
@@ -358,6 +358,7 @@ def _dispatch_format_ingestor(
     resolved_fmt: InputFormat,
     raw_text: str,
     source_path: Path | None,
+    dot_profile: DotProfile | str = DotProfile.AUTO,
 ) -> CanonicalIR:
     effective_arg: Path | str = source_path if source_path is not None else raw_text
     source_name = str(source_path) if source_path is not None else "<memory>"
@@ -376,7 +377,7 @@ def _dispatch_format_ingestor(
     elif resolved_fmt is InputFormat.PYTHON_TRACE:
         result = PythonTraceIngestor().ingest(effective_arg)
     elif resolved_fmt is InputFormat.DOT:
-        result = DotStructuralIngestor().ingest(effective_arg)
+        result = DotStructuralIngestor(dot_profile).ingest(effective_arg)
     elif resolved_fmt is InputFormat.SCIP:
         result = ScipStructuralIngestor().ingest(effective_arg, source_name=source_name)
     elif resolved_fmt is InputFormat.OTLP_JSON:
@@ -391,16 +392,18 @@ def _dispatch_format_ingestor(
 def load_canonical_ir(
     source: Path | str,
     input_format: InputFormat | str = InputFormat.AUTO,
+    dot_profile: DotProfile | str = DotProfile.AUTO,
     *,
     exclude_globs: Sequence[str] = (),
 ) -> CanonicalIR:
     """Ingest or deserialize an input path/payload into a validated CanonicalIR.
 
+    `dot_profile` selects the tool-aware DOT normalizer (only consulted for DOT input).
     `exclude_globs` is corpus scope only: directory ingestors skip matching files before IR
     construction; other formats drop nodes whose provenance file_path matches.
     """
     if exclude_globs:
-        return _load_scoped_canonical_ir(source, input_format, tuple(exclude_globs))
+        return _load_scoped_canonical_ir(source, input_format, tuple(exclude_globs), dot_profile)
     req_fmt = (
         input_format
         if isinstance(input_format, InputFormat)
@@ -426,13 +429,14 @@ def load_canonical_ir(
 
     raw_text, source_path = _read_source_text(source)
     resolved_fmt = detect_input_format(raw_text, source_path, req_fmt)
-    return _dispatch_format_ingestor(resolved_fmt, raw_text, source_path)
+    return _dispatch_format_ingestor(resolved_fmt, raw_text, source_path, dot_profile)
 
 
 def _load_scoped_canonical_ir(
     source: Path | str,
     input_format: InputFormat | str,
     exclude_globs: tuple[str, ...],
+    dot_profile: DotProfile | str = DotProfile.AUTO,
 ) -> CanonicalIR:
     globs = normalize_corpus_excludes(exclude_globs)
     req_fmt = (
@@ -452,7 +456,7 @@ def _load_scoped_canonical_ir(
                 msg = f"--exclude {list(globs)} removed every .py file under {dir_path}"
                 raise FileNotFoundError(msg)
             return ir
-    loaded = load_canonical_ir(source, input_format)
+    loaded = load_canonical_ir(source, input_format, dot_profile)
     if isinstance(loaded, StructuralGraphIR):
         return filter_structural_ir_by_corpus_scope(loaded, globs)
     return loaded

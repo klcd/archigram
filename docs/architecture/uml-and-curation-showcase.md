@@ -400,6 +400,7 @@ flowchart TD
   n10 -.->|"<<import>>"| n6
   n3 -.->|"<<import>>"| n7
   n3 -.->|"<<import>>"| n7
+  n3 -.->|"<<import>>"| n7
   n10 -.->|"<<import>>"| n8
   n10 -.->|"<<import>>"| n8
   n3 -.->|"<<import>>"| n10
@@ -412,7 +413,7 @@ flowchart TD
   n8 -.->|"<<import>>"| n11
   n10 -.->|"<<import>>"| n9
   n10 -.->|"<<import>>"| n9
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end showcase_uml_package_mermaid -->
 
@@ -478,6 +479,7 @@ flowchart LR
   n10 -.->|"<<deploy>>"| n6
   n3 -.->|"<<deploy>>"| n7
   n3 -.->|"<<deploy>>"| n7
+  n3 -.->|"<<deploy>>"| n7
   n10 -.->|"<<deploy>>"| n8
   n10 -.->|"<<deploy>>"| n8
   n3 -.->|"<<deploy>>"| n10
@@ -490,7 +492,7 @@ flowchart LR
   n8 -.->|"<<deploy>>"| n11
   n10 -.->|"<<deploy>>"| n9
   n10 -.->|"<<deploy>>"| n9
-  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33 stroke:#3b82f6,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34 stroke:#3b82f6,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end showcase_uml_deployment_mermaid -->
 

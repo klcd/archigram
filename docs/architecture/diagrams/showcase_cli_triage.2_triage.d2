@@ -952,6 +952,7 @@ archigram: "archigram" {
           "+output_json": "bool"
           "+layout_json": "bool"
           "+inline": "InlineCurationOptions"
+          "+dot_profile": "DotProfile"
         }
         "archigram.entrypoints.cli.app.AuditOptions": "AuditOptions" {
           shape: class
@@ -991,6 +992,7 @@ archigram: "archigram" {
           "+mermaid_theme": "Path | None"
           "+quality": "QualityProfile | None"
           "+inline": "InlineCurationOptions"
+          "+dot_profile": "DotProfile"
         }
         "archigram.entrypoints.cli.app.apply_cmd": "apply_cmd" {
           style.fill: transparent
@@ -3196,6 +3198,8 @@ archigram: "archigram" {
         style.stroke: "#64748b"
         "archigram.features.ingest_dot.normalizer.DotStructuralIngestor": "DotStructuralIngestor" {
           shape: class
+          "+__init__(profile: DotProfile | str)": "None"
+          "+property profile()": "DotProfile"
           "+property extractor_name()": "str"
           "+ingest(source: Path | str)": "StructuralGraphIR"
         }
@@ -3220,6 +3224,68 @@ archigram: "archigram" {
           "+attrs": "dict[str, str]"
           "+scope_cluster_id": "str | None"
         }
+      }
+      "archigram.features.ingest_dot.profile_engine": "profile_engine" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.features.ingest_dot.profile_engine.EdgeClass": "EdgeClass" {
+          shape: class
+          "+relation": "EdgeRelation"
+          "+sync_kind": "SyncKind | None"
+          "+attrs": "Mapping[str, str]"
+        }
+        "archigram.features.ingest_dot.profile_engine.NodeClass": "NodeClass" {
+          shape: class
+          "+label": "str"
+          "+kind": "NodeKind"
+          "+attrs": "Mapping[str, str]"
+        }
+        "archigram.features.ingest_dot.profile_engine.ProfileContext": "ProfileContext" {
+          shape: class
+          "+graph_id": "str"
+          "+metadata": "Mapping[str, str]"
+        }
+        "archigram.features.ingest_dot.profile_engine.ProfileRules": "ProfileRules" {
+          shape: class
+          "+name": "str"
+          "+canonical_ids": "Callable[[IRNode, ProfileContext], tuple[str, ...]]"
+          "+classify_node": "Callable[[str, IRNode], NodeClass]"
+          "+classify_edge": "Callable[[IREdge], EdgeClass | None]"
+          "+logical_parent": "Callable[[str], str | None]"
+          "+synthesize": "Callable[[str], NodeClass | None]"
+        }
+        "archigram.features.ingest_dot.profile_engine.normalize_with_rules": "normalize_with_rules" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
+      "archigram.features.ingest_dot.profiles": "profiles" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+        "archigram.features.ingest_dot.profiles.DotProfile": "DotProfile" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_dot.profiles.apply_dot_profile": "apply_dot_profile" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_dot.profiles.detect_dot_profile": "detect_dot_profile" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+        "archigram.features.ingest_dot.profiles.resolve_dot_profile": "resolve_dot_profile" {
+          style.fill: transparent
+          style.stroke: "#64748b"
+        }
+      }
+      "archigram.features.ingest_dot.profiles_infra": "profiles_infra" {
+        style.fill: transparent
+        style.stroke: "#64748b"
+      }
+      "archigram.features.ingest_dot.profiles_lang": "profiles_lang" {
+        style.fill: transparent
+        style.stroke: "#64748b"
       }
     }
     "archigram.features.ingest_otel": "ingest_otel" {
@@ -4873,6 +4939,10 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.ingest_dot": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.lint_drift": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
@@ -4892,6 +4962,13 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   }
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile": "composes" {
   style.stroke: "#14b8a6"
   source-arrowhead: {
     shape: diamond
@@ -4934,6 +5011,13 @@ archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypo
   }
 }
 archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile": "composes" {
   style.stroke: "#14b8a6"
   source-arrowhead: {
     shape: diamond
@@ -8226,11 +8310,19 @@ archigram."archigram.features"."archigram.features.ingest_dot" -> archigram."arc
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
+archigram."archigram.features"."archigram.features.ingest_dot" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
 archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.domain": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
 archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles": "imports" {
   style.stroke: "#64748b"
   style.stroke-dash: 5
 }
@@ -8243,6 +8335,18 @@ archigram."archigram.features"."archigram.features.ingest_dot"."archigram.featur
   style.animated: true
 }
 archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile": "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
 }
@@ -8271,6 +8375,109 @@ archigram."archigram.features"."archigram.features.ingest_dot"."archigram.featur
     shape: diamond
     style.filled: true
   }
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine" -> archigram."archigram.domain": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.EdgeRelation": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.SyncKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass": "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileContext": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.detect_dot_profile": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.domain"."archigram.domain.ir": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine": "imports" {
+  style.stroke: "#64748b"
+  style.stroke-dash: 5
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
+}
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules": "calls" {
+  style.stroke: "#3b82f6"
+  style.animated: true
 }
 archigram."archigram.features"."archigram.features.ingest_otel" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor": "imports" {
   style.stroke: "#64748b"
@@ -10703,6 +10910,41 @@ archigram."archigram.features"."archigram.features.ingest_dot"."archigram.featur
 archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext".tooltip: "[REMOVE]"
 archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._RawEdgeRecord".style.fill: "#fcdddd"
 archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._RawEdgeRecord".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass".style.fill: "#fcdddd"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass".style.fill: "#fcdddd"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileContext".style.fill: "#fcdddd"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileContext".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules".style.fill: "#fcdddd"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.detect_dot_profile".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.detect_dot_profile".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.detect_dot_profile".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra".tooltip: "[REMOVE]"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang".style.stroke: "#ef4444"
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang".style.stroke-dash: 5
+archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang".tooltip: "[REMOVE]"
 archigram."archigram.features"."archigram.features.ingest_otel".style.stroke: "#8b5cf6"
 archigram."archigram.features"."archigram.features.ingest_otel".style.stroke-dash: 5
 archigram."archigram.features"."archigram.features.ingest_otel".tooltip: "[COLLAPSE] -> Ingestor Slices (5 Extractors)"
@@ -11323,6 +11565,8 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.entrypoints"."archigram.entrypoints.mcp"."archigram.entrypoints.mcp.stateful")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.emit_html")[0].style.stroke: "#f59e0b"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.emit_html")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.ingest_dot")[0].style.stroke: "#8b5cf6"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.ingest_dot")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.lint_drift")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app" -> archigram."archigram.features"."archigram.features.lint_drift")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.domain"."archigram.domain.diagnostics"."archigram.domain.diagnostics.QualityProfile")[0].style.stroke: "#ef4444"
@@ -11331,6 +11575,8 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.inline_flags"."archigram.entrypoints.cli.inline_flags.InlineCurationOptions")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.AuditOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.AuditOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.DiffOptions" -> archigram."archigram.domain"."archigram.domain.diff_wedge"."archigram.domain.diff_wedge.DiffGovernanceMode")[0].style.stroke: "#ef4444"
@@ -11343,6 +11589,8 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.inline_flags"."archigram.entrypoints.cli.inline_flags.InlineCurationOptions")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.pipeline"."archigram.entrypoints.cli.pipeline.InputFormat")[0].style.stroke-dash: 5
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke: "#ef4444"
+(archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.LintOptions" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions")[0].style.stroke: "#ef4444"
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.ApplyOptions")[0].style.stroke-dash: 5
 (archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.apply_cmd" -> archigram."archigram.entrypoints"."archigram.entrypoints.cli"."archigram.entrypoints.cli.app"."archigram.entrypoints.cli.app.execute_apply")[0].style.stroke: "#ef4444"
@@ -12743,16 +12991,26 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.features"."archigram.features.ingest_depcruise"."archigram.features.ingest_depcruise.ingestor"."archigram.features.ingest_depcruise.ingestor._ModuleRef" -> archigram."archigram.features"."archigram.features.ingest_depcruise"."archigram.features.ingest_depcruise.ingestor"."archigram.features.ingest_depcruise.ingestor._Origin")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.domain")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.domain")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.ports"."archigram.ports.contracts")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer" -> archigram."archigram.ports"."archigram.ports.contracts")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contracts.StructuralIngestorPort")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer.DotStructuralIngestor" -> archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contracts.StructuralIngestorPort")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.IRNode")[0].style.stroke: "#ef4444"
@@ -12761,6 +13019,50 @@ archigram."archigram.ports"."archigram.ports.contracts"."archigram.ports.contrac
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.IRNode")[1].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._RawEdgeRecord")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._ParseContext" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.normalizer"."archigram.features.ingest_dot.normalizer._RawEdgeRecord")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine" -> archigram."archigram.domain")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine" -> archigram."archigram.domain")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.EdgeRelation")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.EdgeRelation")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.SyncKind")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.SyncKind")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.NodeKind")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.NodeClass")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules" -> archigram."archigram.domain"."archigram.domain.ir"."archigram.domain.ir.StructuralGraphIR")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileContext")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileContext")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.apply_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.normalize_with_rules")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.DotProfile")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.detect_dot_profile")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.resolve_dot_profile" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles"."archigram.features.ingest_dot.profiles.detect_dot_profile")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_infra" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.domain"."archigram.domain.ir")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.EdgeClass")[0].style.stroke-dash: 5
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules")[0].style.stroke: "#ef4444"
+(archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profiles_lang" -> archigram."archigram.features"."archigram.features.ingest_dot"."archigram.features.ingest_dot.profile_engine"."archigram.features.ingest_dot.profile_engine.ProfileRules")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_otel" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor")[0].style.stroke: "#ef4444"
 (archigram."archigram.features"."archigram.features.ingest_otel" -> archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor")[0].style.stroke-dash: 5
 (archigram."archigram.features"."archigram.features.ingest_otel"."archigram.features.ingest_otel.ingestor" -> archigram."archigram.domain")[0].style.stroke: "#ef4444"

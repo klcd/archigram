@@ -59,6 +59,7 @@ from archigram.entrypoints.mcp.stateful import (
     McpTransport,
 )
 from archigram.features.emit_html import write_interactive_html
+from archigram.features.ingest_dot import DotProfile
 from archigram.features.lint_drift import audit_static_vs_runtime_drift
 
 if TYPE_CHECKING:
@@ -98,6 +99,7 @@ class ApplyOptions:
     output_json: bool = False
     layout_json: bool = False
     inline: InlineCurationOptions = field(default_factory=InlineCurationOptions)
+    dot_profile: DotProfile = DotProfile.AUTO
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,6 +114,7 @@ class LintOptions:
     mermaid_theme: Path | None = None
     quality: QualityProfile | None = None
     inline: InlineCurationOptions = field(default_factory=InlineCurationOptions)
+    dot_profile: DotProfile = DotProfile.AUTO
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,6 +160,8 @@ def apply_regeneration_command(options: ApplyOptions) -> str:
         flags.append(("--mermaid-theme", str(options.mermaid_theme)))
     if options.quality is not None:
         flags.append(("--quality", options.quality.value))
+    if options.dot_profile is not DotProfile.AUTO:
+        flags.append(("--dot-profile", options.dot_profile.value))
     return format_regeneration_command("apply", options.input_path, flags)
 
 
@@ -214,7 +219,10 @@ def execute_apply(options: ApplyOptions) -> ApplySyncOutcome:
     """Run deterministic `apply` (or `apply --check`) pipeline without Typer framing."""
     resolved_quality = resolve_quality_profile(options.quality)
     observed_ir = load_canonical_ir(
-        options.input_path, options.input_format, exclude_globs=options.inline.exclude
+        options.input_path,
+        options.input_format,
+        options.dot_profile,
+        exclude_globs=options.inline.exclude,
     )
     spec = resolve_inline_spec(load_curation_spec(options.spec_path), options.inline)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
@@ -237,7 +245,10 @@ def execute_lint(options: LintOptions) -> PipelineCompilationResult:
     """Run deterministic 5-Gate `lint` pipeline without Typer framing."""
     resolved_quality = resolve_quality_profile(options.quality)
     observed_ir = load_canonical_ir(
-        options.input_path, options.input_format, exclude_globs=options.inline.exclude
+        options.input_path,
+        options.input_format,
+        options.dot_profile,
+        exclude_globs=options.inline.exclude,
     )
     spec = resolve_inline_spec(load_curation_spec(options.spec_path), options.inline)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
@@ -380,6 +391,13 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
     bypass: BypassOpt = None,
     group: GroupOpt = None,
     emit_spec: EmitSpecOpt = None,
+    dot_profile: Annotated[
+        DotProfile,
+        typer.Option(
+            "--dot-profile",
+            help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
+        ),
+    ] = DotProfile.AUTO,
 ) -> None:
     """Compile Canonical IR + CurationSpecV1 into deterministic diagram files (or --check)."""
     options = ApplyOptions(
@@ -396,6 +414,7 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
         inline=InlineCurationOptions.from_cli(
             exclude=exclude, prune=prune, bypass=bypass, groups=group, emit_spec=emit_spec
         ),
+        dot_profile=dot_profile,
     )
     try:
         outcome = execute_apply(options)
@@ -454,6 +473,13 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
     bypass: BypassOpt = None,
     group: GroupOpt = None,
     emit_spec: EmitSpecOpt = None,
+    dot_profile: Annotated[
+        DotProfile,
+        typer.Option(
+            "--dot-profile",
+            help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
+        ),
+    ] = DotProfile.AUTO,
 ) -> None:
     """Run all 5 ArchiGram Linter Gates against input topology/trace and curation spec."""
     try:
@@ -469,6 +495,7 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
                 inline=InlineCurationOptions.from_cli(
                     exclude=exclude, prune=prune, bypass=bypass, groups=group, emit_spec=emit_spec
                 ),
+                dot_profile=dot_profile,
             )
         )
     except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:
