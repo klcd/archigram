@@ -1,0 +1,29 @@
+# Recipe: Rust via cargo-modules. Curation lives in the spec as reviewed rules.
+schema_version: '1.0'
+metadata:
+  project: recipe-rust-cargo-modules
+  purpose: Module structure of a small crate with the storage layer folded into one box
+views:
+  - id: crate_overview
+    title: "shop crate: API -> service -> storage"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    rules:
+      # The repo module and its items become one Storage box that takes over their arrows.
+      - op: collapse_partition
+        id: storage
+        target_node_id: shop.storage
+        label: Storage
+        member_globs: [shop.repo, shop.repo.*]
+      # util::Clock is a helper sink that adds noise but no architecture.
+      - op: prune_leaves
+        id: hide_util
+        node_id_globs: [shop.util, shop.util.*]
+        direction: sink
+    invariants:
+      protected_nodes: [shop.api.Router, shop.service.OrderService]
+      require_reachability:
+        - {from_node: shop.api.Router, to_node: shop.service.OrderService, via_relations: [imports]}
+      node_budget: {min_count: 2, max_count: 10}
+      edge_budget_max: 12

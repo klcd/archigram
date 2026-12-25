@@ -1,0 +1,25 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+flowchart TD
+  classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
+  n0["github.com/acme/shop/cmd/shop"]
+  n1["github.com/acme/shop/internal/api"]
+  n2["github.com/acme/shop/internal/config"]
+  n3["github.com/acme/shop/internal/service"]
+  n4["github.com/acme/shop/internal/store"]
+  n5["stdlib"]
+  n2 -.->|"imports"| n5
+  n4 -.->|"imports"| n5
+  n0 -.->|"imports"| n1
+  n0 -.->|"imports"| n2
+  n1 -.->|"imports"| n3
+  n3 -.->|"imports"| n4
+  linkStyle 0,1,2,3,4,5 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5

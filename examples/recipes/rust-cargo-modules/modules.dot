@@ -1,0 +1,46 @@
+digraph {
+
+    graph [
+        label="shop",
+        labelloc=t,
+
+        pad=0.4,
+
+        // Consider rendering the graph using a different layout algorithm, such as:
+        // [dot, neato, twopi, circo, fdp, sfdp]
+        layout=neato,
+        overlap=false,
+        splines="line",
+        rankdir=LR,
+
+        fontname="Helvetica",
+        fontsize="36",
+    ];
+
+    "shop" [label="crate|shop", fillcolor="#5397c8"]; // "crate" node
+    "shop::api" [label="pub mod|api", fillcolor="#81c169"]; // "mod" node
+    "shop::service" [label="pub(crate) mod|service", fillcolor="#f8c04c"]; // "mod" node
+    "shop::repo" [label="pub(crate) mod|repo", fillcolor="#f8c04c"]; // "mod" node
+    "shop::util" [label="pub(crate) mod|util", fillcolor="#f8c04c"]; // "mod" node
+    "shop::api::Router" [label="pub struct|api::Router", fillcolor="#81c169"]; // "struct" node
+    "shop::service::OrderService" [label="pub(crate) struct|service::OrderService", fillcolor="#f8c04c"]; // "struct" node
+    "shop::repo::Store" [label="pub(crate) trait|repo::Store", fillcolor="#f8c04c"]; // "trait" node
+    "shop::repo::PgStore" [label="pub(crate) struct|repo::PgStore", fillcolor="#f8c04c"]; // "struct" node
+    "shop::util::Clock" [label="pub(crate) struct|util::Clock", fillcolor="#f8c04c"]; // "struct" node
+
+    "shop" -> "shop::api" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop" -> "shop::service" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop" -> "shop::repo" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop" -> "shop::util" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop::api" -> "shop::api::Router" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop::service" -> "shop::service::OrderService" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop::repo" -> "shop::repo::Store" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop::repo" -> "shop::repo::PgStore" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop::util" -> "shop::util::Clock" [label="owns", color="#000000", style="solid"] [constraint=true]; // "owns" edge
+    "shop::api::Router" -> "shop::service::OrderService" [label="uses", color="#7f7f7f", style="dashed"] [constraint=false]; // "uses" edge
+    "shop::service::OrderService" -> "shop::repo::Store" [label="uses", color="#7f7f7f", style="dashed"] [constraint=false]; // "uses" edge
+    "shop::service::OrderService" -> "shop::util::Clock" [label="uses", color="#7f7f7f", style="dashed"] [constraint=false]; // "uses" edge
+    "shop::repo::PgStore" -> "shop::repo::Store" [label="uses", color="#7f7f7f", style="dashed"] [constraint=false]; // "uses" edge
+    "shop::repo::PgStore" -> "shop::util::Clock" [label="uses", color="#7f7f7f", style="dashed"] [constraint=false]; // "uses" edge
+
+}

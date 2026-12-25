@@ -1,0 +1,19 @@
+digraph G {
+    concentrate = true;
+
+    rankdir = TB;
+    node [style=filled,fillcolor="#ffffff",fontcolor="#000000",fontsize=10];
+
+    shop [fillcolor="#c04040",label="shop"];
+    shop_api [fillcolor="#c74b2f",label="shop\.api"];
+    shop_service [fillcolor="#b03b3b",label="shop\.\nservice"];
+    shop_repository [fillcolor="#a53333",label="shop\.\nrepository"];
+    shop_models [fillcolor="#c06040",label="shop\.models"];
+    shop_audit [fillcolor="#d08080",label="shop\.audit"];
+    shop_api -> shop_service;
+    shop_service -> shop_repository;
+    shop_service -> shop_models;
+    shop_service -> shop_audit;
+    shop_repository -> shop_models;
+    shop -> shop_api;
+}

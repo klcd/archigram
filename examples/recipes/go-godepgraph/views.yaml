@@ -1,0 +1,19 @@
+# Recipe: Go via godepgraph. The spec holds only the contract; curation is inline (README.md).
+schema_version: '1.0'
+metadata:
+  project: recipe-go-godepgraph
+  purpose: Package dependencies of a small Go service with the standard library grouped
+views:
+  - id: packages
+    title: "shop: cmd -> api -> service -> store"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    invariants:
+      protected_nodes: [github.com/acme/shop/cmd/shop, github.com/acme/shop/internal/store]
+      require_reachability:
+        - from_node: github.com/acme/shop/cmd/shop
+          to_node: github.com/acme/shop/internal/store
+          via_relations: [imports]
+      node_budget: {min_count: 3, max_count: 10}
+      edge_budget_max: 14

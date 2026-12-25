@@ -1,0 +1,27 @@
+# Recipe: SCIP (here scip-go). SCIP symbol ids are long, so globs match on the package path.
+schema_version: '1.0'
+metadata:
+  project: recipe-scip-go
+  purpose: Call path of a small Go service read from a SCIP index exported as JSON
+views:
+  - id: call_path
+    title: "Handle -> PlaceOrder -> Save (SCIP calls)"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    rules:
+      # Group the store package's symbols into one Storage box.
+      - op: collapse_partition
+        id: storage
+        target_node_id: store
+        label: Storage
+        member_globs: ["*`github.com/acme/shop/internal/store`/*"]
+    invariants:
+      protected_nodes:
+        - "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/api`/Handle()."
+      require_reachability:
+        - from_node: "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/api`/Handle()."
+          to_node: "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/util`/Log()."
+          via_relations: [calls]
+      node_budget: {min_count: 2, max_count: 10}
+      edge_budget_max: 12

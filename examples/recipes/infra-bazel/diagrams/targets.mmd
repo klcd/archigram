@@ -1,0 +1,39 @@
+---
+config:
+  layout: elk
+  elk:
+    mergeEdges: false
+    nodePlacementStrategy: BRANDES_KOEPF
+  flowchart:
+    defaultRenderer: elk
+    curve: linear
+---
+flowchart TD
+  classDef default fill:transparent,stroke:#64748b,stroke-width:1.5px
+  subgraph n0["app/config"]
+    n1["config"]
+  end
+  subgraph n2["app/handlers"]
+    n3["handlers"]
+  end
+  subgraph n4["app/server"]
+    n5["server"]
+  end
+  subgraph n6["lib/logging"]
+    n7["logging"]
+  end
+  subgraph n8["lib/storage"]
+    n9["storage"]
+  end
+  n10["maven"]
+  style n0 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n2 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n4 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n6 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  style n8 fill:transparent,stroke:#64748b,stroke-width:1px,stroke-dasharray:4 4
+  n9 -.->|"imports"| n10
+  n5 -.->|"imports"| n3
+  n5 -.->|"imports"| n1
+  n3 -.->|"imports"| n9
+  n9 -.->|"imports"| n7
+  linkStyle 0,1,2,3,4 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5

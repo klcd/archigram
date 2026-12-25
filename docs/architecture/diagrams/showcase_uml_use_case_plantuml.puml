@@ -43,6 +43,7 @@ u_7_uc_curate_triage_e2d844 ..>[#3b82f6] u_6_uc_compile_sync_659047 : <<include>
 u_7_uc_curate_triage_e2d844 ..>[#3b82f6] u_1_actor_mcp_agent_5a7a76 : <<include>>
 u_0_actor_cli_user_37c740 -->[#3b82f6] u_7_uc_curate_triage_e2d844 : invokes
 u_0_actor_cli_user_37c740 -->[#3b82f6] u_7_uc_curate_triage_e2d844 : invokes
+u_0_actor_cli_user_37c740 -->[#3b82f6] u_7_uc_curate_triage_e2d844 : invokes
 u_7_uc_curate_triage_e2d844 ..>[#3b82f6] u_1_actor_mcp_agent_5a7a76 : <<include>>
 u_13_uc_verify_gates_a83ee9 ..>[#3b82f6] u_8_uc_domain_contra_aeea6c : <<include>>
 u_10_uc_ingest_ir_5b7061 ..>[#3b82f6] u_8_uc_domain_contra_aeea6c : <<include>>

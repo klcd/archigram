@@ -442,9 +442,11 @@ def test_fuzz_git_staged_collection_and_guardrails_cli_check_paths(
         staged_paths = collect_git_changed_paths(repo_dir, staged=True)
         assert staged_paths == expected_staged
 
+        # Hermetic: a developer-level ARCHIGRAM_ALLOW_DOT_EDIT override must not leak in.
         cli_res = _RUNNER.invoke(
             guardrails_app,
             ["check-paths", "--repo-root", str(repo_dir), "--json"],
+            env={"ARCHIGRAM_ALLOW_DOT_EDIT": None},
         )
         parsed = GuardrailReport.model_validate_json(cli_res.stdout)
         if block_dot:

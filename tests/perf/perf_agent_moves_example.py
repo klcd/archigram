@@ -13,6 +13,7 @@ from archigram.entrypoints.cli.pipeline import (
     load_canonical_ir,
     load_curation_spec,
 )
+from tests.conftest import perf_budget
 
 if TYPE_CHECKING:
     from archigram.domain.spec import CurationSpecV1
@@ -57,4 +58,4 @@ def test_perf_agent_moves_within_ci_budget(benchmark: Any) -> None:
 
     elapsed = benchmark(_timed)
 
-    assert elapsed < _CI_OVERHEAD_BUDGET_SECONDS
+    assert elapsed < perf_budget(_CI_OVERHEAD_BUDGET_SECONDS)

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import functools
 import importlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
@@ -13,6 +14,7 @@ from pydantic import ValidationError
 from archigram.domain.diagnostics import QualityProfile, resolve_quality_profile
 from archigram.domain.diff_wedge import DiffGovernanceMode
 from archigram.domain.ir import InteractionTraceIR, StructuralGraphIR
+from archigram.entrypoints.cli.adapters import FromOpt, adapters_cmd, select_input_or_exit
 from archigram.entrypoints.cli.curate_cli import curate_app
 from archigram.entrypoints.cli.diff_report import PrDiffSummary, compute_pr_regression_diff
 from archigram.entrypoints.cli.diff_wedge import (
@@ -24,6 +26,16 @@ from archigram.entrypoints.cli.diff_wedge import (
 from archigram.entrypoints.cli.edit_trace_viewer import viewer_app
 from archigram.entrypoints.cli.guardrails import guardrails_app
 from archigram.entrypoints.cli.html_target import html_app
+from archigram.entrypoints.cli.inline_flags import (
+    BypassOpt,
+    EmitSpecOpt,
+    ExcludeOpt,
+    GroupOpt,
+    InlineCurationOptions,
+    PruneOpt,
+    finalize_proposed_spec,
+    resolve_inline_spec,
+)
 from archigram.entrypoints.cli.invariant_lock import invariants_app
 from archigram.entrypoints.cli.markdown_sync import sync_markdown_views
 from archigram.entrypoints.cli.pipeline import (
@@ -48,6 +60,7 @@ from archigram.entrypoints.mcp.stateful import (
     McpTransport,
 )
 from archigram.features.emit_html import write_interactive_html
+from archigram.features.ingest_dot import DotProfile
 from archigram.features.lint_drift import audit_static_vs_runtime_drift
 
 if TYPE_CHECKING:
@@ -70,6 +83,7 @@ app.add_typer(viewer_app, name="edit-trace-viewer")
 app.add_typer(invariants_app, name="invariants")
 app.add_typer(guardrails_app, name="guardrails")
 app.add_typer(html_app, name="html")
+app.command("adapters")(adapters_cmd)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +100,8 @@ class ApplyOptions:
     quality: QualityProfile | None = None
     output_json: bool = False
     layout_json: bool = False
+    inline: InlineCurationOptions = field(default_factory=InlineCurationOptions)
+    dot_profile: DotProfile = DotProfile.AUTO
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +115,8 @@ class LintOptions:
     layout_json: bool = False
     mermaid_theme: Path | None = None
     quality: QualityProfile | None = None
+    inline: InlineCurationOptions = field(default_factory=InlineCurationOptions)
+    dot_profile: DotProfile = DotProfile.AUTO
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,6 +162,8 @@ def apply_regeneration_command(options: ApplyOptions) -> str:
         flags.append(("--mermaid-theme", str(options.mermaid_theme)))
     if options.quality is not None:
         flags.append(("--quality", options.quality.value))
+    if options.dot_profile is not DotProfile.AUTO:
+        flags.append(("--dot-profile", options.dot_profile.value))
     return format_regeneration_command("apply", options.input_path, flags)
 
 
@@ -200,8 +220,13 @@ def _emit_apply_output(outcome: ApplySyncOutcome, options: ApplyOptions) -> None
 def execute_apply(options: ApplyOptions) -> ApplySyncOutcome:
     """Run deterministic `apply` (or `apply --check`) pipeline without Typer framing."""
     resolved_quality = resolve_quality_profile(options.quality)
-    observed_ir = load_canonical_ir(options.input_path, options.input_format)
-    spec = load_curation_spec(options.spec_path)
+    observed_ir = load_canonical_ir(
+        options.input_path,
+        options.input_format,
+        options.dot_profile,
+        exclude_globs=options.inline.exclude,
+    )
+    spec = resolve_inline_spec(load_curation_spec(options.spec_path), options.inline)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
     compilation = compile_and_lint_pipeline(
         observed_ir,
@@ -221,8 +246,13 @@ def execute_apply(options: ApplyOptions) -> ApplySyncOutcome:
 def execute_lint(options: LintOptions) -> PipelineCompilationResult:
     """Run deterministic 5-Gate `lint` pipeline without Typer framing."""
     resolved_quality = resolve_quality_profile(options.quality)
-    observed_ir = load_canonical_ir(options.input_path, options.input_format)
-    spec = load_curation_spec(options.spec_path)
+    observed_ir = load_canonical_ir(
+        options.input_path,
+        options.input_format,
+        options.dot_profile,
+        exclude_globs=options.inline.exclude,
+    )
+    spec = resolve_inline_spec(load_curation_spec(options.spec_path), options.inline)
     theme = load_mermaid_theme(options.spec_path, options.mermaid_theme)
     return compile_and_lint_pipeline(
         observed_ir,
@@ -358,8 +388,22 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
             help="Emit structured diagnostic receipt JSON (with supportedFixes).",
         ),
     ] = False,
+    exclude: ExcludeOpt = None,
+    prune: PruneOpt = None,
+    bypass: BypassOpt = None,
+    group: GroupOpt = None,
+    emit_spec: EmitSpecOpt = None,
+    dot_profile: Annotated[
+        DotProfile,
+        typer.Option(
+            "--dot-profile",
+            help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
+        ),
+    ] = DotProfile.AUTO,
+    from_tool: FromOpt = None,
 ) -> None:
     """Compile Canonical IR + CurationSpecV1 into deterministic diagram files (or --check)."""
+    input_format, dot_profile = select_input_or_exit(from_tool, input_format, dot_profile)
     options = ApplyOptions(
         input_path=input_path,
         spec_path=spec,
@@ -371,6 +415,10 @@ def apply_cmd(  # noqa: PLR0913, PLR0917
         quality=quality,
         output_json=output_json,
         layout_json=layout_json,
+        inline=InlineCurationOptions.from_cli(
+            exclude=exclude, prune=prune, bypass=bypass, groups=group, emit_spec=emit_spec
+        ),
+        dot_profile=dot_profile,
     )
     try:
         outcome = execute_apply(options)
@@ -424,8 +472,22 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
             help="Quality gate profile: 'draft' (Gates 1-3) or 'strict' (0 errors & warnings).",
         ),
     ] = None,
+    exclude: ExcludeOpt = None,
+    prune: PruneOpt = None,
+    bypass: BypassOpt = None,
+    group: GroupOpt = None,
+    emit_spec: EmitSpecOpt = None,
+    dot_profile: Annotated[
+        DotProfile,
+        typer.Option(
+            "--dot-profile",
+            help="DOT normalizer profile (auto, generic, cargo-modules, jdeps, terraform, ...).",
+        ),
+    ] = DotProfile.AUTO,
+    from_tool: FromOpt = None,
 ) -> None:
     """Run all 5 ArchiGram Linter Gates against input topology/trace and curation spec."""
+    input_format, dot_profile = select_input_or_exit(from_tool, input_format, dot_profile)
     try:
         compilation = execute_lint(
             LintOptions(
@@ -436,6 +498,10 @@ def lint_cmd(  # noqa: PLR0913, PLR0917
                 layout_json=layout_json,
                 mermaid_theme=mermaid_theme,
                 quality=quality,
+                inline=InlineCurationOptions.from_cli(
+                    exclude=exclude, prune=prune, bypass=bypass, groups=group, emit_spec=emit_spec
+                ),
+                dot_profile=dot_profile,
             )
         )
     except (FileNotFoundError, OSError, ValueError, ValidationError) as exc:
@@ -592,7 +658,7 @@ def diff_cmd(  # noqa: PLR0913, PLR0917
 
 
 @app.command("propose")
-def propose_cmd(
+def propose_cmd(  # noqa: PLR0913, PLR0917
     input_path: Annotated[
         Path,
         typer.Argument(help="Path to input topology/trace file to propose a CurationSpecV1 for."),
@@ -618,6 +684,10 @@ def propose_cmd(
             help="Optional path to write AgentEditTraceIR JSON for the propose session.",
         ),
     ] = None,
+    exclude: ExcludeOpt = None,
+    prune: PruneOpt = None,
+    bypass: BypassOpt = None,
+    group: GroupOpt = None,
 ) -> None:
     """Delegate to the MCP/LLM control-plane `run_propose_cli` entrypoint if available."""
     try:
@@ -637,15 +707,21 @@ def propose_cmd(
     extra_kwargs: dict[str, object] = {}
     if edit_trace_out is not None:
         extra_kwargs["edit_trace_out"] = str(edit_trace_out)
+    inline = InlineCurationOptions.from_cli(
+        exclude=exclude, prune=prune, bypass=bypass, groups=group
+    )
+    ir_loader = functools.partial(load_canonical_ir, exclude_globs=inline.exclude)
 
     if out_spec is not None:
         exit_code = runner(
             input_path=str(input_path),
             out_spec_path=str(out_spec),
             max_turns=max_turns,
-            ir_loader=load_canonical_ir,
+            ir_loader=ir_loader,
             **extra_kwargs,
         )
+        if exit_code == 0:
+            exit_code = finalize_proposed_spec(out_spec, input_path, input_format, inline)
     else:
         import tempfile
 
@@ -655,9 +731,11 @@ def propose_cmd(
                 input_path=str(input_path),
                 out_spec_path=str(tmp_out),
                 max_turns=max_turns,
-                ir_loader=load_canonical_ir,
+                ir_loader=ir_loader,
                 **extra_kwargs,
             )
+            if exit_code == 0 and tmp_out.is_file():
+                exit_code = finalize_proposed_spec(tmp_out, input_path, input_format, inline)
             if exit_code == 0 and tmp_out.is_file():
                 typer.echo(tmp_out.read_text(encoding="utf-8"), nl=False)
 

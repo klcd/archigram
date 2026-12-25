@@ -14,6 +14,7 @@ PROTECTED_PATHS = (
     "scripts/verify.sh",
     "scripts/check-test-discipline.py",
     "scripts/check-guardrails.py",
+    "scripts/select-tests.py",
     "scripts/commit-msg-check.sh",
     "scripts/worktree-setup.sh",
     "scripts/worktree-teardown.sh",

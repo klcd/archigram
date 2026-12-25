@@ -1,0 +1,17 @@
+digraph mygraph {
+  node [shape=box];
+  "//app/server:server"
+  "//app/server:server" -> "//app/handlers:handlers"
+  "//app/server:server" -> "//app/config:config"
+  "//app/handlers:handlers"
+  "//app/handlers:handlers" -> "//lib/storage:storage"
+  "//app/handlers:handlers" -> "//lib/logging:logging"
+  "//app/handlers:handlers" -> "//app/handlers:handlers_test_utils"
+  "//app/handlers:handlers_test_utils"
+  "//lib/storage:storage"
+  "//lib/storage:storage" -> "//lib/logging:logging"
+  "//lib/storage:storage" -> "@maven//:org_postgresql_postgresql"
+  "//lib/logging:logging"
+  "//app/config:config"
+  "@maven//:org_postgresql_postgresql"
+}

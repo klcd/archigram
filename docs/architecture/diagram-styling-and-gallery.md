@@ -116,6 +116,7 @@ flowchart TD
   n10 -.->|"imports"| n6
   n3 -->|"calls"| n7
   n3 -.->|"imports"| n7
+  n3 -->|"composes"| n7
   n10 -.->|"imports"| n8
   n10 -->|"calls"| n8
   n10 -.->|"imports"| n9
@@ -128,10 +129,10 @@ flowchart TD
   n7 -.->|"imports"| n11
   n8 -->|"composes"| n11
   n8 -->|"calls"| n11
-  linkStyle 0,5,7,10,11,13,17,19,21,22,24,27,29,31 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
-  linkStyle 1,2,6,9,14,15,32 stroke:#14b8a6,stroke-width:1.75px
-  linkStyle 3,4,8,12,16,18,20,23,25,26,33 stroke:#3b82f6,stroke-width:1.75px
-  linkStyle 28,30 stroke:#a855f7,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 0,5,7,10,11,13,17,19,21,23,25,28,30,32 stroke:#64748b,stroke-width:1.75px,stroke-dasharray:5 5
+  linkStyle 1,2,6,9,14,15,22,33 stroke:#14b8a6,stroke-width:1.75px
+  linkStyle 3,4,8,12,16,18,20,24,26,27,34 stroke:#3b82f6,stroke-width:1.75px
+  linkStyle 29,31 stroke:#a855f7,stroke-width:1.75px,stroke-dasharray:5 5
 ```
 <!-- archigram:end l0_hexagonal_rings_mermaid -->
 
@@ -165,7 +166,7 @@ archigram: "archigram" {
     cli_dataplane: "CLI Data Plane" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l0_d2_cli_dataplane (187 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.app, archigram.entrypoints.cli.app.ApplyOptions, archigram.entrypoints.cli.app.AuditOptions, archigram.entrypoints.cli.app.DiffOptions, ...)"
+      tooltip: "Derived via l0_d2_cli_dataplane (202 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.adapters, archigram.entrypoints.cli.adapters.GeneratorAdapter, archigram.entrypoints.cli.adapters.adapter_for_selection, archigram.entrypoints.cli.adapters.adapters_cmd, ...)"
     }
     mcp_controlplane: "MCP Control Plane" {
       style.fill: transparent
@@ -189,7 +190,7 @@ archigram: "archigram" {
     feature_ingestors: "Ingestor Slices" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l0_d2_feature_ingestors (67 backing nodes: archigram.features.ingest_class, archigram.features.ingest_class.ingestor, archigram.features.ingest_class.ingestor.ClassHierarchyIngestor, archigram.features.ingest_class.ingestor._ActiveClassBlock, archigram.features.ingest_class.ingestor._ClassGraphBuilder, ...)"
+      tooltip: "Derived via l0_d2_feature_ingestors (90 backing nodes: archigram.features.ingest_class, archigram.features.ingest_class.ingestor, archigram.features.ingest_class.ingestor.ClassHierarchyIngestor, archigram.features.ingest_class.ingestor._ActiveClassBlock, archigram.features.ingest_class.ingestor._ClassGraphBuilder, ...)"
     }
     feature_linters: "5-Gate Linter Slices" {
       style.fill: transparent
@@ -205,7 +206,7 @@ archigram: "archigram" {
   domain_core: "Domain Core" {
     style.fill: transparent
     style.stroke: "#64748b"
-    tooltip: "Derived via l0_d2_domain_core (132 backing nodes: archigram.domain, archigram.domain.ProvenanceGrade, archigram.domain.ProvenanceStamp, archigram.domain.concurrency, archigram.domain.concurrency.CausalTraceEvent, ...)"
+    tooltip: "Derived via l0_d2_domain_core (142 backing nodes: archigram.domain, archigram.domain.ProvenanceGrade, archigram.domain.ProvenanceStamp, archigram.domain.concurrency, archigram.domain.concurrency.CausalTraceEvent, ...)"
   }
   ports_contracts: "Ports & Contracts" {
     style.fill: transparent
@@ -221,6 +222,13 @@ archigram."archigram.entrypoints".cli_dataplane -> archigram: "imports" {
 archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features".feature_ingestors: "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
+}
+archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features".feature_ingestors: "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
 }
 archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features".feature_ingestors: "imports" {
   style.stroke: "#64748b"
@@ -426,6 +434,7 @@ package "archigram" as n_0_archigram_983b03 {
 }
 n_3_cli_dataplane_493a5b ..>[#64748b] n_0_archigram_983b03 : imports
 n_3_cli_dataplane_493a5b -->[#3b82f6] n_7_feature_ingestor_73234e : calls
+n_3_cli_dataplane_493a5b *--[#14b8a6] n_7_feature_ingestor_73234e : composes
 n_3_cli_dataplane_493a5b ..>[#64748b] n_7_feature_ingestor_73234e : imports
 n_3_cli_dataplane_493a5b -->[#3b82f6] n_10_mcp_controlplane_ff4d3b : calls
 n_3_cli_dataplane_493a5b ..>[#64748b] n_10_mcp_controlplane_ff4d3b : imports
@@ -604,6 +613,7 @@ model {
   archigram.archigram_entrypoints.cli_dataplane -[calls]-> archigram.archigram_entrypoints.mcp_controlplane 'calls'
   archigram.archigram_entrypoints.cli_dataplane -[imports]-> archigram.archigram_entrypoints.mcp_controlplane 'imports'
   archigram.archigram_entrypoints.cli_dataplane -[calls]-> archigram.archigram_features.feature_ingestors 'calls'
+  archigram.archigram_entrypoints.cli_dataplane -[composes]-> archigram.archigram_features.feature_ingestors 'composes'
   archigram.archigram_entrypoints.cli_dataplane -[imports]-> archigram.archigram_features.feature_ingestors 'imports'
   archigram.archigram_entrypoints.mcp_controlplane -[calls]-> archigram.archigram_features.feature_digest 'calls'
   archigram.archigram_entrypoints.mcp_controlplane -[composes]-> archigram.archigram_features.feature_digest 'composes'
@@ -697,6 +707,7 @@ digraph "archigram" {
   }
   "cli_dataplane" -> "archigram" [xlabel="imports", _rel_kind="imports", _sync_kind="sync", style="dashed", color="#64748b", arrowhead="vee"];
   "cli_dataplane" -> "feature_ingestors" [xlabel="calls", _rel_kind="calls", _sync_kind="sync", style="solid", color="#3b82f6", arrowhead="vee"];
+  "cli_dataplane" -> "feature_ingestors" [xlabel="composes", _rel_kind="composes", _sync_kind="sync", style="solid", color="#14b8a6", arrowhead="diamond"];
   "cli_dataplane" -> "feature_ingestors" [xlabel="imports", _rel_kind="imports", _sync_kind="sync", style="dashed", color="#64748b", arrowhead="vee"];
   "cli_dataplane" -> "mcp_controlplane" [xlabel="calls", _rel_kind="calls", _sync_kind="sync", style="solid", color="#3b82f6", arrowhead="vee"];
   "cli_dataplane" -> "mcp_controlplane" [xlabel="imports", _rel_kind="imports", _sync_kind="sync", style="dashed", color="#64748b", arrowhead="vee"];

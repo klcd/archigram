@@ -1,0 +1,23 @@
+# Recipe: Terraform via `terraform graph`. Curation lives in the spec as reviewed rules.
+schema_version: '1.0'
+metadata:
+  project: recipe-infra-terraform
+  purpose: Resource dependencies with the network module folded into one box
+views:
+  - id: resources
+    title: "web stack: resources and the network module"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    rules:
+      - op: collapse_partition
+        id: network
+        target_node_id: module.network
+        label: network module
+        member_globs: [module.network, module.network.*]
+    invariants:
+      protected_nodes: [aws_instance.web, aws_db_instance.orders]
+      require_reachability:
+        - {from_node: aws_instance.web, to_node: provider.hashicorp/aws, via_relations: [imports]}
+      node_budget: {min_count: 3, max_count: 10}
+      edge_budget_max: 14

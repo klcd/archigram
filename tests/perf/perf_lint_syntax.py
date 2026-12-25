@@ -11,6 +11,7 @@ from archigram.features.lint_syntax import (
     MermaidSyntaxValidator,
     PlantUmlSyntaxValidator,
 )
+from tests.conftest import perf_budget
 
 
 def _build_100_line_mermaid() -> str:
@@ -80,7 +81,7 @@ _DOT_VALIDATOR = DotSyntaxValidator(use_cli=False)
 
 def _assert_sub_5ms(benchmark: Any) -> None:
     if benchmark.stats is not None:
-        assert benchmark.stats.stats.median < 0.005
+        assert benchmark.stats.stats.median < perf_budget(0.005)
 
 
 def test_mermaid_100_line_validation_sub_5ms(benchmark: Any) -> None:

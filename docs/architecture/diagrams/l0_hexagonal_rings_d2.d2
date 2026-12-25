@@ -16,7 +16,7 @@ archigram: "archigram" {
     cli_dataplane: "CLI Data Plane" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l0_d2_cli_dataplane (187 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.app, archigram.entrypoints.cli.app.ApplyOptions, archigram.entrypoints.cli.app.AuditOptions, archigram.entrypoints.cli.app.DiffOptions, ...)"
+      tooltip: "Derived via l0_d2_cli_dataplane (202 backing nodes: archigram.entrypoints.cli, archigram.entrypoints.cli.adapters, archigram.entrypoints.cli.adapters.GeneratorAdapter, archigram.entrypoints.cli.adapters.adapter_for_selection, archigram.entrypoints.cli.adapters.adapters_cmd, ...)"
     }
     mcp_controlplane: "MCP Control Plane" {
       style.fill: transparent
@@ -40,7 +40,7 @@ archigram: "archigram" {
     feature_ingestors: "Ingestor Slices" {
       style.fill: transparent
       style.stroke: "#64748b"
-      tooltip: "Derived via l0_d2_feature_ingestors (67 backing nodes: archigram.features.ingest_class, archigram.features.ingest_class.ingestor, archigram.features.ingest_class.ingestor.ClassHierarchyIngestor, archigram.features.ingest_class.ingestor._ActiveClassBlock, archigram.features.ingest_class.ingestor._ClassGraphBuilder, ...)"
+      tooltip: "Derived via l0_d2_feature_ingestors (90 backing nodes: archigram.features.ingest_class, archigram.features.ingest_class.ingestor, archigram.features.ingest_class.ingestor.ClassHierarchyIngestor, archigram.features.ingest_class.ingestor._ActiveClassBlock, archigram.features.ingest_class.ingestor._ClassGraphBuilder, ...)"
     }
     feature_linters: "5-Gate Linter Slices" {
       style.fill: transparent
@@ -56,7 +56,7 @@ archigram: "archigram" {
   domain_core: "Domain Core" {
     style.fill: transparent
     style.stroke: "#64748b"
-    tooltip: "Derived via l0_d2_domain_core (132 backing nodes: archigram.domain, archigram.domain.ProvenanceGrade, archigram.domain.ProvenanceStamp, archigram.domain.concurrency, archigram.domain.concurrency.CausalTraceEvent, ...)"
+    tooltip: "Derived via l0_d2_domain_core (142 backing nodes: archigram.domain, archigram.domain.ProvenanceGrade, archigram.domain.ProvenanceStamp, archigram.domain.concurrency, archigram.domain.concurrency.CausalTraceEvent, ...)"
   }
   ports_contracts: "Ports & Contracts" {
     style.fill: transparent
@@ -72,6 +72,13 @@ archigram."archigram.entrypoints".cli_dataplane -> archigram: "imports" {
 archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features".feature_ingestors: "calls" {
   style.stroke: "#3b82f6"
   style.animated: true
+}
+archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features".feature_ingestors: "composes" {
+  style.stroke: "#14b8a6"
+  source-arrowhead: {
+    shape: diamond
+    style.filled: true
+  }
 }
 archigram."archigram.entrypoints".cli_dataplane -> archigram."archigram.features".feature_ingestors: "imports" {
   style.stroke: "#64748b"

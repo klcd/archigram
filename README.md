@@ -78,6 +78,38 @@ The [website](https://klcd.github.io/archigram/) has three worked examples and a
 - **[Guided tour: checkout service](https://klcd.github.io/archigram/examples/checkout.html):** nine small Python modules, every extracted node and edge, the agent briefing, one accepted edit and five refused ones.
 - **[Self-hosted docs](https://klcd.github.io/archigram/examples/archigram.html):** ArchiGram's own architecture docs (below), built with ArchiGram.
 - **[Field test: click & Starlette](https://klcd.github.io/archigram/examples/external.html):** click and Starlette, including the trade-offs real import cycles force.
+- **[Recipes: bring your own generator](https://klcd.github.io/archigram/examples/recipes.html):** TS/JS, Rust, Go, Java, Python, Terraform, Bazel and SCIP, each from the language's own tool to a gate-checked diagram ([`examples/recipes/`](examples/recipes/README.md)).
+
+## Bring Your Own Generator (`--from`)
+
+ArchiGram does not re-implement language analyzers. It reads what the language's own tools already produce, and `archigram adapters` lists them with the command that produces each input:
+
+| Ecosystem | `--from` | Native command |
+| --- | --- | --- |
+| TS/JS | `depcruise`, `scip-typescript` | `npx depcruise src --ts-config tsconfig.json --output-type json > deps.json` |
+| Rust | `cargo-modules`, `cargo-depgraph`, `rust-analyzer` | `cargo modules dependencies --lib --no-externs --no-fns > modules.dot` |
+| Go | `godepgraph`, `go-callvis`, `scip-go` | `godepgraph -s github.com/acme/app > godeps.dot` |
+| Java/JVM | `jdeps`, `scip-java` | `jdeps -verbose:package -dotoutput jdeps-out app.jar` |
+| Python | `python` (built in), `pydeps`, `scip-python` | `pydeps mypkg --show-dot --no-output > pydeps.dot` |
+| C/C++, C#, Ruby | `scip-clang`, `cmake`, `scip-dotnet`, `scip-ruby` | `<indexer> && scip print --json index.scip > index.scip.json` |
+| Infra | `terraform`, `bazel` | `terraform graph > tf.dot`, `bazel query 'deps(//app/...)' --output graph` |
+
+`--from <tool>` is an alias for the existing `--format` and `--dot-profile` selectors (`--from jdeps` is `--format dot --dot-profile jdeps`), accepted by `apply` and `lint`; a contradicting explicit `--format` is a usage error, not a silent override.
+
+```bash
+uv run archigram adapters            # table; --json for machines
+uv run archigram apply deps.json --from depcruise --spec views.yaml --out-dir diagrams \
+  --exclude '**/*.test.ts' --prune 'core:*' --prune npm:vitest
+```
+
+### Leaving things out: corpus scope vs. verified curation
+
+There are two different ways to make a diagram smaller, and ArchiGram keeps them apart:
+
+- **`--exclude <path-glob>` is corpus scope, applied before the IR is built.** It says "this file is not part of the system": tests, generated code, vendored copies. Excluded facts never exist, so no gate can check anything about them.
+- **`--prune`, `--bypass` and `--group` are curation, applied after the IR is built.** They say "this is part of the system, but not of this view". They compile into the same `prune_leaves`, `bypass_vertices` and `collapse_partition` rules a reviewed `views.yaml` contains (`--emit-spec` shows them), and they run through all five gates against the unmodified IR.
+
+That is why ArchiGram compiles leave-out and grouping instructions into checked rules instead of filtering the input or asking a language model to redraw the picture. A filter cannot tell you that it hid the database layer, cut the only path from the API to storage, or matched nothing because a package was renamed; a prompt cannot either, and it gives a different answer each run. A rule can: Gate 1 fails a glob that matches nothing, Gate 2 fails a rule that hides a protected node, Gate 3 fails a rule that severs a required path or creates a cycle, and the same rules produce the same bytes every time. Use `--exclude` only for what is genuinely outside the system; make everything else a rule.
 
 ## Architecture Documentation (4 Zoom Levels + UML 2.5 Showcase)
 
@@ -142,6 +174,9 @@ uv run archigram curate prune-leaves curated.yaml -v core_pkg --id prune_stubs -
 # Render 3-stage before/after SVG triage (1_original -> 2_triage -> 3_curated) when raw graphs > 5k chars
 uv run archigram triage src/archigram --spec docs/architecture/showcase-structural-views.yaml \
   --view showcase_cli_triage --out-dir docs/architecture/diagrams
+
+# List supported native generators (--from values) and the command that produces each input
+uv run archigram adapters
 
 # Lint a curation spec against a codebase or trace IR through all 5 Gates
 uv run archigram lint src/archigram --spec docs/architecture/diagram-views.yaml

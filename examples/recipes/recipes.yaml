@@ -1,0 +1,35 @@
+# Machine-readable index of the recipes in this directory. tests/fuzz/fuzz_generator_adapters.py
+# replays every entry with `archigram apply --check`, so the README commands cannot rot.
+recipes:
+  - id: ts-depcruise
+    from: depcruise
+    input: deps.json
+    flags: ["--exclude", "**/*.test.ts", "--prune", "src/types.ts", "--prune", "npm:vitest", "--prune", "core:*"]
+  - id: rust-cargo-modules
+    from: cargo-modules
+    input: modules.dot
+    flags: []
+  - id: go-godepgraph
+    from: godepgraph
+    input: godeps.dot
+    flags: ["--prune", "github.com/acme/shop/internal/mocks", "--group", "stdlib=net/http", "--group", "stdlib=os", "--group", "stdlib=database/sql"]
+  - id: java-jdeps
+    from: jdeps
+    input: app.jar.dot
+    flags: []
+  - id: python-pydeps
+    from: pydeps
+    input: pydeps.dot
+    flags: ["--prune", "shop.audit"]
+  - id: infra-terraform
+    from: terraform
+    input: tf.dot
+    flags: []
+  - id: infra-bazel
+    from: bazel
+    input: bazel.dot
+    flags: ["--prune", "app/handlers:handlers_test_utils", "--group", "maven=@maven*"]
+  - id: scip-go
+    from: scip-go
+    input: index.scip.json
+    flags: ["--exclude", "**/*_fake.go"]

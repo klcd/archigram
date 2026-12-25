@@ -1,0 +1,24 @@
+digraph godep {
+splines=ortho
+nodesep=0.4
+ranksep=0.8
+node [shape="box",style="rounded,filled"]
+edge [arrowsize="0.5"]
+"github.com/acme/shop/cmd/shop" [label="github.com/acme/shop/cmd/shop" color="paleturquoise" URL="https://godoc.org/github.com/acme/shop/cmd/shop" target="_blank"];
+"github.com/acme/shop/cmd/shop" -> "github.com/acme/shop/internal/api";
+"github.com/acme/shop/cmd/shop" -> "github.com/acme/shop/internal/config";
+"github.com/acme/shop/internal/api" [label="github.com/acme/shop/internal/api" color="paleturquoise" URL="https://godoc.org/github.com/acme/shop/internal/api" target="_blank"];
+"github.com/acme/shop/internal/api" -> "github.com/acme/shop/internal/service";
+"github.com/acme/shop/internal/api" -> "net/http";
+"github.com/acme/shop/internal/config" [label="github.com/acme/shop/internal/config" color="paleturquoise" URL="https://godoc.org/github.com/acme/shop/internal/config" target="_blank"];
+"github.com/acme/shop/internal/config" -> "os";
+"github.com/acme/shop/internal/service" [label="github.com/acme/shop/internal/service" color="paleturquoise" URL="https://godoc.org/github.com/acme/shop/internal/service" target="_blank"];
+"github.com/acme/shop/internal/service" -> "github.com/acme/shop/internal/store";
+"github.com/acme/shop/internal/service" -> "github.com/acme/shop/internal/mocks";
+"github.com/acme/shop/internal/mocks" [label="github.com/acme/shop/internal/mocks" color="paleturquoise" URL="https://godoc.org/github.com/acme/shop/internal/mocks" target="_blank"];
+"github.com/acme/shop/internal/store" [label="github.com/acme/shop/internal/store" color="paleturquoise" URL="https://godoc.org/github.com/acme/shop/internal/store" target="_blank"];
+"github.com/acme/shop/internal/store" -> "database/sql";
+"database/sql" [label="database/sql" color="palegreen" URL="https://godoc.org/database/sql" target="_blank"];
+"net/http" [label="net/http" color="palegreen" URL="https://godoc.org/net/http" target="_blank"];
+"os" [label="os" color="palegreen" URL="https://godoc.org/os" target="_blank"];
+}

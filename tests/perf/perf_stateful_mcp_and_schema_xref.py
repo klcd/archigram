@@ -27,6 +27,7 @@ from archigram.entrypoints.mcp import (
     StatefulMcpSessionStore,
     archigram_project,
 )
+from tests.conftest import perf_budget
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _BENCH_STAMP = ProvenanceStamp(
@@ -149,7 +150,7 @@ def test_perf_archigram_project_incremental_structural_sub_200ms(benchmark: Any)
         assert result.provenance is not None
         assert result.provenance.cached
         assert len(result.nodes) <= 12
-        assert benchmark.stats["mean"] < 0.200
+        assert benchmark.stats["mean"] < perf_budget(0.200)
 
 
 def test_perf_archigram_project_incremental_trace_sp_poset_sub_200ms(benchmark: Any) -> None:
@@ -186,7 +187,7 @@ def test_perf_archigram_project_incremental_trace_sp_poset_sub_200ms(benchmark: 
         assert result.provenance.cached
         assert result.sp_poset is not None
         assert result.sp_poset.total_events == 60
-        assert benchmark.stats["mean"] < 0.200
+        assert benchmark.stats["mean"] < perf_budget(0.200)
 
 
 def test_perf_schema_xref_repo_check(benchmark: Any) -> None:

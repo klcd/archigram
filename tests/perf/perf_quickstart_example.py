@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from archigram.entrypoints.cli.app import ApplyOptions, execute_apply
+from tests.conftest import perf_budget
 
 _EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "python-quickstart"
 _CI_OVERHEAD_BUDGET_SECONDS = 5.0
@@ -45,4 +46,4 @@ def test_perf_quickstart_apply_check_within_ci_budget(benchmark: Any) -> None:
 
     elapsed = benchmark(_timed)
 
-    assert elapsed < _CI_OVERHEAD_BUDGET_SECONDS
+    assert elapsed < perf_budget(_CI_OVERHEAD_BUDGET_SECONDS)

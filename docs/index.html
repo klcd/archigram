@@ -2029,6 +2029,11 @@
               <span class="menu-title">click & Starlette</span>
               <span class="menu-desc">Real libraries with import cycles and dense coupling</span>
             </a>
+            <a class="menu-item" href="examples/recipes.html">
+              <span class="menu-kicker">Recipes</span>
+              <span class="menu-title">Bring your own generator</span>
+              <span class="menu-desc">depcruise, cargo-modules, jdeps, SCIP, terraform and more</span>
+            </a>
             <a class="menu-footer" href="index.html#examples">All examples →</a>
           </div>
         </details>
@@ -2875,8 +2880,9 @@
               <div><dt>Python <code>ast</code></dt><dd>Parses Python packages into modules, classes, functions, imports, calls, inheritance and composition. Standard library only.</dd></div>
               <div><dt><code>sys.monitoring</code></dt><dd>Records a live Python run as a call trace (Python 3.12+; <code>setprofile</code> as a fallback).</dd></div>
               <div><dt>OpenTelemetry</dt><dd>Reads OTLP JSON spans, including parallel and async work.</dd></div>
-              <div><dt>SCIP</dt><dd>Reads a SCIP index exported as JSON, so any language with a SCIP indexer can be read.</dd></div>
-              <div><dt>Graphviz DOT, pyreverse</dt><dd>Imports existing <code>.dot</code> and <code>.puml</code> graphs, parsed with <code>pydot</code>.</dd></div>
+              <div><dt>SCIP</dt><dd>Reads a SCIP index exported with <code>scip print --json</code>, so any language with a SCIP indexer can be read: TypeScript, Go, Java, Rust, Python, C/C++, C#, Ruby.</dd></div>
+              <div><dt>Language-native generators</dt><dd>dependency-cruiser JSON for TS/JS, and tool-aware DOT profiles for cargo-modules, cargo-depgraph, jdeps, godepgraph, go-callvis, pydeps, CMake, <code>terraform graph</code> and <code>bazel query</code>. <code>archigram adapters</code> lists them; <code>--from &lt;tool&gt;</code> selects one.</dd></div>
+              <div><dt>Graphviz DOT, pyreverse</dt><dd>Imports any other <code>.dot</code> and <code>.puml</code> graphs, parsed with <code>pydot</code>.</dd></div>
             </dl>
           </div>
           <div class="tool-col">
@@ -2905,6 +2911,18 @@
           installed, and built-in checkers for Mermaid and LikeC4. The dev shell
           (<code>nix develop</code>) provides <code>d2</code> and Graphviz.
         </p>
+        <h3 class="tour-heading">Leaving things out: scope before the graph, curation after it</h3>
+        <p class="section-lede">
+          <code>--exclude tests/**</code> removes files before the graph is built: it says those
+          files are not part of the system, so no gate ever sees them. <code>--prune</code>,
+          <code>--bypass</code> and <code>--group</code> act after the graph is built: they compile
+          into the same rules a reviewed spec contains and run through all five gates against the
+          unmodified graph. That is why ArchiGram turns "hide this, group that" into checked rules
+          instead of filtering the input or asking a model to redraw the picture: a filter or a
+          prompt cannot tell you that it cut the only path from the API to storage, and a rule
+          that does is refused. <a href="examples/recipes.html#leave-out">Read the comparison and
+          the recipes →</a>
+        </p>
       </div>
     </section>
 
@@ -2912,7 +2930,7 @@
     <section id="examples">
       <div class="wide-wrap">
         <div class="section-kicker">10 · Examples</div>
-        <h2>Three examples, from nine modules to a real library</h2>
+        <h2>Three examples and eight recipes, from nine modules to a real library</h2>
         <p class="section-lede">
           Each example runs the same pipeline. A program extracts the graph, a spec of rules
           curates it, and five gates check the result. Every number and every output on these
@@ -2946,6 +2964,16 @@
               coupling, which forces some honest trade-offs.
             </p>
             <span class="example-stat">163–171 nodes · 255–340 edges each</span>
+          </a>
+          <a class="example-card" href="./examples/recipes.html">
+            <span class="example-tag recipe">Recipes</span>
+            <h3>Bring your own generator</h3>
+            <p>
+              dependency-cruiser, cargo-modules, godepgraph, jdeps, pydeps, SCIP indexers,
+              <code>terraform graph</code> and <code>bazel query</code>, each from the native
+              command to a gate-checked diagram.
+            </p>
+            <span class="example-stat">8 recipes · replayed by a fuzz test</span>
           </a>
         </div>
       </div>

@@ -6,6 +6,7 @@ import json
 from typing import Any
 
 from archigram.features.ingest_otel import OtelTraceIngestor
+from tests.conftest import perf_budget
 
 
 def _build_5000_span_ndjson_and_json() -> tuple[str, str]:
@@ -93,7 +94,7 @@ def test_perf_ingest_5000_span_ndjson_under_1s(benchmark: Any) -> None:
     assert ir.metadata["meta.evidence"] == "observed"
     assert ir.metadata["meta.git_sha"] == "bench0000001"
     if benchmark.stats is not None:
-        assert float(benchmark.stats["mean"]) < 1.0
+        assert float(benchmark.stats["mean"]) < perf_budget(1.0)
 
 
 def test_perf_ingest_5000_span_json_under_1s(benchmark: Any) -> None:
@@ -103,4 +104,4 @@ def test_perf_ingest_5000_span_json_under_1s(benchmark: Any) -> None:
     assert ir.metadata["source_format"] == "otlp_json"
     assert ir.metadata["meta.evidence"] == "observed"
     if benchmark.stats is not None:
-        assert float(benchmark.stats["mean"]) < 1.0
+        assert float(benchmark.stats["mean"]) < perf_budget(1.0)

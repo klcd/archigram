@@ -1,0 +1,18 @@
+# Recipe: TS/JS via dependency-cruiser. The spec holds only the contract; the curation is
+# given inline on the command line (see README.md) and compiled into checked rules.
+schema_version: '1.0'
+metadata:
+  project: recipe-ts-depcruise
+  purpose: Request path of a small TS service, curated with inline flags
+views:
+  - id: request_path
+    title: "TS service: routes -> orders -> db"
+    ir_mode: structural_graph
+    target_renderer: mermaid
+    diagram_variant: architecture
+    invariants:
+      protected_nodes: [src/api/routes.ts, src/repo/db.ts]
+      require_reachability:
+        - {from_node: src/api/routes.ts, to_node: src/repo/db.ts, via_relations: [imports]}
+      node_budget: {min_count: 3, max_count: 10}
+      edge_budget_max: 16

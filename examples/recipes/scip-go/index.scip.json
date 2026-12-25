@@ -1,0 +1,193 @@
+{
+  "metadata": {
+    "version": "UnspecifiedProtocolVersion",
+    "toolInfo": {
+      "name": "scip-go",
+      "version": "0.1.21"
+    },
+    "projectRoot": "file:///src/shop",
+    "textDocumentEncoding": "UTF8"
+  },
+  "documents": [
+    {
+      "language": "go",
+      "relativePath": "internal/api/handler.go",
+      "occurrences": [
+        {
+          "range": [
+            4,
+            5,
+            11
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/api`/Handle().",
+          "symbolRoles": 1,
+          "enclosingRange": [
+            4,
+            0,
+            8,
+            1
+          ]
+        },
+        {
+          "range": [
+            6,
+            8,
+            18
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/service`/PlaceOrder()."
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/api`/Handle().",
+          "displayName": "Handle",
+          "kind": "Function"
+        }
+      ]
+    },
+    {
+      "language": "go",
+      "relativePath": "internal/service/orders.go",
+      "occurrences": [
+        {
+          "range": [
+            3,
+            5,
+            15
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/service`/PlaceOrder().",
+          "symbolRoles": 1,
+          "enclosingRange": [
+            3,
+            0,
+            7,
+            1
+          ]
+        },
+        {
+          "range": [
+            5,
+            8,
+            18
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/store`/Save()."
+        },
+        {
+          "range": [
+            6,
+            8,
+            18
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/util`/Log()."
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/service`/PlaceOrder().",
+          "displayName": "PlaceOrder",
+          "kind": "Function"
+        }
+      ]
+    },
+    {
+      "language": "go",
+      "relativePath": "internal/store/store.go",
+      "occurrences": [
+        {
+          "range": [
+            2,
+            5,
+            9
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/store`/Save().",
+          "symbolRoles": 1,
+          "enclosingRange": [
+            2,
+            0,
+            6,
+            1
+          ]
+        },
+        {
+          "range": [
+            4,
+            8,
+            18
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/util`/Log()."
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/store`/Save().",
+          "displayName": "Save",
+          "kind": "Function"
+        }
+      ]
+    },
+    {
+      "language": "go",
+      "relativePath": "internal/store/store_fake.go",
+      "occurrences": [
+        {
+          "range": [
+            2,
+            5,
+            14
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/store`/FakeStore#",
+          "symbolRoles": 1,
+          "enclosingRange": [
+            2,
+            0,
+            6,
+            1
+          ]
+        },
+        {
+          "range": [
+            4,
+            8,
+            18
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/store`/Save()."
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/store`/FakeStore#",
+          "displayName": "FakeStore",
+          "kind": "Struct"
+        }
+      ]
+    },
+    {
+      "language": "go",
+      "relativePath": "internal/util/log.go",
+      "occurrences": [
+        {
+          "range": [
+            2,
+            5,
+            8
+          ],
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/util`/Log().",
+          "symbolRoles": 1,
+          "enclosingRange": [
+            2,
+            0,
+            6,
+            1
+          ]
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-go gomod github.com/acme/shop v1.0.0 `github.com/acme/shop/internal/util`/Log().",
+          "displayName": "Log",
+          "kind": "Function"
+        }
+      ]
+    }
+  ]
+}

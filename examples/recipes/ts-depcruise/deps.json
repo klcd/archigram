@@ -1,0 +1,42 @@
+{
+  "modules": [
+    {
+      "source": "src/api/routes.ts",
+      "dependencies": [
+        {"module": "./../services/orders", "resolved": "src/services/orders.ts", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["local", "import"], "dynamic": false, "circular": false, "valid": true},
+        {"module": "express", "resolved": "node_modules/express/index.js", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["npm"], "dynamic": false, "circular": false, "valid": true},
+        {"module": "@app/types", "resolved": "src/types.ts", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["aliased-tsconfig", "type-only"], "dynamic": false, "circular": false, "valid": true}
+      ]
+    },
+    {
+      "source": "src/api/routes.test.ts",
+      "dependencies": [
+        {"module": "./routes", "resolved": "src/api/routes.ts", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["local", "import"], "dynamic": false, "circular": false, "valid": true},
+        {"module": "vitest", "resolved": "node_modules/vitest/dist/index.js", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["npm-dev"], "dynamic": false, "circular": false, "valid": true}
+      ]
+    },
+    {
+      "source": "src/services/orders.ts",
+      "dependencies": [
+        {"module": "./../repo/db", "resolved": "src/repo/db.ts", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["local", "import"], "dynamic": false, "circular": false, "valid": true},
+        {"module": "./../utils/log", "resolved": "src/utils/log.ts", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["local", "import"], "dynamic": false, "circular": false, "valid": true},
+        {"module": "@app/types", "resolved": "src/types.ts", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["aliased-tsconfig", "type-only"], "dynamic": false, "circular": false, "valid": true}
+      ]
+    },
+    {
+      "source": "src/repo/db.ts",
+      "dependencies": [
+        {"module": "pg", "resolved": "node_modules/pg/lib/index.js", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["npm"], "dynamic": false, "circular": false, "valid": true},
+        {"module": "./../utils/log", "resolved": "src/utils/log.ts", "coreModule": false, "couldNotResolve": false, "dependencyTypes": ["local", "import"], "dynamic": false, "circular": false, "valid": true}
+      ]
+    },
+    {
+      "source": "src/utils/log.ts",
+      "dependencies": [
+        {"module": "node:util", "resolved": "node:util", "coreModule": true, "couldNotResolve": false, "dependencyTypes": ["core"], "dynamic": false, "circular": false, "valid": true}
+      ]
+    },
+    {"source": "src/types.ts", "dependencies": []}
+  ],
+  "summary": {"violations": [], "error": 0, "warn": 0, "info": 0, "totalCruised": 6, "totalDependenciesCruised": 11, "optionsUsed": {"tsConfig": {"fileName": "tsconfig.json"}}}
+}
