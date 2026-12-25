@@ -121,6 +121,7 @@ def test_every_dot_profile_is_reachable_from_some_tool(profile: DotProfile) -> N
     assert resolve_from_tool(adapter.tool).dot_profile is profile
 
 
+@_SLOW
 @given(st.sampled_from(GENERATOR_ADAPTERS))
 def test_adapters_command_lists_every_tool(adapter: Any) -> None:
     as_json = _RUNNER.invoke(app, ["adapters", "--json"])
