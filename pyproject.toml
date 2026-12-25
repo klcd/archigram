@@ -37,6 +37,7 @@ dev = [
     "ruff>=0.8.0",
     "pyright>=1.1.390",
     "types-pyyaml>=6.0.12",
+    "pytest-xdist>=3.6",
 ]
 
 [build-system]

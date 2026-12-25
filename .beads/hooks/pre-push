@@ -1,4 +1,10 @@
 #!/usr/bin/env sh
+# Save git's pushed-ref lines (stdin) before anything else can consume them;
+# scripts/verify.sh --pre-push reads them from ARCHIGRAM_PUSH_REFS_FILE.
+ARCHIGRAM_PUSH_REFS_FILE="$(mktemp "${TMPDIR:-/tmp}/archigram-push-refs.XXXXXX")"
+export ARCHIGRAM_PUSH_REFS_FILE
+trap 'rm -f "$ARCHIGRAM_PUSH_REFS_FILE"' EXIT
+cat >"$ARCHIGRAM_PUSH_REFS_FILE"
 # --- BEGIN BEADS INTEGRATION v1.3.1 ---
 # This section is managed by beads. Do not remove these markers.
 if command -v bd >/dev/null 2>&1; then
@@ -59,4 +65,4 @@ fi
 # --- END BEADS INTEGRATION v1.3.1 ---
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-exec "$REPO_ROOT/scripts/verify.sh"
+"$REPO_ROOT/scripts/verify.sh" --pre-push
