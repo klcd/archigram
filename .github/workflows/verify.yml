@@ -41,6 +41,9 @@ jobs:
         run: nix develop --command uv sync --frozen
 
       - name: Run all 8 ArchiGram quality & zero-drift gates
+        env:
+          # CI keeps exact wall-clock perf budgets (no host-load relaxation).
+          ARCHIGRAM_PERF_STRICT: "1"
         run: nix develop --command ./scripts/verify.sh
 
       - name: Verify UML 2.5 showcase & 3-stage triage parity

@@ -13,6 +13,7 @@ from archigram.domain.inline_curation import (
 )
 from archigram.domain.ir import EdgeRelation, IREdge, IRNode, NodeKind, StructuralGraphIR
 from archigram.domain.spec import CurationSpecV1
+from tests.conftest import perf_budget
 
 _EXCLUDES = ("tests/**", "node_modules", "**/vendor", "*_pb2.py", "build/generated/**")
 
@@ -69,7 +70,7 @@ def test_perf_compile_and_merge_inline_flags(benchmark: Any) -> None:
 
     merged = benchmark(run)
     assert len(merged.global_abstractions) == 12
-    assert benchmark.stats.stats.mean < 0.05
+    assert benchmark.stats.stats.mean < perf_budget(0.05)
 
 
 def test_perf_corpus_scope_filter(benchmark: Any) -> None:
@@ -78,4 +79,4 @@ def test_perf_corpus_scope_filter(benchmark: Any) -> None:
 
     scoped = benchmark(filter_structural_ir_by_corpus_scope, ir, _EXCLUDES)
     assert 0 < len(scoped.nodes) < len(ir.nodes)
-    assert benchmark.stats.stats.mean < 0.5
+    assert benchmark.stats.stats.mean < perf_budget(0.5)

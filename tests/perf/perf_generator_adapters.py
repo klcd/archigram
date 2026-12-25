@@ -16,6 +16,7 @@ from archigram.entrypoints.cli.adapters import (
 )
 from archigram.entrypoints.cli.pipeline import InputFormat, load_canonical_ir
 from archigram.features.ingest_dot import DotProfile
+from tests.conftest import perf_budget
 
 _RECIPES_DIR = Path(__file__).resolve().parents[2] / "examples" / "recipes"
 _RECIPES: list[dict[str, Any]] = yaml.safe_load(
@@ -37,14 +38,14 @@ def test_perf_from_alias_resolution(benchmark: Any) -> None:
     """~2k `--from` resolutions must stay far below CLI start-up noise (< 50 ms)."""
     resolved = benchmark(_resolve_all)
     assert resolved == len(_SPELLINGS)
-    assert benchmark.stats["mean"] < 0.05
+    assert benchmark.stats["mean"] < perf_budget(0.05)
 
 
 def test_perf_adapter_table_rendering(benchmark: Any) -> None:
     """`archigram adapters` table rendering is a few-millisecond operation."""
     table = benchmark(format_adapter_table)
     assert "cargo-modules" in table
-    assert benchmark.stats["mean"] < 0.01
+    assert benchmark.stats["mean"] < perf_budget(0.01)
 
 
 def _ingest_recipes() -> int:
@@ -61,4 +62,4 @@ def test_perf_recipe_ingestion_via_from_alias(benchmark: Any) -> None:
     """All checked-in recipe inputs ingest through `--from` well under a second."""
     total = benchmark(_ingest_recipes)
     assert total > 0
-    assert benchmark.stats["mean"] < 1.0
+    assert benchmark.stats["mean"] < perf_budget(1.0)

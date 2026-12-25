@@ -8,6 +8,7 @@ from typing import Any
 
 from archigram.domain.ir import NodeKind
 from archigram.features.ingest_depcruise import DepcruiseStructuralIngestor
+from tests.conftest import perf_budget
 
 _MODULES = 3000
 _DEPS_PER_MODULE = 6
@@ -76,4 +77,4 @@ def test_ingest_3000_module_depcruise_graph_benchmark(benchmark: Any) -> None:
     local = sum(1 for n in ir.nodes.values() if n.kind is NodeKind.MODULE)
     assert local == _MODULES
     assert len(ir.edges) > _MODULES * 3
-    assert elapsed / max(1, benchmark.stats.stats.rounds) < _BUDGET_SECONDS
+    assert elapsed / max(1, benchmark.stats.stats.rounds) < perf_budget(_BUDGET_SECONDS)

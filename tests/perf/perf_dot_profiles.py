@@ -13,6 +13,7 @@ from archigram.features.ingest_dot import (
     apply_dot_profile,
     detect_dot_profile,
 )
+from tests.conftest import perf_budget
 
 if TYPE_CHECKING:
     from archigram.domain.ir import StructuralGraphIR
@@ -104,7 +105,7 @@ def test_profile_normalization_large_graph_benchmark(benchmark: Any, profile: Do
     assert normalized.metadata["_dot_profile"] == profile.value
     assert len(normalized.nodes) >= _MODULES * _ITEMS // 2
     assert all(edge.source in normalized.nodes for edge in normalized.edges)
-    assert benchmark.stats.stats.mean < 2.0
+    assert benchmark.stats.stats.mean < perf_budget(2.0)
 
 
 def test_profile_renormalization_fixpoint_benchmark(benchmark: Any) -> None:

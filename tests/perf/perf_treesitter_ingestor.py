@@ -12,6 +12,7 @@ from archigram.features.ingest_treesitter import (
     TreeSitterBlobCache,
     TreeSitterStructuralIngestor,
 )
+from tests.conftest import perf_budget
 
 # PRD target for warm/incremental 10k-file re-index is 200 ms. Relaxed to 300 ms
 # after medians of ~207-224 ms were measured on the maintainer's machine
@@ -82,7 +83,7 @@ def test_perf_cold_batch_parse_rate_multilang(benchmark: Any) -> None:
     assert int(ir.metadata["file_count"]) == file_count
     assert len(ir.nodes) >= file_count * 2
     projected_10k_sec = float(benchmark.stats.stats.median) * (10_000 / file_count)
-    assert projected_10k_sec < 5.0
+    assert projected_10k_sec < perf_budget(5.0)
 
 
 def test_perf_10k_files_cold_and_warm_cache_hit(benchmark: Any) -> None:
@@ -96,7 +97,7 @@ def test_perf_10k_files_cold_and_warm_cache_hit(benchmark: Any) -> None:
         t0 = time.perf_counter()
         cold_ir = ingestor.ingest(root)
         cold_elapsed = time.perf_counter() - t0
-        assert cold_elapsed < 5.0
+        assert cold_elapsed < perf_budget(5.0)
         assert len(cold_ir.nodes) == 20_000
         cold_json = cold_ir.model_dump_json()
         del cold_ir
@@ -106,7 +107,7 @@ def test_perf_10k_files_cold_and_warm_cache_hit(benchmark: Any) -> None:
         assert warm_ir.model_dump_json() == cold_json
         assert cache.cache_hits == 10_000
         assert cache.cache_misses == 0
-        assert float(benchmark.stats.stats.median) < WARM_BUDGET_S
+        assert float(benchmark.stats.stats.median) < perf_budget(WARM_BUDGET_S)
 
 
 def test_perf_10k_files_incremental_changed_paths(benchmark: Any) -> None:
@@ -134,7 +135,7 @@ def test_perf_10k_files_incremental_changed_paths(benchmark: Any) -> None:
         assert len(ir.nodes) == 20_000
         assert cache.cache_misses == 1
         assert cache.cache_hits == 9_999
-        assert float(benchmark.stats.stats.median) < WARM_BUDGET_S
+        assert float(benchmark.stats.stats.median) < perf_budget(WARM_BUDGET_S)
 
 
 def test_perf_10k_files_incremental_full_scan(benchmark: Any) -> None:
@@ -162,4 +163,4 @@ def test_perf_10k_files_incremental_full_scan(benchmark: Any) -> None:
         assert len(ir.nodes) == 20_000
         assert cache.cache_misses == 1
         assert cache.cache_hits == 9_999
-        assert float(benchmark.stats.stats.median) < WARM_BUDGET_S
+        assert float(benchmark.stats.stats.median) < perf_budget(WARM_BUDGET_S)
